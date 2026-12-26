@@ -4,7 +4,7 @@ import { Environment, Html, Lightformer, Line, OrbitControls, Text } from '@reac
 import * as THREE from 'three'
 import type { CameraMode, DrillPhase, ScenarioKind, ViewStyle } from '../types'
 
-const LABEL_FONT = new URL('../assets/DejaVuSans.ttf', import.meta.url).href
+const LABEL_FONT = new URL('../assets/ibm-plex-sans/IBMPlexSans-Regular.ttf', import.meta.url).href
 
 type Props = {
   phase: DrillPhase

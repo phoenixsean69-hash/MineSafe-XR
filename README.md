@@ -70,7 +70,7 @@ Clearing site data or using a temporary/private browser profile can remove local
 
 Orbit, Pan and Zoom select the left-drag camera action. Right-drag pans; the mouse wheel zooms. **Frame scene** resets the camera; **Follow trainee** tracks the marker. Object-tree selections retarget the scene. Route guidance, labels, warning banner, viewport grid and display mode are configurable.
 
-Icons, fonts and lighting are bundled. The app makes no external asset requests during normal operation. The DejaVu Sans font license is included in `public/FONT_LICENSE.txt` and the built application.
+Icons, fonts and lighting are bundled. The app makes no external asset requests during normal operation. The interface and 3D text use IBM Plex Sans; its SIL Open Font License is included in `public/IBM_PLEX_SANS_OFL.txt` and the built application. The retained legacy DejaVu Sans asset is covered by `public/FONT_LICENSE.txt`.
 
 ## Development
 

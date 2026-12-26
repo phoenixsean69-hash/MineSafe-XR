@@ -4,7 +4,7 @@
   inset: 0;
   overflow: hidden;
   background: #1b1b1b url('../assets/startup-mine.webp') center / cover no-repeat;
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
   color: #f1f6fa;
   color-scheme: dark;
 }
@@ -24,7 +24,7 @@
   box-shadow: none;
   backdrop-filter: blur(4px);
   overflow: auto;
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
 }
 .ms-startup-dialog::backdrop { background: rgb(0 0 0 / 12%); }
 .ms-startup-card { padding: 28px 32px 19px; }
@@ -35,7 +35,7 @@
 .ms-startup-brand h1 span { color: #e69537; }
 .ms-startup-brand p { color: #b5bbc0; font-size: 13px; line-height: 1.4; margin: 6px 0 0; }
 .ms-startup-meta { display: flex; align-items: center; gap: 16px; color: #b5bbc0; font-size: 12px; white-space: nowrap; }
-.ms-startup-dialog button { appearance: none; border: 0; border-radius: 3px; background: transparent; color: #c2cdd6; cursor: pointer; text-align: left; font: 500 14px 'Segoe UI', system-ui, sans-serif; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 7px 10px; }
+.ms-startup-dialog button { appearance: none; border: 0; border-radius: 3px; background: transparent; color: #c2cdd6; cursor: pointer; text-align: left; font: 500 14px 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 7px 10px; }
 .ms-startup-dialog button:hover:not(:disabled) { background: #35414b; color: #f1f6fa; }
 .ms-startup-dialog button:active:not(:disabled) { background: #2b3a45; }
 .ms-startup-dialog button:focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }

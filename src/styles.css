@@ -1,6 +1,10 @@
+/* MineSafe XR: locally bundled IBM Plex Sans */
+@font-face { font-family: 'IBM Plex Sans'; src: url('./assets/ibm-plex-sans/IBMPlexSans-Variable.ttf') format('truetype'); font-style: normal; font-weight: 100 700; font-display: swap; }
+@font-face { font-family: 'IBM Plex Sans'; src: url('./assets/ibm-plex-sans/IBMPlexSans-Italic-Variable.ttf') format('truetype'); font-style: italic; font-weight: 100 700; font-display: swap; }
+
 
 :root {
-  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
   color: #d8d8d8;
   background: #1b1b1b;
   font-synthesis: none;
@@ -1089,3 +1093,6 @@ button.tree-row.selected { background: #3b6788; }
   .saved-session { grid-template-columns: 20px minmax(0,1fr) 45px; gap: 8px; }
   .saved-session > span:nth-last-child(2), .saved-session > svg:last-child { display: none; }
 }
+
+/* Form controls inherit the workspace typeface. */
+button, input, select, textarea { font-family: inherit; }

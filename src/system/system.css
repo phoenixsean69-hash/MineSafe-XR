@@ -1,5 +1,5 @@
 /* MineSafe XR workspace: the approved graphite theme and button hierarchy. */
-.system-app { color: #d6e0e8; font-family: 'Segoe UI', system-ui, sans-serif; }
+.system-app { color: #d6e0e8; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
 .app-shell.system-app { grid-template-rows: 40px 40px minmax(0,1fr) 24px; }
 .app-shell.system-app[data-page="Drill"] { grid-template-rows: 40px 40px minmax(0,1fr) 76px 24px; }
 .app-shell.system-app[data-page="Drill"].sys-timeline-expanded { grid-template-rows: 40px 40px minmax(0,1fr) 120px 24px; }
@@ -95,7 +95,7 @@
 .sys-errors { background: #583a32; border-left: 3px solid #e48d76; padding: 9px 12px; margin: 12px 0; color: #f5c8ba; }
 .sys-errors p { margin: 2px 0; font-size: 12px; }
 .sys-inline-note { padding: 12px; margin: 10px 0 15px; background: #4e4638; color: #e4d0aa; font-size: 12px; line-height: 1.6; }
-.sys-dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 0; border-radius: 7px; background: #303e49; color: #d8e4ed; box-shadow: 0 15px 60px rgb(0 0 0 / 50%); overflow: auto; font-family: 'Segoe UI', system-ui, sans-serif; }
+.sys-dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 0; border-radius: 7px; background: #303e49; color: #d8e4ed; box-shadow: 0 15px 60px rgb(0 0 0 / 50%); overflow: auto; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
 .sys-dialog.wide { width: min(860px, calc(100vw - 32px)); }
 .sys-dialog::backdrop { background: rgb(7 13 18 / 70%); }
 .sys-dialog-content { padding: 0 20px 20px; }
@@ -176,8 +176,8 @@
 .sys-route-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid #516672; font-size: 11px; line-height: 1.5; }
 .sys-route-row > span:first-child { max-width: 65%; }
 .sys-drill .exercise-controls { margin-top: auto; flex: 0 0 auto; }
-.sys-world-label { display: block; padding: 4px 7px; border-radius: 3px; background: rgb(18 31 40 / 87%); color: #d8edf9; font: 11px 'Segoe UI', sans-serif; white-space: nowrap; pointer-events: none; }
-.sys-world-waypoint { display: block; padding: 5px 8px; border: 0; border-radius: 4px; background: #356d8b; color: #edf7fc; font: 11px 'Segoe UI', sans-serif; cursor: pointer; white-space: nowrap; }
+.sys-world-label { display: block; padding: 4px 7px; border-radius: 3px; background: rgb(18 31 40 / 87%); color: #d8edf9; font: 11px 'IBM Plex Sans', 'Segoe UI', sans-serif; white-space: nowrap; pointer-events: none; }
+.sys-world-waypoint { display: block; padding: 5px 8px; border: 0; border-radius: 4px; background: #356d8b; color: #edf7fc; font: 11px 'IBM Plex Sans', 'Segoe UI', sans-serif; cursor: pointer; white-space: nowrap; }
 .sys-world-waypoint.blocked { background: #894b3d; color: #fff0e9; }
 .sys-world-waypoint:hover { background: #5488a6; }
 .sys-world-waypoint:focus-visible { outline: none; background: #6a98b6; }
@@ -195,7 +195,7 @@
 .sys-storage-error { position: absolute; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: #643d31; color: #f2cbbb; font-size: 12px; }
 .sys-storage-error span { flex: 1; }
 .sys-workspace.has-save-error { padding-top: 68px; }
-.sys-loading { min-height: 100dvh; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 30px; background: #242e36; color: #c9dce9; font-family: 'Segoe UI', system-ui, sans-serif; }
+.sys-loading { min-height: 100dvh; display: flex; align-items: center; justify-content: center; flex-direction: column; padding: 30px; background: #242e36; color: #c9dce9; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
 .sys-loading-brand { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 600; }
 .sys-loading-brand .app-icon { color: #e8a04a; width: 34px; height: 34px; }
 /* Replay owns the workspace; detailed records share one optional inspector. */
