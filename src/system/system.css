@@ -1067,3 +1067,14 @@
 @media (max-width: 959px) {
   .system-app .setup-workspace-v1.setup-compact > .sys-editor-properties { height: min(820px, max(540px, 85vh)); }
 }
+
+/* M03 compiled mine controls */
+.setup-workspace-v1 .setup-m03-bottom { background:#293138; border-top:1px solid #485159; min-width:0; }
+.setup-workspace-v1 .setup-m03-bottom .sys-preview-phases { border-top:0; }
+.setup-workspace-v1 .setup-m03-actions { display:flex; flex-wrap:wrap; gap:6px; padding:5px 8px; border-top:1px solid #485159; }
+.setup-workspace-v1 .setup-m03-actions button { font:500 12px/1.4 'IBM Plex Sans',sans-serif; color:#d6e0e8; background:#35414b; border:0; border-radius:0; padding:5px 9px; cursor:pointer; }
+.setup-workspace-v1 .setup-m03-actions button:hover { background:#495a67; }
+.setup-workspace-v1 .setup-m03-actions button:focus-visible { outline:2px solid #8db9dc; outline-offset:-2px; }
+.setup-workspace-v1 .setup-m03-error { padding:7px 10px; color:#f1aa94; font-size:12px; overflow-wrap:anywhere; max-height:80px; overflow:auto; }
+.setup-workspace-v1 .setup-m03-info { padding:12px; }
+.setup-workspace-v1 .setup-m03-info h3 { margin-top:0; }

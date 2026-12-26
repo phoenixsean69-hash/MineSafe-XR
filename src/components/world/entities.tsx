@@ -63,7 +63,7 @@ export function Loader({position,viewStyle}: {position:Vec;viewStyle:ViewStyle})
   </group>
 }
 
-export function Refuge({position,viewStyle='solid'}:{position:Vec;viewStyle?:ViewStyle}) {
+export function Refuge({position,viewStyle='solid',label='REFUGE 2'}:{position:Vec;viewStyle?:ViewStyle;label?:string}) {
   const w=viewStyle==='wireframe'
   return <group position={position}>
     <Block p={[0,-.87,0]} s={[2.25,.20,1.43]} c="#303940" w={w}/>
@@ -75,7 +75,7 @@ export function Refuge({position,viewStyle='solid'}:{position:Vec;viewStyle?:Vie
     <Block p={[.63,-.08,.69]} s={[.52,.68,.08]} c="#68747c" w={w}/>
     {Array.from({length:6},(_,i)=><Block key={i} p={[.63,-.32+i*.095,.74]} s={[.44,.025,.025]} c="#30383c" w={w}/>)}
     <Block p={[0,.81,.69]} s={[1.80,.24,.06]} c="#276149" w={w}/>
-    <Text font={LABEL_FONT} position={[0,.81,.731]} fontSize={.15} color="#f2f4eb" anchorX="center">REFUGE 2</Text>
+    <Text font={LABEL_FONT} position={[0,.81,.731]} fontSize={.15} color="#f2f4eb" anchorX="center">{label}</Text>
     <Block p={[0,-.86,.90]} s={[1.0,.12,.38]} c="#858e91" w={w}/>
   </group>
 }

@@ -29,17 +29,17 @@ function RockWall({ span, halfWidth, height, along, band, viewStyle }: {
   </mesh>
 }
 
-function SteelArch({ halfWidth, height, wireframe }: { halfWidth: number; height: number; wireframe: boolean }) {
+function SteelArch({ halfWidth, height, wireframe, profile }: { halfWidth: number; height: number; wireframe: boolean; profile: 'arched'|'rectangular' }) {
   const geometry = useMemo(() => {
     const w = halfWidth - 0.055, h = height - 0.12, t = 0.13
     const shape = new THREE.Shape()
-    const points = [[-w,0],[-w,h*0.70],[-w*0.72,h*0.91],[-w*0.35,h],[w*0.35,h],[w*0.72,h*0.91],[w,h*0.70],[w,0],[w-t,0],[w-t,h*0.70-t*0.3],[w*0.72-t*0.2,h*0.91-t],[w*0.35,h-t],[-w*0.35,h-t],[-w*0.72+t*0.2,h*0.91-t],[-w+t,h*0.70-t*0.3],[-w+t,0]]
+    const points = profile === 'rectangular' ? [[-w,0],[-w,h],[w,h],[w,0],[w-t,0],[w-t,h-t],[-w+t,h-t],[-w+t,0]] : [[-w,0],[-w,h*0.70],[-w*0.72,h*0.91],[-w*0.35,h],[w*0.35,h],[w*0.72,h*0.91],[w,h*0.70],[w,0],[w-t,0],[w-t,h*0.70-t*0.3],[w*0.72-t*0.2,h*0.91-t],[w*0.35,h-t],[-w*0.35,h-t],[-w*0.72+t*0.2,h*0.91-t],[-w+t,h*0.70-t*0.3],[-w+t,0]]
     points.forEach(([x,y],i)=>i===0?shape.moveTo(x,y):shape.lineTo(x,y))
     shape.closePath()
     const result = new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: false, steps: 1, curveSegments: 1 })
     result.translate(0,0,-0.08)
     return result
-  },[halfWidth,height])
+  },[halfWidth,height,profile])
   useEffect(() => () => geometry.dispose(), [geometry])
   return <group>
     <mesh geometry={geometry} castShadow receiveShadow>
@@ -52,8 +52,8 @@ function SteelArch({ halfWidth, height, wireframe }: { halfWidth: number; height
   </group>
 }
 
-export function TunnelSection({ position, scale, viewStyle, along = 'x', opening, immersive = false }: {
-  position: [number,number,number]; scale: [number,number,number]; viewStyle: ViewStyle; along?: 'x'|'z'; opening?: Opening; immersive?: boolean
+export function TunnelSection({ position, scale, viewStyle, along = 'x', opening, immersive = false, yaw = 0, profile = 'arched' }: {
+  position: [number,number,number]; scale: [number,number,number]; viewStyle: ViewStyle; along?: 'x'|'z'; opening?: Opening; immersive?: boolean; yaw?: number; profile?: 'arched'|'rectangular'
 }) {
   const length = along === 'x' ? scale[0] : scale[2]
   const halfWidth = (along === 'x' ? scale[2] : scale[0]) / 2
@@ -62,14 +62,16 @@ export function TunnelSection({ position, scale, viewStyle, along = 'x', opening
   const west = useRef<THREE.Group>(null), east = useRef<THREE.Group>(null)
   useFrame(({camera}) => {
     const dx = camera.position.x-position[0], dz = camera.position.z-position[2]
-    const lateral = along === 'x' ? dz : dx
+    // M03 oriented tunnel support: inverse rotate the camera into tunnel coordinates.
+    const localX = Math.cos(yaw)*dx-Math.sin(yaw)*dz, localZ = Math.sin(yaw)*dx+Math.cos(yaw)*dz
+    const lateral = along === 'x' ? localZ : localX
     const vertical = camera.position.y-position[1]
     const horizontal = Math.hypot(dx,dz)
     if (west.current) west.current.visible = immersive || showUpperWall(-1,lateral,vertical,horizontal)
     if (east.current) east.current.visible = immersive || showUpperWall(1,lateral,vertical,horizontal)
   })
   const wireframe = viewStyle === 'wireframe'
-  return <group position={position}>
+  return <group position={position} rotation={[0,yaw,0]}>
     {/* Exactly Y=0 at the walking surface; never move the exercise graph. */}
     <mesh position={[0,-0.34,0]} receiveShadow>
       <boxGeometry args={[scale[0],0.68,scale[2]]} />
@@ -81,7 +83,7 @@ export function TunnelSection({ position, scale, viewStyle, along = 'x', opening
     </group>)}
     {immersive && <mesh position={[0,scale[1]+0.13,0]} receiveShadow><boxGeometry args={[scale[0],0.26,scale[2]]}/><meshStandardMaterial color="#4b4843" roughness={0.98} wireframe={wireframe}/></mesh>}
     {stations.map(s => <group key={s} position={along === 'x' ? [s,0,0] : [0,0,s]} rotation={[0,along === 'x' ? Math.PI/2 : 0,0]}>
-      <SteelArch halfWidth={halfWidth} height={scale[1]} wireframe={wireframe} />
+      <SteelArch halfWidth={halfWidth} height={scale[1]} wireframe={wireframe} profile={profile} />
     </group>)}
   </group>
 }

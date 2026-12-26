@@ -1,0 +1,18 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import ts from 'typescript'
+function moduleUrl(relative,deps={}){let {outputText:code}=ts.transpileModule(readFileSync(new URL(relative,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2020}});for(const [s,u] of Object.entries(deps))code=code.replaceAll(JSON.stringify(s),JSON.stringify(u)).replaceAll("'"+s+"'",JSON.stringify(u));return 'data:text/javascript;base64,'+Buffer.from(code).toString('base64')}
+const projectUrl=moduleUrl('../src/mine/project.ts'),typesUrl=moduleUrl('../src/system/types.ts'),layoutUrl=moduleUrl('../src/components/world/layout.ts')
+const {baselineMine}=await import(moduleUrl('../src/mine/baseline.ts',{'./project':projectUrl,'../system/types':typesUrl,'../components/world/layout':layoutUrl}))
+const {compileMine,compileTunnel,onCompiledFloor,routeOnFloors}=await import(moduleUrl('../src/mine/compiler.ts',{'./project':projectUrl}))
+const {TUNNELS}=await import(layoutUrl)
+const {parseMineProject,serializeMineProject}=await import(projectUrl)
+const sample=()=>parseMineProject(readFileSync(new URL('../examples/m03-branch-mine.json',import.meta.url),'utf8'))
+test('exported baseline compiles to the original tunnel centers, dimensions and openings',()=>{const p=parseMineProject(serializeMineProject(baselineMine())),c=compileMine(p);assert.equal(c.tunnels.length,3);assert.equal(c.routes.length,6);for(const t of TUNNELS){const n=c.tunnels.find(n=>n.id===t.id);assert.deepEqual(n.opening,t.opening);assert.equal(n.along,t.along);assert.equal(n.yaw,0);for(let i=0;i<3;i++){assert.ok(Math.abs(n.position[i]-t.position[i])<1e-8);assert.ok(Math.abs(n.scale[i]-t.scale[i])<1e-8)}}})
+test('different imported map generates three different passages including diagonal and rectangular',()=>{const c=compileMine(sample());assert.equal(c.routes.length,4);assert.equal(c.project.waypoints.length,5);assert.equal(c.tunnels[1].profile,'rectangular');assert.ok(c.tunnels[2].yaw!==0);assert.ok(Math.abs(c.tunnels[2].scale[0]-15)<1e-8);assert.notDeepEqual(c.tunnels,compileMine(baselineMine()).tunnels)})
+test('diagonal transform preserves endpoints and rejects outside points',()=>{const p=sample(),t=compileTunnel(p.tunnels[2]);assert.ok(onCompiledFloor(t,p.tunnels[2].from));assert.ok(onCompiledFloor(t,p.tunnels[2].to));assert.ok(onCompiledFloor(t,[18,0,4.5]));assert.ok(!onCompiledFloor(t,[18,0,10]));assert.ok(!onCompiledFloor(t,[18,1,4.5]))})
+test('exact route clipping covers junctions and rejects a gap',()=>{const c=compileMine(sample());for(const e of c.routes)assert.ok(routeOnFloors(c.tunnels,e.from,e.to));assert.ok(!routeOnFloors(c.tunnels,[-10,0,0],[0,0,-10]));const p=sample();p.connections.push({id:'gap',from:'start',to:'refuge',route:'primary'});assert.throws(()=>compileMine(p),/Route leaves/)})
+test('waypoints outside floors and nonhorizontal geometry are rejected',()=>{let p=sample();p.waypoints[0].position=[100,0,100];assert.throws(()=>compileMine(p),/Waypoint outside/);p=sample();p.tunnels[0].to[1]=1;assert.throws(()=>compileMine(p),/Sloped/);p=sample();p.levels.push({id:'lower',name:'Lower',elevation:-20});assert.throws(()=>compileMine(p),/single horizontal/)})
+test('preview limits reject excessive geometry',()=>{const p=sample();p.tunnels[0].width=21;assert.throws(()=>compileMine(p),/dimensions/);const q=sample();q.tunnels[0].to[0]=200;assert.throws(()=>compileMine(q),/dimensions/)})
+test('compiler is deterministic and does not mutate the imported project',()=>{const p=sample(),before=serializeMineProject(p),a=compileMine(p),b=compileMine(p);assert.deepEqual(a,b);a.project.tunnels[0].width=12;assert.equal(serializeMineProject(p),before)})

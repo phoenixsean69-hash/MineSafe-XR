@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { PanelLeft, PanelRight, Maximize2, Minimize2, RotateCcw } from 'lucide-react'
 import { DockHandle, useDrillDock } from './DrillDock'
@@ -11,6 +11,9 @@ import { ACTION_NAMES, EDGES, HAZARDS, NODES } from './types'
 import { copy, makeScenario, scenarioErrors, sceneRoutes, uid } from './model'
 import { Button, Errors, Field, RecordSection } from './ui'
 import { SetupSceneTree, type SceneTreeItem } from './SetupSceneTree'
+import { parseMineProject } from '../mine/project'
+import { compileMine, type CompiledMine } from '../mine/compiler'
+import { CompiledMineScene } from '../mine/CompiledMineScene'
 
 type RunProps = {
   scenario: Scenario; data: TrainingData; onPrepare: (scenario: Scenario, participants: Participant[], instructor: string, automatic: boolean, start: boolean) => void
@@ -67,6 +70,22 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const [treeOpen, setTreeOpen] = useState(true)
   const [treeHeight, setTreeHeight] = useState(250)
   const [sceneSelection, setSceneSelection] = useState<SceneTreeItem | null>(null)
+  // M03 compiled mine preview: intentionally separate from scenario persistence.
+  const [compiled, setCompiled] = useState<CompiledMine | null>(null)
+  const [importError, setImportError] = useState('')
+  const fileInput = useRef<HTMLInputElement>(null)
+  const importToken = useRef(0)
+  const resetPreview = () => { importToken.current++; setCompiled(null); setImportError(''); setSceneSelection(null); setPhase('idle'); setView('perspective'); setCameraMode('orbit'); setFrameRequest(v => v + 1) }
+  const importMine = async (file: File) => {
+    const token = ++importToken.current
+    setImportError('')
+    try {
+      if (file.size > 4_000_000) throw new Error('Mine JSON exceeds the 4 MB preview limit.')
+      const next = compileMine(parseMineProject(await file.text()))
+      if (token !== importToken.current) return
+      setCompiled(next); setSceneSelection(null); setPhase('idle'); setView('perspective'); setCameraMode('orbit'); setFrameRequest(v => v + 1)
+    } catch (error) { if (token === importToken.current) setImportError(error instanceof Error ? error.message : 'Unable to import mine.') }
+  }
   useEffect(() => { setSceneSelection(null) }, [scenario.id, scenario.updatedAt, draft.hazard])
   const focusSceneItem = (item: SceneTreeItem) => {
     if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit') }
@@ -84,6 +103,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   useEffect(() => { setDraft(copy(scenario)); setErrors([]); setDirty(false) }, [scenario.id, scenario.updatedAt])
   const patch = (values: Partial<Scenario>) => { setDraft(current => ({ ...current, ...values })); setDirty(true) }
   const save = (status: 'draft' | 'ready') => {
+    if (compiled) return
     const messages = scenarioErrors(draft)
     const code = scenario.builtIn && draft.code === scenario.code ? makeScenario(draft.hazard).code : draft.code.trim()
     if (data.scenarios.some(s => s.id !== draft.id && s.code.toLowerCase() === code.toLowerCase())) messages.push('Use a unique scenario code.')
@@ -117,7 +137,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     <section className="sys-preview">
       <header className="editor-header setup-viewport-header">
         <div className="setup-view-tools" role="group" aria-label="Preview view controls">
-          <select aria-label="Camera view" title="Camera view" value={view} onChange={e => changeView(e.target.value as MineView)}>{VIEW_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+          <select aria-label="Camera view" title="Camera view" value={view} onChange={e => changeView(e.target.value as MineView)}>{VIEW_OPTIONS.filter(option => !compiled || option.value !== 'firstPerson').map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
           <select aria-label="Rendering quality" title="Rendering quality" value={quality} onChange={e => setQuality(e.target.value as 'performance' | 'detail')}><option value="performance">Performance</option><option value="detail">Detail</option></select>
           <span className="setup-tool-divider" />
           <Button tone="tool" icon="layers" title="Toggle labels" aria-label="Toggle labels" aria-pressed={showLabels} onClick={() => setShowLabels(v => !v)} />
@@ -127,19 +147,30 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
         <div className="setup-view-tools setup-render-modes" role="group" aria-label="Rendering mode">{(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'} title={style} aria-label={style} aria-pressed={viewStyle === style} onClick={() => setViewStyle(style)} />)}</div>
       </header>
       <div className="viewport-stage">
-        <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} selectedRouteId={sceneSelection?.routeId} routeFocus={sceneSelection ?? undefined} />
+        {compiled ? <CompiledMineScene mine={compiled} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={viewStyle} showGrid={showGrid} showRoutes={showRoutes} showLabels={showLabels} selectedRouteId={sceneSelection?.routeId} routeFocus={sceneSelection ?? undefined} /> :
+        <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} selectedRouteId={sceneSelection?.routeId} routeFocus={sceneSelection ?? undefined} />}
         <div className="tool-rail setup-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) => <Button key={id} tone="tool" icon={icon} title={label} aria-label={label} disabled={view === 'firstPerson' || (isOrtho(view) && id === 'orbit')} aria-pressed={cameraMode === id} onClick={() => setCameraMode(id)} />)}
           <span className="setup-tool-divider" /><Button tone="tool" icon="filter_center_focus" title="Frame scene" aria-label="Frame scene" onClick={frame} />
         </div>
-        <div className="viewport-overlay top-left"><strong>{draft.area}</strong><span>{VIEW_OPTIONS.find(option => option.value === view)?.label} · Scenario preview</span></div>
+        <div className="viewport-overlay top-left"><strong>{compiled?.project.name ?? draft.area}</strong><span>{VIEW_OPTIONS.find(option => option.value === view)?.label} · {compiled ? 'Imported geometry preview' : 'Scenario preview'}</span></div>
       </div>
-      <div className="sys-preview-phases" role="group" aria-label="Preview exercise phase"><span>Preview phase</span>{([['idle', 'Baseline'], ['alarm', 'Hazard'], ['blocked', 'Route loss'], ['reroute', 'Alternate']] as [DrillPhase, string][]).map(([value, label]) => <button type="button" key={value} aria-pressed={phase === value} className={phase === value ? 'selected' : ''} onClick={() => setPhase(value)}>{label}</button>)}<small>Preview only</small></div>
+      <div className="setup-m03-bottom">
+        {importError && <div className="setup-m03-error" role="alert">{importError}</div>}
+        {compiled ? <div className="sys-preview-phases"><span>Compiled mine · Preview only</span><small>{compiled.tunnels.length} tunnels · {compiled.routes.length} routes</small></div> :
+      <div className="sys-preview-phases" role="group" aria-label="Preview exercise phase"><span>Preview phase</span>{([['idle', 'Baseline'], ['alarm', 'Hazard'], ['blocked', 'Route loss'], ['reroute', 'Alternate']] as [DrillPhase, string][]).map(([value, label]) => <button type="button" key={value} aria-pressed={phase === value} className={phase === value ? 'selected' : ''} onClick={() => setPhase(value)}>{label}</button>)}<small>Preview only</small></div>}
+        <div className="setup-m03-actions">
+          <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={e => { const file=e.currentTarget.files?.[0]; e.currentTarget.value=''; if(file) void importMine(file) }} />
+          <button type="button" onClick={() => fileInput.current?.click()}>Import mine JSON</button>
+          {compiled && <button type="button" onClick={resetPreview}>Return to training mine</button>}
+        </div>
+      </div>
     </section>
     {dock.rightOpen && !dock.compact && <DockHandle className="setup-right-handle" label="Resize setup properties" axis="x" sign={-1} value={dock.right} min={310} max={dock.rightMax} onChange={dock.resizeRight} onReset={() => dock.resizeRight(340)} />}
     <aside className="sys-editor-properties" id="setup-properties" hidden={!dock.rightOpen} style={{ '--setup-tree-height': treeHeight + 'px' } as CSSProperties}>
       <header className="editor-header"><span>{section === 'brief' ? 'Training brief' : section === 'hazard' ? 'Hazards & timing' : section === 'routes' ? 'Routes & movement' : section === 'assessment' ? 'Assessment' : 'Assign & run'}</span><span className="setup-properties-caption">Properties</span></header>
       <div className="sys-editor-form">
+        {compiled ? <div className="setup-m03-info"><h3>Imported mine</h3><p>{compiled.project.name} · v{compiled.project.version}</p><p>{compiled.project.units === 'm' ? 'Metres' : 'Scene units'} · {compiled.project.levels.length} level</p><p>Geometry and route-floor preview only. This mine is not assigned to the scenario. Return to the training mine to configure or run drills.</p></div> : <>
         {section === 'brief' && <>
           <RecordSection title="General information">
           <div className="sys-inline-fields"><Field label="Scenario code"><input maxLength={180} value={draft.code} onChange={e => patch({ code: e.target.value })} /></Field>
@@ -199,10 +230,11 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
           </RecordSection>
         </>}
         <Errors messages={errors} />
+        </>}
       </div>
       {treeOpen && <DockHandle className="setup-tree-resize" label="Resize scene tree" axis="y" sign={-1} value={treeHeight} min={120} max={420} onChange={setTreeHeight} onReset={() => setTreeHeight(250)} />}
-      <SetupSceneTree scenario={draft} phase={phase} selected={sceneSelection?.id ?? null} onSelect={focusSceneItem} open={treeOpen} onToggle={() => setTreeOpen(v => !v)} />
-      <footer className="sys-editor-footer"><Button onClick={() => save('draft')}>Save draft</Button><Button tone="primary" onClick={() => save('ready')}>{scenario.builtIn ? 'Save custom version' : 'Save as ready'}</Button></footer>
+      <SetupSceneTree mine={compiled?.project} scenario={draft} phase={phase} selected={sceneSelection?.id ?? null} onSelect={focusSceneItem} open={treeOpen} onToggle={() => setTreeOpen(v => !v)} />
+      <footer className="sys-editor-footer"><Button disabled={!!compiled} onClick={() => save('draft')}>Save draft</Button><Button tone="primary" disabled={!!compiled} onClick={() => save('ready')}>{scenario.builtIn ? 'Save custom version' : 'Save as ready'}</Button></footer>
     </aside>
   </div>
 }

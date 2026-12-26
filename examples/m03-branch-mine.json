@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "id": "m03-branch-mine",
+  "name": "M03 Branch Mine",
+  "version": 1,
+  "units": "m",
+  "levels": [
+    {
+      "id": "level-1",
+      "name": "Level 1",
+      "elevation": 0
+    }
+  ],
+  "tunnels": [
+    {
+      "id": "main",
+      "name": "Main drift",
+      "levelId": "level-1",
+      "from": [
+        -12,
+        0,
+        0
+      ],
+      "to": [
+        12,
+        0,
+        0
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched",
+      "opening": {
+        "side": -1,
+        "center": 0,
+        "width": 4
+      }
+    },
+    {
+      "id": "branch",
+      "name": "Refuge crosscut",
+      "levelId": "level-1",
+      "from": [
+        0,
+        0,
+        -12
+      ],
+      "to": [
+        0,
+        0,
+        -2
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "rectangular"
+    },
+    {
+      "id": "diagonal",
+      "name": "Diagonal drift",
+      "levelId": "level-1",
+      "from": [
+        12,
+        0,
+        0
+      ],
+      "to": [
+        24,
+        0,
+        9
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    }
+  ],
+  "shafts": [],
+  "waypoints": [
+    {
+      "id": "start",
+      "name": "Work area",
+      "levelId": "level-1",
+      "position": [
+        -10,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "junction",
+      "name": "Main junction",
+      "levelId": "level-1",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "turn",
+      "name": "Diagonal junction",
+      "levelId": "level-1",
+      "position": [
+        12,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "exit",
+      "name": "End of diagonal",
+      "levelId": "level-1",
+      "position": [
+        22,
+        0,
+        7.5
+      ]
+    },
+    {
+      "id": "refuge",
+      "name": "Refuge access",
+      "levelId": "level-1",
+      "position": [
+        0,
+        0,
+        -10
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e1",
+      "from": "start",
+      "to": "junction",
+      "route": "approach"
+    },
+    {
+      "id": "e2",
+      "from": "junction",
+      "to": "turn",
+      "route": "primary"
+    },
+    {
+      "id": "e3",
+      "from": "turn",
+      "to": "exit",
+      "route": "primary"
+    },
+    {
+      "id": "e4",
+      "from": "junction",
+      "to": "refuge",
+      "route": "alternate"
+    }
+  ],
+  "equipment": [
+    {
+      "id": "loader",
+      "name": "LHD loader",
+      "levelId": "level-1",
+      "kind": "loader",
+      "position": [
+        7,
+        0,
+        0
+      ],
+      "focusSize": 4
+    },
+    {
+      "id": "refuge",
+      "name": "Refuge",
+      "levelId": "level-1",
+      "kind": "refuge",
+      "position": [
+        0,
+        1.12,
+        -10
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "lamp",
+      "name": "Main lamp",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        -6,
+        2.82,
+        0
+      ],
+      "focusSize": 1
+    }
+  ],
+  "hazards": [
+    {
+      "id": "fire",
+      "name": "Fire placement",
+      "levelId": "level-1",
+      "kind": "fire",
+      "position": [
+        7,
+        1.2,
+        0
+      ],
+      "focusSize": 3
+    }
+  ]
+}
