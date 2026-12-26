@@ -42,7 +42,7 @@ export function RouteInspector({ node, blockedIds, selected, onSelect, onLocate 
   }
   const locate = (id: string) => { onLocate(id); closeMenu(true) }
   return <div className="route-inspector-v4" aria-label="Connected route sections">
-    <div className="route-position"><MapPin aria-hidden="true" /><div><span>Current position</span><strong>{nodeName(node)}</strong></div></div>
+    <div className="route-position"><div><span>Current position</span><strong>{nodeName(node)}</strong></div></div>
     {GROUPS.map(([kind, label]) => {
       const edges = EDGES.filter(edge => edge.route === kind)
       const open = !collapsed.has(kind)
