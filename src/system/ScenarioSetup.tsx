@@ -10,6 +10,7 @@ import type { Participant, Scenario, TrainingData } from './types'
 import { ACTION_NAMES, EDGES, HAZARDS, NODES } from './types'
 import { copy, makeScenario, scenarioErrors, sceneRoutes, uid } from './model'
 import { Button, Errors, Field, RecordSection } from './ui'
+import { SetupSceneTree, type SceneTreeItem } from './SetupSceneTree'
 
 type RunProps = {
   scenario: Scenario; data: TrainingData; onPrepare: (scenario: Scenario, participants: Participant[], instructor: string, automatic: boolean, start: boolean) => void
@@ -63,8 +64,16 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const [cameraMode, setCameraMode] = useState<CameraMode>('orbit')
   const [frameRequest, setFrameRequest] = useState(0)
   const dock = useDrillDock('minesafe.setup.dock.v1')
-  const changeView = (next: MineView) => { setView(next); setCameraMode(isOrtho(next) ? 'pan' : 'orbit'); setFrameRequest(v => v + 1) }
-  const frame = () => { if (view === 'firstPerson') changeView('perspective'); else setFrameRequest(v => v + 1) }
+  const [treeOpen, setTreeOpen] = useState(true)
+  const [treeHeight, setTreeHeight] = useState(250)
+  const [sceneSelection, setSceneSelection] = useState<SceneTreeItem | null>(null)
+  useEffect(() => { setSceneSelection(null) }, [scenario.id, scenario.updatedAt, draft.hazard])
+  const focusSceneItem = (item: SceneTreeItem) => {
+    if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit') }
+    setSceneSelection(item)
+  }
+  const changeView = (next: MineView) => { setSceneSelection(null); setView(next); setCameraMode(isOrtho(next) ? 'pan' : 'orbit'); setFrameRequest(v => v + 1) }
+  const frame = () => { setSceneSelection(null); if (view === 'firstPerson') changeView('perspective'); else setFrameRequest(v => v + 1) }
   useEffect(() => { onDirty(dirty) }, [dirty, onDirty])
   useEffect(() => {
     if (!dirty) return
@@ -118,7 +127,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
         <div className="setup-view-tools setup-render-modes" role="group" aria-label="Rendering mode">{(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'} title={style} aria-label={style} aria-pressed={viewStyle === style} onClick={() => setViewStyle(style)} />)}</div>
       </header>
       <div className="viewport-stage">
-        <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} />
+        <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} selectedRouteId={sceneSelection?.routeId} routeFocus={sceneSelection ?? undefined} />
         <div className="tool-rail setup-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) => <Button key={id} tone="tool" icon={icon} title={label} aria-label={label} disabled={view === 'firstPerson' || (isOrtho(view) && id === 'orbit')} aria-pressed={cameraMode === id} onClick={() => setCameraMode(id)} />)}
           <span className="setup-tool-divider" /><Button tone="tool" icon="filter_center_focus" title="Frame scene" aria-label="Frame scene" onClick={frame} />
@@ -128,7 +137,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
       <div className="sys-preview-phases" role="group" aria-label="Preview exercise phase"><span>Preview phase</span>{([['idle', 'Baseline'], ['alarm', 'Hazard'], ['blocked', 'Route loss'], ['reroute', 'Alternate']] as [DrillPhase, string][]).map(([value, label]) => <button type="button" key={value} aria-pressed={phase === value} className={phase === value ? 'selected' : ''} onClick={() => setPhase(value)}>{label}</button>)}<small>Preview only</small></div>
     </section>
     {dock.rightOpen && !dock.compact && <DockHandle className="setup-right-handle" label="Resize setup properties" axis="x" sign={-1} value={dock.right} min={310} max={dock.rightMax} onChange={dock.resizeRight} onReset={() => dock.resizeRight(340)} />}
-    <aside className="sys-editor-properties" id="setup-properties" hidden={!dock.rightOpen}>
+    <aside className="sys-editor-properties" id="setup-properties" hidden={!dock.rightOpen} style={{ '--setup-tree-height': treeHeight + 'px' } as CSSProperties}>
       <header className="editor-header"><span>{section === 'brief' ? 'Training brief' : section === 'hazard' ? 'Hazards & timing' : section === 'routes' ? 'Routes & movement' : section === 'assessment' ? 'Assessment' : 'Assign & run'}</span><span className="setup-properties-caption">Properties</span></header>
       <div className="sys-editor-form">
         {section === 'brief' && <>
@@ -191,6 +200,8 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
         </>}
         <Errors messages={errors} />
       </div>
+      {treeOpen && <DockHandle className="setup-tree-resize" label="Resize scene tree" axis="y" sign={-1} value={treeHeight} min={120} max={420} onChange={setTreeHeight} onReset={() => setTreeHeight(250)} />}
+      <SetupSceneTree scenario={draft} phase={phase} selected={sceneSelection?.id ?? null} onSelect={focusSceneItem} open={treeOpen} onToggle={() => setTreeOpen(v => !v)} />
       <footer className="sys-editor-footer"><Button onClick={() => save('draft')}>Save draft</Button><Button tone="primary" onClick={() => save('ready')}>{scenario.builtIn ? 'Save custom version' : 'Save as ready'}</Button></footer>
     </aside>
   </div>
