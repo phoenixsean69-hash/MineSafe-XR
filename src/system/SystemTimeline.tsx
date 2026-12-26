@@ -70,14 +70,15 @@ export function SystemTimeline({ session, page, now, expanded, onToggleExpanded,
       </table>
       {!events.length && <p className="timeline-empty">No events recorded{session ? ' yet.' : '. Prepare a drill to begin.'}</p>}
     </div>
-    {(selectedEvent || selectedPhase) && <Modal title={selectedEvent?.title ?? PHASE_LABEL[selectedPhase!]} onClose={() => setSelection(null)}>
-      <div className="timeline-record-detail">
+    {(selectedEvent || selectedPhase) && <Modal title={selectedEvent?.title ?? PHASE_LABEL[selectedPhase!]} onClose={() => setSelection(null)} footer={<>
+      <Button onClick={() => setSelection(null)}>Close</Button><Button onClick={() => { setSelection(null); onReview() }} disabled={!events.length}>Open drill review</Button>
+    </>}>
+      <div className="sys-record-detail">
         {selectedEvent ? <>
-          <div className={'timeline-detail-heading ' + eventTone(selectedEvent)}><TimelineGlyph name={eventGlyph(selectedEvent)} size={28}/><span>{EVENT_KIND[selectedEvent.kind]} record</span></div>
+          <div className={'sys-record-heading ' + eventTone(selectedEvent)}><TimelineGlyph name={eventGlyph(selectedEvent)} size={28}/><span>{EVENT_KIND[selectedEvent.kind]} record</span></div>
           <dl><div><dt>Active time</dt><dd>{timelineTime(selectedEvent.atMs)}</dd></div><div><dt>Phase</dt><dd>{PHASE_LABEL[selectedEvent.phase]}</dd></div><div><dt>Actor</dt><dd>{selectedEvent.actor || 'Not recorded'}</dd></div><div><dt>Result</dt><dd>{selectedEvent.success === null ? 'Not applicable' : selectedEvent.success ? 'Successful' : 'Unsuccessful'}</dd></div></dl>
           <p>{selectedEvent.detail || 'No additional detail recorded.'}</p>
         </> : <><p>{selectedPhase === 'idle' ? 'Ready is the starting state of the exercise. It is not a separately recorded event.' : 'The session reports this phase, but no matching timestamped event was recorded.'}</p></>}
-        <div className="timeline-detail-actions"><Button onClick={() => setSelection(null)}>Close</Button><Button onClick={() => { setSelection(null); onReview() }} disabled={!events.length}>Open drill review</Button></div>
       </div>
     </Modal>}
   </section>

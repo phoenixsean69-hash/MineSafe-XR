@@ -9,7 +9,7 @@ import type { CameraMode } from '../types'
 import type { ActionKey, ObservationKey, Participant, Preferences, Scenario, TrainingData, TrainingSession } from './types'
 import { ACTION_NAMES, EDGES, HAZARDS, NODES, OBSERVATION_NAMES } from './types'
 import { activeTime, duration, edgeBetween, isBlocked, neighbours, nodePoint, playerPosition, replayState, sceneRoutes } from './model'
-import { Button, Modal, Panel } from './ui'
+import { Button, Modal, Panel, RecordSection } from './ui'
 import { RunForm } from './ScenarioSetup'
 import { RouteInspector } from './RouteInspector'
 
@@ -201,9 +201,24 @@ export function DrillWorkspace(props: Props) {
         </div>}
       </div>
     </aside>
-    {details && <Modal title={scenario.title} onClose={() => setDetails(false)}><p className="sys-detail-meta">{scenario.code} · Version {scenario.version} · {scenario.area}</p><h3>Brief</h3><p className="sys-preserve">{scenario.brief}</p><h3>Learning objectives</h3><p className="sys-preserve">{scenario.objectives}</p>
-      {scenario.sourceIncident && <p>Source: {scenario.sourceIncident.reference} · {scenario.sourceIncident.title}</p>}
-      {session && <><h3>Participants</h3><p>{session.participants.map(p => p.name).join(', ')}</p><p>Instructor: {session.instructor}</p><Button icon="flag" disabled={session.status === 'complete' || session.status === 'ready'} onClick={() => { setDetails(false); props.onEnd() }}>End current drill</Button></>}
+    {details && <Modal title={scenario.title} onClose={() => setDetails(false)} footer={<>
+      <Button onClick={() => setDetails(false)}>Close</Button>
+      {session && <Button disabled={session.status === 'complete' || session.status === 'ready' || session.earlierRecord !== null}
+        onClick={() => { setDetails(false); props.onEnd() }}>End current drill</Button>}
+    </>}>
+      <div className="sys-record-detail">
+        <div className="sys-record-heading"><ScenarioGlyph hazard={scenario.hazard} size={28} /><span>Scenario record</span></div>
+        <RecordSection title="General information">
+          <dl><div><dt>Reference</dt><dd>{scenario.code}</dd></div><div><dt>Version</dt><dd>{scenario.version}</dd></div><div><dt>Area</dt><dd>{scenario.area}</dd></div>
+            {scenario.sourceIncident && <div><dt>Source</dt><dd>{scenario.sourceIncident.reference} - {scenario.sourceIncident.title}</dd></div>}
+          </dl>
+        </RecordSection>
+        <RecordSection title="Training brief"><p className="sys-preserve">{scenario.brief}</p></RecordSection>
+        <RecordSection title="Learning objectives"><p className="sys-preserve">{scenario.objectives}</p></RecordSection>
+        <RecordSection title="Personnel">
+          <dl><div><dt>Participants</dt><dd>{session?.participants.map(p => p.name).join(', ') || 'Not assigned'}</dd></div><div><dt>Instructor</dt><dd>{session?.instructor || 'Not assigned'}</dd></div></dl>
+        </RecordSection>
+      </div>
     </Modal>}
   </section>
 }

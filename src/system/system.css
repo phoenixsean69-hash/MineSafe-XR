@@ -95,11 +95,11 @@
 .sys-errors { background: #583a32; border-left: 3px solid #e48d76; padding: 9px 12px; margin: 12px 0; color: #f5c8ba; }
 .sys-errors p { margin: 2px 0; font-size: 12px; }
 .sys-inline-note { padding: 12px; margin: 10px 0 15px; background: #4e4638; color: #e4d0aa; font-size: 12px; line-height: 1.6; }
-.sys-dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 0; border-radius: 7px; background: #303e49; color: #d8e4ed; box-shadow: 0 15px 60px rgb(0 0 0 / 50%); overflow: auto; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
+.sys-dialog { width: min(620px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 0; border-radius: 0; background: #293138; color: #d8e4ed; box-shadow: none; overflow: auto; font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
 .sys-dialog.wide { width: min(860px, calc(100vw - 32px)); }
 .sys-dialog::backdrop { background: rgb(7 13 18 / 70%); }
 .sys-dialog-content { padding: 0 20px 20px; }
-.sys-dialog-content > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 2; background: #303e49; padding: 14px 0; margin-bottom: 8px; border-bottom: 1px solid #526574; }
+.sys-dialog-content > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 2; background: #293138; padding: 14px 0; margin-bottom: 8px; border-bottom: 1px solid #485159; }
 .sys-dialog h2 { margin: 0; }
 .sys-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; margin-top: 12px; border-top: 1px solid #526574; }
 .sys-detail-meta { padding: 10px 12px; background: #25343e; color: #b7cbd9; font-size: 12px; }
@@ -865,15 +865,12 @@
 .timeline-v2 .is-danger .timeline-glyph { color: #e18b77; }
 .timeline-v2 .is-hazard .timeline-glyph { color: #e69537; }
 .system-app .timeline-empty { margin: 0; padding: 7px 12px; color: #a9b8c3; font-size: 11px; }
-.timeline-v2 .sys-dialog { border: 1px solid #485159; border-radius: 0; box-shadow: none; background: #293138; }
-.timeline-v2 .sys-dialog-content > header { background: #293138; border-color: #485159; }
-.timeline-record-detail { color: #d6e0e8; }
-.timeline-detail-heading { display: flex; align-items: center; gap: 8px; color: #8db9dc; font-size: 12px; }
-.timeline-record-detail dl { margin: 12px 0; }
-.timeline-record-detail dl > div { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid #485159; font-size: 12px; }
-.timeline-record-detail dt { color: #a9b8c3; }
-.timeline-record-detail dd { margin: 0; overflow-wrap: anywhere; }
-.timeline-detail-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid #485159; }
+.sys-record-detail { color: #d6e0e8; }
+.sys-record-heading { display: flex; align-items: center; gap: 8px; color: #8db9dc; font-size: 12px; }
+.sys-record-detail dl { margin: 12px 0; }
+.sys-record-detail dl > div { display: grid; grid-template-columns: 100px minmax(0,1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid #485159; font-size: 12px; }
+.sys-record-detail dt { color: #a9b8c3; }
+.sys-record-detail dd { margin: 0; overflow-wrap: anywhere; }
 .app-shell.system-app[data-page="Drill"] > .status-bar { background: #293138; border-top-color: #485159; color: #a9b8c3; }
 .app-shell.system-app[data-page="Drill"] > .status-bar .timeline-glyph { width: 14px; height: 14px; flex: 0 0 14px; }
 .app-shell.system-app[data-page="Drill"] > .status-bar .timeline-save-status { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
@@ -884,4 +881,86 @@
   .timeline-event-log .event-time { width: 88px; }
   .timeline-event-log .event-type { width: 80px; }
   .timeline-event-log th, .timeline-event-log td { padding-inline: 6px; }
+}
+
+/* Record modal V2.1 */
+.sys-dialog.record-dialog {
+    overflow: hidden;
+    max-height: calc(100dvh - 40px);
+}
+.sys-dialog.record-dialog .sys-dialog-content {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 40px);
+    padding: 0;
+    min-height: 0;
+}
+.sys-dialog.record-dialog .sys-dialog-content > header {
+    flex: 0 0 auto;
+    position: static;
+    margin: 0;
+    padding: 14px 20px;
+}
+.sys-dialog .sys-dialog-content > header h2 { color: #f1f6fa; }
+.record-dialog-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0 20px;
+}
+.record-dialog-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid #485159;
+    background: #262f36;
+}
+.sys-dialog .record-dialog-footer button.sys-button {
+    border-radius: 3px;
+    background: #35414b;
+    color: #d6e0e8;
+    box-shadow: none;
+}
+.sys-dialog .record-dialog-footer button.sys-button:hover:not(:disabled) { background: #495a67; }
+.sys-dialog .record-dialog-footer button.sys-button:focus-visible:not(:disabled) { outline: 2px solid #8db9dc; outline-offset: -2px; }
+.sys-record-heading { padding: 12px 0; }
+.sys-record-heading > svg { flex-shrink: 0; background: transparent; }
+.record-section { border-bottom: 1px solid #485159; }
+.record-section:last-child { border-bottom: 0; }
+.sys-dialog .record-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 34px;
+    padding: 8px 10px;
+    background: #35414b;
+    color: #f1f6fa;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+}
+.record-section-heading > svg { flex: 0 0 14px; color: #c2cdd6; }
+.sys-dialog .record-section-heading:hover { background: #3b4852; }
+.sys-dialog .record-section-heading:focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
+.record-section-body { padding: 10px; }
+.record-section-body[hidden] { display: none; }
+.sys-dialog .record-section-body dl { margin: 0; }
+.sys-dialog .record-section-body dl > div:last-child { border-bottom: 0; }
+.sys-dialog .record-section-body p { margin: 0; color: #d6e0e8; line-height: 1.65; }
+@media (max-width: 520px) {
+    .sys-dialog.record-dialog .sys-dialog-content > header,
+    .record-dialog-footer { padding-inline: 12px; }
+    .record-dialog-scroll { padding-inline: 12px; }
+    .sys-record-detail dl > div { grid-template-columns: minmax(78px, 32%) minmax(0, 1fr); gap: 8px; }
 }

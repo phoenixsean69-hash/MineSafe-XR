@@ -1,4 +1,4 @@
-import { cloneElement, useEffect, useId, useRef } from 'react'
+import { cloneElement, useEffect, useId, useRef, useState } from 'react'
 import type { ButtonHTMLAttributes, ReactElement, ReactNode } from 'react'
 import Icon from '../components/Icon'
 
@@ -29,12 +29,32 @@ export function Errors({ messages }: { messages: string[] }) {
 export function Badge({ children, tone = '' }: { children: ReactNode; tone?: string }) {
   return <span className={'sys-badge ' + tone}>{children}</span>
 }
-export function Modal({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+// Shared disclosure for information and record dialogs.
+export function RecordSection({ title, children, defaultOpen = true }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen)
+  const bodyId = useId()
+  return <section className="record-section">
+    <button type="button" className="record-section-heading" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(value => !value)}>
+      <span>{title}</span>
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+        <path d={open ? 'M3 6l5 5 5-5' : 'M6 3l5 5-5 5'} />
+      </svg>
+    </button>
+    <div id={bodyId} className="record-section-body" hidden={!open}>{children}</div>
+  </section>
+}
+
+export function Modal({ title, onClose, children, wide = false, footer }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; footer?: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
   useEffect(() => { dialog.current?.showModal(); return () => { dialog.current?.close() } }, [])
-  return <dialog ref={dialog} className={'sys-dialog ' + (wide ? 'wide' : '')} onCancel={onClose}
+  const record = footer !== undefined
+  return <dialog ref={dialog} className={'sys-dialog' + (wide ? ' wide' : '') + (record ? ' record-dialog' : '')} aria-labelledby={titleId} onCancel={onClose}
     onClick={event => { if (event.target === event.currentTarget) onClose() }}>
-    <div className="sys-dialog-content"><header><h2>{title}</h2><Button tone="tool" icon="close" aria-label="Close dialog" onClick={onClose} /></header>{children}</div>
+    <div className="sys-dialog-content">
+      <header><h2 id={titleId}>{title}</h2><Button tone="tool" icon="close" aria-label="Close dialog" onClick={onClose} /></header>
+      {record ? <><div className="record-dialog-scroll">{children}</div><footer className="record-dialog-footer">{footer}</footer></> : children}
+    </div>
   </dialog>
 }
 export function dateLabel(value: number) { return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }
