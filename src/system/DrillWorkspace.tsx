@@ -72,7 +72,6 @@ export function DrillWorkspace(props: Props) {
     style={{ '--dock-left': dock.left + 'px', '--dock-right': dock.right + 'px', '--dock-left-divider': dock.leftOpen ? '6px' : '0px', '--dock-right-divider': dock.rightOpen ? '6px' : '0px' } as CSSProperties}>
     <aside className="tool-rail" aria-label="Viewport and dock tools">
       <Button tone="tool" title={dock.leftOpen ? 'Hide scenario panel' : 'Show scenario panel'} aria-label={dock.leftOpen ? 'Hide scenario panel' : 'Show scenario panel'} aria-expanded={dock.leftOpen} aria-controls="drill-outliner" onClick={dock.toggleLeft}><PanelLeft size={18} aria-hidden="true" /></Button>
-      <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>
       <Button tone="tool" title={dock.focus ? 'Restore workspace' : 'Focus viewport'} aria-label={dock.focus ? 'Restore workspace' : 'Focus viewport'} aria-pressed={dock.focus} className={dock.focus ? 'selected' : ''} onClick={dock.toggleFocus}>{dock.focus ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}</Button>
       <Button tone="tool" title="Reset dock layout" aria-label="Reset dock layout" onClick={dock.reset}><RotateCcw size={18} aria-hidden="true" /></Button>
       <span className="tool-separator" />
@@ -109,7 +108,7 @@ export function DrillWorkspace(props: Props) {
         <Button icon="deployed_code" onClick={frame}>Frame scene</Button><span className="divider" />
         <Button tone="tool" icon="layers" title="Toggle labels" aria-pressed={prefs.showLabels} className={prefs.showLabels ? 'selected' : ''} onClick={() => props.onPreferences({ showLabels: !prefs.showLabels })} />
         <Button tone="tool" icon="route" title="Toggle routes" aria-pressed={prefs.showRoutes} className={prefs.showRoutes ? 'selected' : ''} onClick={() => props.onPreferences({ showRoutes: !prefs.showRoutes })} />
-      </div><div className="viewport-actions">
+      </div><div className="viewport-actions">{dock.compact && !dock.rightOpen && <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>}
         <Button tone="tool" icon="grid_4x4" title="Toggle grid" className={prefs.showGrid ? 'selected' : ''} onClick={() => props.onPreferences({ showGrid: !prefs.showGrid })} />
         {(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'}
           title={style[0].toUpperCase() + style.slice(1)} aria-pressed={prefs.viewStyle === style} className={prefs.viewStyle === style ? 'selected' : ''} onClick={() => props.onPreferences({ viewStyle: style })} />)}
@@ -127,11 +126,11 @@ export function DrillWorkspace(props: Props) {
     </section>
     {dock.rightOpen && !dock.compact && <DockHandle className="dock-right-handle" label="Resize inspector" axis="x" sign={-1} value={dock.right} min={310} max={dock.rightMax} onChange={dock.resizeRight} onReset={() => dock.resizeRight(340)} />}
     <aside className="properties-editor">
-      <div className="properties-tabs">{[['safety', 'health_and_safety', 'Safety'], ['environment', 'air', 'Environment'], ['routes', 'route', 'Routes'], ['observations', 'fact_check', 'Observations']].map(([id, icon, label]) =>
+      <div className="properties-tabs">{!dock.rightOpen && <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>}{[['safety', 'health_and_safety', 'Safety'], ['environment', 'air', 'Environment'], ['routes', 'route', 'Routes'], ['observations', 'fact_check', 'Observations']].map(([id, icon, label]) =>
         <Button key={id} tone="tool" icon={icon} title={label} className={inspector === id ? 'selected' : ''} aria-label={label} aria-pressed={inspector === id && dock.rightOpen} onClick={() => { setInspector(id); dock.openRight() }} />)}</div>
       <div className="properties-content" id="drill-inspector" hidden={!dock.rightOpen}>
         <header className="editor-header properties-titlebar"><span>{inspector === 'safety' ? 'Safety' : inspector === 'environment' ? 'Environment' : inspector === 'routes' ? 'Routes' : 'Observations'}</span>
-          <Button tone="tool" icon="more_horiz" title="Drill information" onClick={() => setDetails(true)} /></header>
+          <div className="sys-actions" style={{ flexWrap: "nowrap", gap: 2 }}><Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button><Button tone="tool" icon="more_horiz" title="Drill information" onClick={() => setDetails(true)} /></div></header>
         <div className="dock-inspector-scroll">
         {!session ? <div className="sys-inspector-body"><h3>Prepare a drill</h3><p className="sys-muted">{scenario.title}</p><RunForm scenario={scenario} data={data} onPrepare={props.onPrepare} onAddTrainee={props.onAddTrainee} /></div>
           : <>
