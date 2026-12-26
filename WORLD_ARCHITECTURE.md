@@ -1,0 +1,28 @@
+# MineSafe XR world baseline (W01/W02)
+
+The current scene is a fictional training layout, not a surveyed mine or validated digital twin. Design reference images are conceptual only; dimensions printed in them are not engineering data.
+
+## Coordinate convention
+
+- X and Z: horizontal mine plan. Y: elevation; the trainee floor is Y=0.
+- Existing scene units are preserved. No rescaling of the route graph or walking speed.
+- The authoritative route graph remains in src/system/types.ts (NODES and EDGES).
+- The world layout module describes the three existing floor envelopes; floor coverage checks are not physical collision or geotechnical certification.
+
+## Modules
+
+- MineScene.tsx: stable public canvas wrapper used by Drill, Setup and Debrief.
+- world/MineWorld.tsx: scene composition and guidance overlays.
+- world/environment.tsx: tunnel sections, frames, ducts, lamps, rocks.
+- world/entities.tsx: worker, loader and refuge geometry.
+- world/hazards.tsx: fire, rockfall and ventilation visuals.
+- world/routes.tsx: existing fallback guidance and route markers.
+- world/layout.ts: existing tunnel dimensions and layout.
+- world/useMineCamera.ts: existing framing, route focus and camera targets.
+- world/sceneTypes.ts: unchanged public scene props; labelFont.ts: bundled font URL.
+
+## Target design
+
+Semi-realistic industrial cutaway, with clear route continuity, recognizable equipment, optimized geometry and locally bundled assets. Future camera views: perspective, top, front, side and isometric orthographic; later first-person. Orthographic views will require an actual orthographic projection and camera-controller support, not merely camera rotation.
+
+W02 deliberately preserves visuals, hazards, playback and interaction. W03 will replace geological geometry and address junction openings; W04 onward equipment, characters, lighting and hazard effects. Performance and visual fidelity require local WebGL checks.
