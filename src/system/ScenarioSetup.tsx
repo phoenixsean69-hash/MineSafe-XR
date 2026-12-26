@@ -14,6 +14,7 @@ import { SetupSceneTree, type SceneTreeItem } from './SetupSceneTree'
 import { parseMineProject } from '../mine/project'
 import { compileMine, type CompiledMine } from '../mine/compiler'
 import { CompiledMineScene } from '../mine/CompiledMineScene'
+import type { WallMode } from '../mine/JoinedMine'
 import { baselineMine } from '../mine/baseline'
 import { serializeMineProject, type MineProject, type Tunnel } from '../mine/project'
 import { emptyMine, startHistory, commitHistory, undoHistory, redoHistory, appendTunnel, moveTunnel, type MineHistory } from '../mine/editor'
@@ -68,6 +69,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const [viewStyle, setViewStyle] = useState<ViewStyle>(data.preferences.viewStyle)
   const [view, setView] = useState<MineView>('perspective')
   const [quality, setQuality] = useState<'performance' | 'detail'>('performance')
+  const [wallMode, setWallMode] = useState<WallMode>('full')
   const [cameraMode, setCameraMode] = useState<CameraMode>('orbit')
   const [frameRequest, setFrameRequest] = useState(0)
   const dock = useDrillDock('minesafe.setup.dock.v1')
@@ -195,7 +197,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
         <div className="setup-view-tools setup-render-modes" role="group" aria-label="Rendering mode">{(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'} title={style} aria-label={style} aria-pressed={viewStyle === style} onClick={() => setViewStyle(style)} />)}</div>
       </header>}
       {editing && planProject ? <MinePlan key={planProject.id} project={planProject} selected={selectedTunnel} onSelect={setSelectedTunnel} onDraw={(a,b,bend)=>{const id=uid('tunnel');const ok=editMine(p=>{appendTunnel(p,id,a,b,bend)});if(ok)setSelectedTunnel(id);return ok}} onMove={(id,dx,dz)=>editMine(p=>{const t=p.tunnels.find(t=>t.id===id);if(!t)throw Error('Tunnel not found');moveTunnel(t,dx,dz)})} onUndo={()=>travelHistory('undo')} onRedo={()=>travelHistory('redo')} canUndo={!!history?.past.length} canRedo={!!history?.future.length} /> : <div className="viewport-stage">
-        {compiled ? <CompiledMineScene mine={compiled} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={viewStyle} showGrid={showGrid} showRoutes={showRoutes} showLabels={showLabels} selectedRouteId={sceneSelection?.routeId} routeFocus={sceneSelection ?? undefined} /> :
+        {compiled ? <CompiledMineScene mine={compiled} wallMode={wallMode} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={viewStyle} showGrid={showGrid} showRoutes={showRoutes} showLabels={showLabels} selectedRouteId={sceneSelection?.routeId} routeFocus={sceneSelection ?? undefined} /> :
         <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} selectedRouteId={sceneSelection?.routeId} routeFocus={sceneSelection ?? undefined} />}
         <div className="tool-rail setup-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) => <Button key={id} tone="tool" icon={icon} title={label} aria-label={label} disabled={view === 'firstPerson' || (isOrtho(view) && id === 'orbit')} aria-pressed={cameraMode === id} onClick={() => setCameraMode(id)} />)}
@@ -205,7 +207,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
       </div>}
       <div className="setup-m03-bottom">
         {importError && <div className="setup-m03-error" role="alert">{importError}</div>}
-        {editing ? <div className="sys-preview-phases"><span>Mine editor · Not assigned to a drill</span><small>{planProject?.tunnels.length} tunnels · {mineDirty?'Unexported changes':'Project draft'}</small></div> : compiled ? <div className="sys-preview-phases"><span>Compiled mine · Preview only</span><small>{compiled.tunnels.length} tunnels · {compiled.routes.length} routes</small></div> :
+        {editing ? <div className="sys-preview-phases"><span>Mine editor · Not assigned to a drill</span><small>{planProject?.tunnels.length} tunnels · {mineDirty?'Unexported changes':'Project draft'}</small></div> : compiled ? <div className="sys-preview-phases"><span>Compiled mine · Preview only</span><label>Walls <select aria-label="Wall visibility" value={wallMode} onChange={e => setWallMode(e.target.value as WallMode)}><option value="full">Full walls</option><option value="cutaway">Low cutaway</option></select></label><small>{compiled.tunnels.length} tunnels · {compiled.routes.length} routes</small></div> :
       <div className="sys-preview-phases" role="group" aria-label="Preview exercise phase"><span>Preview phase</span>{([['idle', 'Baseline'], ['alarm', 'Hazard'], ['blocked', 'Route loss'], ['reroute', 'Alternate']] as [DrillPhase, string][]).map(([value, label]) => <button type="button" key={value} aria-pressed={phase === value} className={phase === value ? 'selected' : ''} onClick={() => setPhase(value)}>{label}</button>)}<small>Preview only</small></div>}
         <div className="setup-m03-actions">
           <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={e => { const file=e.currentTarget.files?.[0]; e.currentTarget.value=''; if(file) void importMine(file) }} />

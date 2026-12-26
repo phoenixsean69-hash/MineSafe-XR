@@ -1,9 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import type { ViewStyle } from '../types'
 import { RockWall, SteelArch } from '../components/world/tunnel'
-import { showUpperWall } from '../components/world/geology'
 import { tunnelPath, type Boundary, type CompiledMine, type PlanXY } from './compiler'
 import type { Vec3, Tunnel } from './project'
 
@@ -15,8 +13,10 @@ function supports(t:Tunnel,walls:Boundary[]){
   return result
 }
 function boundaryTransform(e:Boundary,y:number){const length=distance(e.a,e.b),yaw=-Math.atan2(e.b[1]-e.a[1],e.b[0]-e.a[0]);const position:Vec3=[(e.a[0]+e.b[0])/2,y,(e.a[1]+e.b[1])/2];return {length,yaw,position}}
-export function JoinedMine({mine,viewStyle}:{mine:CompiledMine;viewStyle:ViewStyle}){
-  const upper=useRef<THREE.Group>(null),y=mine.project.levels[0].elevation,wireframe=viewStyle==='wireframe'
+export type WallMode = 'full' | 'cutaway'
+// Stable wall visibility: controlled by the viewport, never the camera.
+export function JoinedMine({mine,viewStyle,wallMode='full'}:{mine:CompiledMine;viewStyle:ViewStyle;wallMode?:WallMode}){
+  const y=mine.project.levels[0].elevation,wireframe=viewStyle==='wireframe'
   const walls=useMemo(()=>mine.joined.walls.filter(e=>distance(e.a,e.b)>.001).map(e=>({...e,...boundaryTransform(e,y)})),[mine,y])
   const arches=useMemo(()=>mine.project.tunnels.flatMap(t=>supports(t,mine.joined.walls).map((s,i)=>({...s,id:t.id+':'+i,t}))),[mine])
   const floor=useMemo(()=>{
@@ -24,12 +24,11 @@ export function JoinedMine({mine,viewStyle}:{mine:CompiledMine;viewStyle:ViewSty
     g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();g.computeBoundingBox();return g
   },[mine,y])
   useEffect(()=>()=>floor.dispose(),[floor])
-  useFrame(({camera})=>{upper.current?.children.forEach((group,i)=>{const e=walls[i];if(!e)return;const dx=camera.position.x-e.position[0],dz=camera.position.z-e.position[2];const lateral=Math.sin(e.yaw)*dx+Math.cos(e.yaw)*dz;group.visible=showUpperWall(-1,lateral,camera.position.y-y,Math.hypot(dx,dz))})})
   const wall=(e:typeof walls[number],band:'base'|'upper',i:number)=><group key={i} position={e.position} rotation={[0,e.yaw,0]}><RockWall span={{side:-1,start:-e.length/2,end:e.length/2}} halfWidth={0} height={e.height} along="x" band={band} viewStyle={viewStyle}/></group>
   return <group>
     <mesh geometry={floor} receiveShadow><meshStandardMaterial color={viewStyle==='rendered'?'#77736c':'#56636c'} roughness={.96} wireframe={wireframe} side={THREE.DoubleSide}/></mesh>
     {walls.map((e,i)=>wall(e,'base',i))}
-    <group ref={upper}>{walls.map((e,i)=>wall(e,'upper',i))}</group>
+    <group visible={wallMode === 'full'}>{walls.map((e,i)=>wall(e,'upper',i))}</group>
     {arches.map(s=><group key={s.id} position={s.position} rotation={[0,s.yaw,0]}><SteelArch halfWidth={s.t.width/2} height={s.t.height} profile={s.t.profile} wireframe={wireframe}/></group>)}
   </group>
 }

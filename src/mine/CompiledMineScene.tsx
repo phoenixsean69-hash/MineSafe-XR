@@ -10,12 +10,12 @@ import { useMineCamera } from '../components/world/useMineCamera'
 import { isOrtho, type MineView } from '../components/world/viewMath'
 import type { Vec3 } from './project'
 import type { CompiledMine } from './compiler'
-import { JoinedMine } from './JoinedMine'
+import { JoinedMine, type WallMode } from './JoinedMine'
 
-type Props = { mine: CompiledMine; view: MineView; quality: 'performance'|'detail'; cameraMode: CameraMode; frameRequest: number; viewStyle: ViewStyle; showGrid: boolean; showRoutes: boolean; showLabels: boolean; selectedRouteId?: string; routeFocus?: {center:Vec3;length:number} }
+type Props = { mine: CompiledMine; wallMode?: WallMode; view: MineView; quality: 'performance'|'detail'; cameraMode: CameraMode; frameRequest: number; viewStyle: ViewStyle; showGrid: boolean; showRoutes: boolean; showLabels: boolean; selectedRouteId?: string; routeFocus?: {center:Vec3;length:number} }
 const target:Vec3=[0,0.9,1]
 const initialCamera = {position:[-11,11.2,14.6] as Vec3,fov:47,far:5000}
-function MineGeometry({mine,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,routeFocus}:Props){
+function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,routeFocus}:Props){
   const {controls,model,overviewFog}=useMineCamera(target,frameRequest,routeFocus,view)
   const wireframe=viewStyle==='wireframe'
   return <>
@@ -24,7 +24,7 @@ function MineGeometry({mine,view,quality,cameraMode,frameRequest,viewStyle,showG
     <fog ref={overviewFog} attach="fog" args={['#0b0d0e',20,48]}/>
     <ambientLight intensity={1.05}/><hemisphereLight args={['#becbd4','#3b3530',.55]}/><directionalLight position={[4,9,6]} intensity={viewStyle==='rendered'?2.1:1.65} castShadow={quality==='detail'}/>
     <group ref={model}>
-      <JoinedMine mine={mine} viewStyle={viewStyle}/>
+      <JoinedMine mine={mine} viewStyle={viewStyle} wallMode={wallMode}/>
       {mine.project.equipment.map(e=><group key={e.id}>
         {e.kind==='loader'&&<Loader position={e.position} viewStyle={viewStyle}/>}
         {e.kind==='refuge'&&<Refuge position={e.position} viewStyle={viewStyle} label="REFUGE"/>}
