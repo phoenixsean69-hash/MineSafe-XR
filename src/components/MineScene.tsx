@@ -1,5 +1,6 @@
-import { Canvas } from '@react-three/fiber'
-import { Suspense, useEffect, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import type { ElementRef } from 'react'
 import { Environment, Html, Lightformer, Line, OrbitControls, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import type { CameraMode, DrillPhase, ScenarioKind, ViewStyle } from '../types'
@@ -19,6 +20,8 @@ type Props = {
   waypoints?: { id: string; name: string; position: [number, number, number]; blocked: boolean }[]
   onWaypoint?: (id: string) => void
   cameraTarget?: [number, number, number]
+  selectedRouteId?: string | null
+  routeFocus?: { center: [number, number, number]; length: number }
   routeSegments?: { id: string; from: [number, number, number]; to: [number, number, number]; alternate: boolean; blocked: boolean }[]
 }
 
@@ -382,11 +385,28 @@ function MineWorld({
   onWaypoint,
   cameraTarget = [0, 0.9, 1],
   routeSegments,
+  selectedRouteId,
+  routeFocus,
 }: Props) {
   const incidentActive = phase !== 'idle'
   const routeBlocked = phase === 'blocked' || phase === 'reroute' || phase === 'complete'
   const safeRouteVisible = phase === 'reroute' || phase === 'complete'
   const rendered = viewStyle === 'rendered'
+  const selectedSegment = routeSegments?.find(segment => segment.id === selectedRouteId)
+  const controls = useRef<ElementRef<typeof OrbitControls>>(null)
+  const camera = useThree(state => state.camera)
+  useEffect(() => {
+    if (!routeFocus || !controls.current || !(camera instanceof THREE.PerspectiveCamera)) return
+    const center = new THREE.Vector3(...routeFocus.center)
+    const halfVertical = THREE.MathUtils.degToRad(camera.getEffectiveFOV()) / 2
+    const halfHorizontal = Math.atan(Math.tan(halfVertical) * Math.max(camera.aspect, 0.1))
+    const radius = Math.max(1.4, routeFocus.length / 2 + 0.8)
+    const distance = THREE.MathUtils.clamp(radius / Math.sin(Math.min(halfVertical, halfHorizontal)), 6.5, 22)
+    const direction = new THREE.Vector3(-11, 10.3, 13.6).normalize()
+    controls.current.target.copy(center)
+    camera.position.copy(center).addScaledVector(direction, distance)
+    controls.current.update()
+  }, [camera, routeFocus])
 
   return (
     <>
@@ -482,7 +502,17 @@ function MineWorld({
         </group>
       )}
 
+      {/* Explicit instructor selection is independent of the normal route guidance layer. */}
+      {selectedSegment && <group>
+        <Line points={[selectedSegment.from, selectedSegment.to].map(point => [point[0], 0.34, point[2]] as [number, number, number])}
+          color={selectedSegment.blocked ? '#ef947e' : '#8db9dc'} lineWidth={5} dashed={selectedSegment.blocked} dashScale={0.7} />
+        {[selectedSegment.from, selectedSegment.to].map((point, index) => <mesh key={index} position={[point[0], 0.38, point[2]]}>
+          <sphereGeometry args={[0.11, 12, 8]} /><meshBasicMaterial color="#8db9dc" />
+        </mesh>)}
+      </group>}
+
       <OrbitControls
+        ref={controls}
         makeDefault
         mouseButtons={{ LEFT: cameraMode === 'pan' ? THREE.MOUSE.PAN : cameraMode === 'zoom' ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE,
           MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}

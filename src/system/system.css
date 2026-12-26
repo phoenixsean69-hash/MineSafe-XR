@@ -593,3 +593,39 @@
 .sys-drill .viewport-camera-tools .tool-separator {
   flex-shrink: 0;
 }
+
+/* Drill Routes V4: compact spatial inspector, no status badges. */
+.route-inspector-v4 { color: #d6e0e8; font-size: 12px; }
+.route-position { display: flex; align-items: center; gap: 9px; padding: 11px 12px; background: #3b454d; border-bottom: 1px solid #485159; }
+.route-position > svg { width: 19px; height: 19px; flex: 0 0 auto; color: #a9bccb; }
+.route-position > div { min-width: 0; display: grid; gap: 2px; }
+.route-position span { font-size: 11px; color: #b8c2ca; }
+.route-position strong { font-size: 16px; font-weight: 600; color: #f1f6fa; overflow-wrap: anywhere; }
+.route-inspector-v4 .route-branch-heading { width: 100%; display: flex; align-items: center; gap: 6px; text-align: left; border-bottom: 1px solid #485159; }
+.route-branch-heading > svg { width: 14px; height: 14px; flex: 0 0 auto; color: #a9bccb; }
+.route-branch-body { background: #333c43; padding-block: 5px; }
+.route-root { display: flex; align-items: center; gap: 7px; padding: 5px 12px; color: #c2cdd6; }
+.route-root svg { width: 13px; height: 13px; flex: 0 0 auto; color: #a9bccb; }
+.route-entry { min-width: 0; border-left: 2px solid transparent; }
+.route-entry:hover { background: #3b4852; }
+.route-entry.route-entry-selected { background: #3b566c; border-left-color: #8db9dc; }
+.route-entry-line { display: flex; align-items: flex-start; gap: 7px; padding: 5px 10px 5px 14px; }
+.route-connector { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; color: #a9bccb; }
+.route-entry-body { min-width: 0; flex: 1; }
+.route-select { display: block; width: 100%; text-align: left; overflow-wrap: anywhere; padding: 1px 0; border: 0; background: transparent; color: #f1f6fa; font: inherit; line-height: 1.4; cursor: pointer; }
+.route-entry-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11px; line-height: 1.3; }
+.route-open { color: #c2cdd6; }
+.route-withdrawn { color: #efac98; font-weight: 600; }
+.route-locate { display: inline-flex; align-items: center; gap: 4px; padding: 3px 0; border: 0; background: transparent; color: #a9d4f4; font: inherit; font-weight: 500; cursor: pointer; }
+.route-locate span { text-decoration: underline; text-underline-offset: 2px; }
+.route-locate:hover { color: #f1f6fa; }
+.route-locate svg, .route-context svg, .route-selection-footer svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.route-select:focus-visible, .route-locate:focus-visible, .route-branch-heading:focus-visible, .route-context button:focus-visible, .route-selection-footer button:focus-visible { outline: 2px solid #8db9dc; outline-offset: -1px; }
+.route-context { display: grid; margin: 0 10px 5px 36px; border: 1px solid #62717e; background: #293138; }
+.route-context button { display: flex; align-items: center; gap: 7px; padding: 7px; border: 0; background: transparent; color: #d6e0e8; font: inherit; text-align: left; cursor: pointer; }
+.route-context button:hover { background: #46647b; }
+.route-selection-footer { display: flex; align-items: center; gap: 7px; padding: 9px 12px; border-top: 1px solid #485159; background: #293138; color: #c2cdd6; font-size: 11px; }
+.route-selection-footer > svg { color: #8db9dc; }
+.route-selection-footer > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.route-selection-footer button { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: #c2cdd6; cursor: pointer; }
+.route-selection-footer button:hover { background: #46647b; }

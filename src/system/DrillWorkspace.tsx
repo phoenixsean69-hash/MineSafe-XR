@@ -8,8 +8,9 @@ import type { CameraMode } from '../types'
 import type { ActionKey, ObservationKey, Participant, Preferences, Scenario, TrainingData, TrainingSession } from './types'
 import { ACTION_NAMES, EDGES, HAZARDS, NODES, OBSERVATION_NAMES } from './types'
 import { activeTime, duration, edgeBetween, isBlocked, neighbours, nodePoint, playerPosition, replayState, sceneRoutes } from './model'
-import { Badge, Button, Modal, Panel } from './ui'
+import { Button, Modal, Panel } from './ui'
 import { RunForm } from './ScenarioSetup'
+import { RouteInspector } from './RouteInspector'
 
 type Props = {
   dock: DrillDock
@@ -30,12 +31,15 @@ export function DrillWorkspace(props: Props) {
   const [entity, setEntity] = useState('trainee')
   const [cameraKey, setCameraKey] = useState(0)
   const [cameraTarget, setCameraTarget] = useState<[number, number, number] | undefined>()
+  const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
+  const [routeFocus, setRouteFocus] = useState<{ center: [number, number, number]; length: number } | undefined>()
   const [details, setDetails] = useState(false)
   const [follow, setFollow] = useState(false)
   const [sections, setSections] = useState<Record<string, boolean>>({ tree: true, exercise: true, brief: true, source: true, conditions: true, decisions: true, move: true, observations: false, aids: false })
   const time = session ? activeTime(session, props.now) : 0
   const phase = session ? session.status === 'complete' ? replayState(session, session.elapsedMs).phase : session.phase : 'idle'
   const position = session ? playerPosition(session, props.now) : nodePoint(scenario.startingNode)
+  const routes = sceneRoutes(scenario, phase)
   const running = session?.status === 'running'
   const destinations = session ? neighbours(session.node) : []
   const waypoints = session && running && !session.movement ? destinations.map(id => ({
@@ -59,9 +63,19 @@ export function DrillWorkspace(props: Props) {
     {sections[key] && <div className="sys-inspector-body">{content}</div>}
   </section>
   const sectionHeading = (key: string, title: string) => <button type="button" className="section-title dock-section-toggle" aria-expanded={sections[key]} onClick={() => toggle(key)}>{sections[key] ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}{title}</button>
-  const frame = () => { setCameraTarget(undefined); setFollow(false); setCameraKey(value => value + 1) }
+  const frame = () => { setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setCameraKey(value => value + 1) }
+  const locateRoute = (id: string) => {
+    const edge = EDGES.find(item => item.id === id)
+    if (!edge) return
+    const a = nodePoint(edge.from), b = nodePoint(edge.to)
+    const center: [number, number, number] = [(a[0] + b[0]) / 2, 0.9, (a[2] + b[2]) / 2]
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    setSelectedRoute(id); setFollow(false); setCameraTarget(center); setRouteFocus({ center, length })
+  }
   const selectEntity = (id: string) => {
     setEntity(id)
+    setRouteFocus(undefined)
+    setFollow(false)
     if (id === 'route' || id === 'refuge') setInspector('routes')
     if (id === 'fan') setInspector('environment')
     if (id === 'trainee') { setCameraTarget([position[0], 0.9, position[2]]); setInspector('safety') }
@@ -111,13 +125,13 @@ export function DrillWorkspace(props: Props) {
       <div className={'viewport-stage ' + (prefs.showGrid ? '' : 'grid-hidden')}>
         <MineScene key={cameraKey} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
           cameraMode={cameraMode} playerPosition={position} playerLabel={session?.participants[0]?.name}
-          trail={trail} waypoints={waypoints} onWaypoint={props.onMove} routeSegments={sceneRoutes(scenario, phase)}
+          trail={trail} waypoints={waypoints} onWaypoint={props.onMove} routeSegments={routes} selectedRouteId={inspector === 'routes' ? selectedRoute : null} routeFocus={routeFocus}
           cameraTarget={follow ? [position[0], 0.9, position[2]] : cameraTarget} />
         <div className="tool-rail viewport-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) =>
         <Button key={id} tone="tool" icon={icon} title={label} aria-label={label} aria-pressed={cameraMode === id} className={cameraMode === id ? 'selected' : ''} onClick={() => setCameraMode(id)} />)}
       <span className="tool-separator" /><Button tone="tool" icon="filter_center_focus" title="Frame scene" aria-label="Frame scene" onClick={frame} />
-      <Button tone="tool" icon="person" title="Follow trainee" aria-label="Follow trainee" aria-pressed={follow} className={follow ? 'selected' : ''} onClick={() => setFollow(!follow)} />
+      <Button tone="tool" icon="person" title="Follow trainee" aria-label="Follow trainee" aria-pressed={follow} className={follow ? 'selected' : ''} onClick={() => { setRouteFocus(undefined); setFollow(!follow) }} />
         </div>
         <div className="viewport-overlay top-left"><strong>{scenario.area}</strong><span>Cutaway training view · Simulated hazards</span></div>
         {prefs.showWarnings && phase !== 'idle' && <div className="simulation-banner"><Icon name="warning" /><div><strong>Simulation active</strong><span>Displayed hazards are training data.</span></div></div>}
@@ -161,9 +175,8 @@ export function DrillWorkspace(props: Props) {
             </>}
             {inspector === 'environment' && <div className="sys-inspector-body"><h3>{HAZARDS[scenario.hazard]}</h3><dl className="sys-key-values"><div><dt>Area</dt><dd>{scenario.area}</dd></div><div><dt>Scenario</dt><dd>{scenario.code} · v{scenario.version}</dd></div>
               <div><dt>Route withdrawal</dt><dd>{scenario.routeLossSeconds}s</dd></div><div><dt>Alternate route</dt><dd>{scenario.alternateSeconds}s</dd></div><div><dt>Time limit</dt><dd>{duration(scenario.timeLimitSeconds * 1000)}</dd></div></dl><p className="sys-preserve">{scenario.instructorNotes || scenario.objectives}</p></div>}
-            {inspector === 'routes' && <div className="sys-inspector-body"><h3>Connected routes</h3><p className="sys-muted">Current position: {NODES.find(n => n.id === session.node)?.name}</p>
-              {EDGES.map(edge => <div className="sys-route-row" key={edge.id}><span>{NODES.find(n => n.id === edge.from)?.name} → {NODES.find(n => n.id === edge.to)?.name}</span><Badge tone={isBlocked(session, edge.id) ? 'danger' : 'safe'}>{isBlocked(session, edge.id) ? 'Withdrawn' : 'Open'}</Badge></div>)}
-              <p className="sys-muted">Movement follows connected sections. Attempts to enter a withdrawn section are stopped and recorded.</p></div>}
+            {inspector === 'routes' && <RouteInspector node={session.node} blockedIds={routes.filter(edge => edge.blocked).map(edge => edge.id)}
+              selected={selectedRoute} onSelect={setSelectedRoute} onLocate={locateRoute} />}
             {inspector === 'observations' && <div className="sys-inspector-body"><h3>Instructor observations</h3><p className="sys-muted">Mark actions you directly observe. These entries do not award drill points.</p>
               {(Object.entries(OBSERVATION_NAMES) as [ObservationKey, string][]).map(([key, label]) => <label className="sys-check" key={key}><input type="checkbox" checked={session.observations[key] !== null} disabled={!running} onChange={e => props.onObservation(key, e.target.checked)} />
                 <span>{label}<small>{duration(session.observations[key])}</small></span></label>)}
