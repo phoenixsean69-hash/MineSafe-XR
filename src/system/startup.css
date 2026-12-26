@@ -79,3 +79,11 @@
   .ms-startup-footer > div { gap: 0; }
   .ms-startup-footer button { padding-inline: 6px; }
 }
+
+/* MINESAFE APP EMBLEM */
+.ms-brand-emblem { display: block; flex: 0 0 auto; object-fit: contain; }
+.ms-startup-brand > .ms-brand-emblem { width: 48px; height: 48px; }
+.sys-loading-brand > .ms-brand-emblem { width: 40px; height: 40px; }
+@media (max-width: 640px) {
+  .ms-startup-brand > .ms-brand-emblem { width: 36px; height: 36px; }
+}

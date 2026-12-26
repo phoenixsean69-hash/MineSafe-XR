@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, FolderOpen, HardHat, History, Info, Play, SlidersHorizontal, X, ArrowLeft, Download } from 'lucide-react'
+import { BookOpen, FolderOpen, History, Info, Play, SlidersHorizontal, X, ArrowLeft, Download } from 'lucide-react'
 import packageInfo from '../../package.json'
 import type { TrainingData, TrainingSession } from './types'
 import { mergeData, parseBackup } from './validation'
@@ -62,7 +62,7 @@ export function StartupCenter({ data, canPrepare, storageError, onClose, onNewDr
       <div className="ms-startup-card">
         <header className="ms-startup-header">
           <div className="ms-startup-brand">
-            <HardHat aria-hidden="true" />
+            <img className="ms-brand-emblem" src="/minesafe-icon.png" alt="" width={48} height={48} />
             <div><h1 id="ms-startup-title">MineSafe <span>XR</span></h1><p>Safety training &amp; simulation</p></div>
           </div>
           <div className="ms-startup-meta"><span>v{packageInfo.version}</span>
