@@ -13,8 +13,14 @@ import { RunForm, ScenarioSetup } from './ScenarioSetup'
 import { Incidents, Library, Trainees } from './Catalogs'
 import { Debrief, Reports, Settings } from './ReviewReports'
 import { SystemTimeline } from './SystemTimeline'
+import { HeaderUtilities } from './HeaderUtilities'
+import { Box, SlidersHorizontal, History, BookOpen, TriangleAlert, Users, BarChart3, Settings as SettingsIcon, HardHat, ChevronDown } from 'lucide-react'
 
-const PAGES: Page[] = ['Drill', 'Scenario Setup', 'Debrief', 'Scenario Library', 'Incidents', 'Trainees', 'Reports', 'Settings']
+const MODULE_GROUPS = [
+  { label: 'Simulation', items: [{ page: 'Drill', icon: Box }, { page: 'Scenario Setup', icon: SlidersHorizontal }, { page: 'Debrief', icon: History }] },
+  { label: 'Management', items: [{ page: 'Scenario Library', icon: BookOpen }, { page: 'Incidents', icon: TriangleAlert }, { page: 'Trainees', icon: Users }] },
+  { label: 'Administration', items: [{ page: 'Reports', icon: BarChart3 }, { page: 'Settings', icon: SettingsIcon }] },
+] as const
 
 export default function SystemApp() {
   const store = useWorkspace()
@@ -155,21 +161,54 @@ export default function SystemApp() {
     {store.error ? <><Errors messages={[store.error]} /><Button tone="primary" onClick={() => window.location.reload()}>Reload workspace</Button></> : <p>Opening your local training workspace...</p>}</main>
 
   const status = active ? active.earlierRecord !== null ? 'Earlier record' : active.status === 'running' ? 'Running' : active.status === 'paused' ? 'Paused' : active.status === 'complete' ? 'Debrief ready' : 'Ready' : 'Ready'
+  const headerScenario = page === 'Scenario Setup' ? selected : active?.scenario ?? selected
+  const headerScenarios = data.scenarios.filter(s => s.status !== 'archived' || s.id === headerScenario.id)
   return <main className={'app-shell system-app' + (page === 'Drill' && timelineExpanded ? ' sys-timeline-expanded' : '')} data-page={page} onClick={event => {
     if (!(event.target as Element).closest('.main-menu')) setMenu(null)
   }}>
     <header className="app-menu-bar">
-      <div className="brand-chip"><span className="brand-symbol"><Icon name="shield" /></span><strong>MineSafe XR</strong></div>
+      <div className="brand-chip"><strong>MineSafe <span>XR</span></strong></div>
       <nav className="main-menu" aria-label="Application menu">{Object.keys(menuActions).map(name => <div className="menu-slot" key={name}>
         <button aria-expanded={menu === name} className={menu === name ? 'active' : ''} onClick={() => setMenu(menu === name ? null : name)}>{name}</button>
         {menu === name && <div className="app-dropdown">{menuActions[name].map(item => <button key={item.label} disabled={item.disabled} onClick={() => { setMenu(null); item.action() }}>{item.label}</button>)}</div>}
       </div>)}</nav>
-      <div className="top-status"><span className="prototype-tag">Safety training</span><span className={'status-indicator status-' + (active?.phase ?? 'idle')}><i />{status}</span></div>
+      <label className="header-v2-scenario" title={headerScenario.title + ' / ' + headerScenario.code + ' / ' + headerScenario.area}>
+        <HardHat aria-hidden="true" /><span>Scenario:</span>
+        <select aria-label="Select scenario to configure" value={headerScenario.id} onChange={event => {
+          const next = data.scenarios.find(s => s.id === event.target.value)
+          if (next) editScenario(next)
+        }}>
+          {!headerScenarios.some(s => s.id === headerScenario.id) && <option value={headerScenario.id}>{headerScenario.title}</option>}
+          {headerScenarios.map(s => <option key={s.id} value={s.id}>{s.id === headerScenario.id ? headerScenario.title : s.title}</option>)}
+        </select><ChevronDown aria-hidden="true" />
+      </label>
+      <HeaderUtilities data={data} page={page} timelineExpanded={timelineExpanded}
+        onNavigate={navigate} onPreferences={preferences} onScenario={editScenario}
+        onSession={session => guard(() => openSession(session))}
+        onTimeline={() => setTimelineExpanded(value => !value)}
+        onNewScenario={newScenario} onAddTrainee={addParticipant}
+        onPrepareDrill={selected.status === 'ready' ? () => prepareDialog(selected) : undefined}
+        onHelp={() => setHelp(true)} notify={notify} />
     </header>
-    <div className="workspace-tabs-bar"><nav className="workspace-tabs" role="tablist" aria-label="Workspace">{PAGES.map(name =>
-      <button key={name} role="tab" aria-selected={page === name} className={page === name ? 'active' : ''} onClick={() => navigate(name)}>{name}</button>)}</nav>
-      <div className="scene-file">{(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).code} · {(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}</div></div>
-    <section className={'workspace-content sys-workspace ' + (store.error ? 'has-save-error' : '')}>
+    <div className="workspace-tabs-bar header-v2-bar">
+      <nav className="workspace-tabs" role="tablist" aria-label="Workspace" onKeyDown={event => {
+        const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+        const current = tabs.findIndex(tab => tab === document.activeElement)
+        if (current < 0) return
+        const next = event.key === 'ArrowRight' ? (current + 1) % tabs.length : event.key === 'ArrowLeft' ? (current + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1
+        if (next < 0) return
+        event.preventDefault(); tabs[next]?.focus()
+      }}>
+        {MODULE_GROUPS.map(group => <div className="header-v2-group" key={group.label} role="group" aria-label={group.label}>
+          <div className="header-v2-group-title" aria-hidden="true"><span>{group.label}</span></div>
+          <div className="header-v2-group-tabs">{group.items.map(({ page: name, icon: Symbol }) =>
+            <button key={name} type="button" role="tab" id={'module-' + name.toLowerCase().replace(/ /g, '-')} aria-controls="minesafe-workspace" aria-selected={page === name} tabIndex={page === name ? 0 : -1} className={page === name ? 'active' : ''} title={name} onClick={() => navigate(name)}>
+              <Symbol aria-hidden="true" /><span>{name}</span>
+            </button>)}</div>
+        </div>)}
+      </nav>
+    </div>
+    <section id="minesafe-workspace" role="tabpanel" aria-labelledby={'module-' + page.toLowerCase().replace(/ /g, '-')} className={'workspace-content sys-workspace ' + (store.error ? 'has-save-error' : '')}>
       {store.error && <div className="sys-storage-error" role="alert"><span>{store.error}</span><Button icon="download" onClick={() => downloadBackup(data)}>Download backup</Button><Button onClick={store.retry}>Try saving again</Button><Button onClick={() => window.location.reload()}>Reload</Button></div>}
       {page === 'Drill' && <DrillWorkspace data={data} session={active} scenario={selected} now={now} onPrepare={prepare} onAddTrainee={addParticipant}
         onStartPause={startPause} onNext={() => changeActive(s => nextPhase(s))} onEnd={requestEnd}
@@ -207,6 +246,7 @@ export default function SystemApp() {
       expanded={timelineExpanded} onToggleExpanded={() => setTimelineExpanded(value => !value)} onEnd={requestEnd} onReview={() => navigate('Debrief')} />}
     <footer className="status-bar"><div><Icon name="info" />Simulated hazards · Trainee inputs & instructor observations</div><div className="status-right">
       <span className={store.error ? 'value-danger' : ''}>{store.error ? 'Unsaved changes' : store.saving ? 'Saving...' : 'Saved on this device'}</span>
+      <span>{status}</span><span className="header-v1-context" title={(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}>{(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).code} · {(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}</span>
       <span>{active?.participants.map(p => p.name).join(', ') || data.preferences.organisation || 'Local workspace'}</span><span>{duration(active ? activeTime(active, now) : 0)}</span></div></footer>
     {message && <div className="app-toast" role="status">{message}</div>}
     {leaveDialog && <Modal title="Leave unsaved scenario edits?" onClose={() => { pendingNavigation.current = null; setLeaveDialog(false) }}>
