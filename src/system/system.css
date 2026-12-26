@@ -473,3 +473,40 @@
   .app-shell.system-app[data-page="Drill"] { grid-template-rows: 72px 55px minmax(0,1fr) 76px 24px; }
   .app-shell.system-app[data-page="Drill"].sys-timeline-expanded { grid-template-rows: 72px 55px minmax(0,1fr) 120px 24px; }
 }
+
+/* MINESAFE HEADER V2.1 */
+
+.app-shell.system-app .header-v2-bar .workspace-tabs {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+}
+
+.header-v2-group {
+    flex: 3 0 auto;
+    min-width: max-content;
+}
+
+.header-v2-group:last-child {
+    flex-grow: 2;
+    margin-right: 0;
+    padding-right: 0;
+}
+
+.header-v2-group-tabs {
+    width: 100%;
+}
+
+.app-shell.system-app .workspace-tabs .header-v2-group-tabs > button {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+@media (max-width: 1000px) {
+    .app-shell.system-app .workspace-tabs .header-v2-group-tabs > button {
+        padding-inline: 9px;
+    }
+}
