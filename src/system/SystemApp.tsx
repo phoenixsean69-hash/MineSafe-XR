@@ -15,6 +15,7 @@ import { RunForm, ScenarioSetup } from './ScenarioSetup'
 import { Incidents, Library, Trainees } from './Catalogs'
 import { Debrief, Reports, Settings } from './ReviewReports'
 import { SystemTimeline } from './SystemTimeline'
+import TimelineGlyph from './TimelineGlyph'
 import { HeaderUtilities } from './HeaderUtilities'
 import { StartupCenter } from './StartupCenter'
 import { Box, SlidersHorizontal, History, BookOpen, TriangleAlert, Users, BarChart3, Settings as SettingsIcon, HardHat, ChevronDown } from 'lucide-react'
@@ -278,8 +279,8 @@ export default function SystemApp() {
     </section>
     {page === 'Drill' && <SystemTimeline session={active} page={page} now={now} onStartPause={startPause} onNext={() => changeActive(s => nextPhase(s))}
       expanded={timelineExpanded} onToggleExpanded={dock.toggleExpanded} dock={dock} onEnd={requestEnd} onReview={() => navigate('Debrief')} />}
-    <footer className="status-bar"><div><Icon name="info" />Simulated hazards · Trainee inputs & instructor observations</div><div className="status-right">
-      <span className={store.error ? 'value-danger' : ''}>{store.error ? 'Unsaved changes' : store.saving ? 'Saving...' : 'Saved on this device'}</span>
+    <footer className="status-bar"><div>{page === 'Drill' ? <TimelineGlyph name="training" /> : <Icon name="info" />}Simulated hazards · Trainee inputs & instructor observations</div><div className="status-right">
+      <span className={(store.error ? 'value-danger ' : '') + (page === 'Drill' ? 'timeline-save-status' : '')}>{page === 'Drill' && <TimelineGlyph name="save" />}{store.error ? 'Unsaved changes' : store.saving ? 'Saving...' : 'Saved on this device'}</span>
       <span>{status}</span><span className="header-v1-context" title={(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}>{(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).code} · {(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}</span>
       <span>{active?.participants.map(p => p.name).join(', ') || data.preferences.organisation || 'Local workspace'}</span><span>{duration(active ? activeTime(active, now) : 0)}</span></div></footer>
     {message && <div className="app-toast" role="status">{message}</div>}

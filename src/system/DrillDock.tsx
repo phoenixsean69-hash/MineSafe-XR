@@ -52,7 +52,7 @@ export function useDrillDock() {
     if (focus) { setFocus(false); update({ timeline: layout.lastTimeline }); return }
     setLayout(s => s.timeline === 32 ? { ...s, timeline: s.lastTimeline } : { ...s, timeline: 32, lastTimeline: s.timeline })
   }
-  const toggleExpanded = () => { setFocus(false); const next = fitted.timeline >= 120 ? 76 : Math.min(120, fitted.timelineMax); update({ timeline: next, lastTimeline: next }) }
+  const toggleExpanded = () => { setFocus(false); const next = fitted.timeline >= 120 ? 76 : Math.min(210, fitted.timelineMax); update({ timeline: next, lastTimeline: next }) }
   const reset = () => { setFocus(false); setLayout({ ...DEFAULT_DOCK }) }
   return { ...fitted, focus, toggleFocus: () => setFocus(v => !v), toggleLeft, toggleRight, openRight, reset,
     resizeLeft: (n: number) => update({ left: clamp(n, 180, fitted.leftMax) }),
