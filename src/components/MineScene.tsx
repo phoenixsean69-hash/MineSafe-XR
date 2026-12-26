@@ -570,7 +570,30 @@ function MineWorld({
       </group>
 
       {/* The reference grid is not part of the fitted mine geometry. */}
-      {showGrid && <gridHelper args={[30, 30, '#647785', '#35434d']} position={[0, -0.23, 0]} />}
+      {showGrid && <group name="Mine reference grid">
+        <gridHelper
+          args={[40, 40, '#8d9da9', '#596b79']}
+          position={[0, -0.24, 0]}>
+          <lineBasicMaterial
+            vertexColors
+            fog={false}
+            toneMapped={false}
+            depthTest={true}
+            depthWrite={false}
+          />
+        </gridHelper>
+        <gridHelper
+          args={[40, 8, '#b4c1cb', '#82939f']}
+          position={[0, -0.235, 0]}>
+          <lineBasicMaterial
+            vertexColors
+            fog={false}
+            toneMapped={false}
+            depthTest={true}
+            depthWrite={false}
+          />
+        </gridHelper>
+      </group>}
 
       <OrbitControls
         ref={controls}

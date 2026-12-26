@@ -117,7 +117,7 @@ export function DrillWorkspace(props: Props) {
     {dock.leftOpen && !dock.compact && <DockHandle className="dock-left-handle" label="Resize scenario panel" axis="x" value={dock.left} min={180} max={dock.leftMax} onChange={dock.resizeLeft} onReset={() => dock.resizeLeft(235)} />}
     <section className="viewport-editor">
       <header className="viewport-header editor-header"><div className="viewport-mode">
-        <Button className="viewport-command" icon="deployed_code" onClick={frame}>Frame scene</Button><span className="divider" />
+
         <Button tone="tool" icon="layers" title="Toggle labels" aria-pressed={prefs.showLabels} className={prefs.showLabels ? 'selected' : ''} onClick={() => props.onPreferences({ showLabels: !prefs.showLabels })} />
         <Button tone="tool" icon="route" title="Toggle routes" aria-pressed={prefs.showRoutes} className={prefs.showRoutes ? 'selected' : ''} onClick={() => props.onPreferences({ showRoutes: !prefs.showRoutes })} />
       </div><div className="viewport-actions">{dock.compact && !dock.rightOpen && <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>}
