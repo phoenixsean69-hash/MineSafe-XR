@@ -62,7 +62,7 @@ export function StartupCenter({ data, canPrepare, storageError, onClose, onNewDr
       <div className="ms-startup-card">
         <header className="ms-startup-header">
           <div className="ms-startup-brand">
-            <img className="ms-brand-emblem" src="/minesafe-icon.png" alt="" width={48} height={48} />
+            <img className="ms-brand-emblem" src="/minesafe-emblem-transparent.png" alt="" width={48} height={48} />
             <div><h1 id="ms-startup-title">MineSafe <span>XR</span></h1><p>Safety training &amp; simulation</p></div>
           </div>
           <div className="ms-startup-meta"><span>v{packageInfo.version}</span>

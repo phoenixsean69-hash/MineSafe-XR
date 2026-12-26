@@ -168,7 +168,7 @@ export default function SystemApp() {
     Help: [{ label: 'Controls & workflow', action: () => setHelp(true) }],
   }
 
-  if (!data || !selected) return <main className="sys-loading"><span className="sys-loading-brand"><img className="ms-brand-emblem" src="/minesafe-icon.png" alt="" width={40} height={40} />MineSafe XR</span>
+  if (!data || !selected) return <main className="sys-loading"><span className="sys-loading-brand"><img className="ms-brand-emblem" src="/minesafe-emblem-transparent.png" alt="" width={40} height={40} />MineSafe XR</span>
     {store.error ? <><Errors messages={[store.error]} /><Button tone="primary" onClick={() => window.location.reload()}>Reload workspace</Button></> : <p>Opening your local training workspace...</p>}</main>
 
   const startupScenario = selected.status === 'ready' ? selected : data.scenarios.find(s => s.status === 'ready')
