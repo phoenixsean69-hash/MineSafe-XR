@@ -3,7 +3,7 @@ import type { MineProject, Tunnel, Vec3 } from './project'
 
 export type CompiledTunnel = { id: string; name: string; position: Vec3; scale: Vec3; along: 'x' | 'z'; yaw: number; profile: Tunnel['profile']; opening?: Tunnel['opening'] }
 export type CompiledRoute = { id: string; from: Vec3; to: Vec3; route: 'approach' | 'primary' | 'alternate' }
-export type CompiledMine = { project: MineProject; tunnels: CompiledTunnel[]; routes: CompiledRoute[]; grid: { center: Vec3; size: number; divisions: number } }
+export type CompiledMine = { project: MineProject; tunnels: CompiledTunnel[]; routes: CompiledRoute[]; joined: JoinedGeometry; grid: { center: Vec3; size: number; divisions: number } }
 const EPS=1e-6
 function check(ok: unknown, message:string): asserts ok { if(!ok) throw new Error(message) }
 
@@ -41,18 +41,153 @@ export function compileMine(input: unknown): CompiledMine {
   check(project.tunnels.length>0 && project.tunnels.length<=48,'Use 1–48 tunnels in an M03 preview.')
   check(project.equipment.length<=64 && project.hazards.length<=32 && project.waypoints.length<=200 && project.connections.length<=300,'Project exceeds M03 preview object limits.')
   const tunnels=project.tunnels.map(compileTunnel)
-  check(tunnels.reduce((n,t)=>n+Math.max(t.scale[0],t.scale[2]),0)<=600,'Total tunnel length exceeds the M03 preview budget (600 units).')
+  check(project.tunnels.reduce((n,t)=>n+tunnelLength(t),0)<=600,'Total tunnel length exceeds the M03 preview budget (600 units).')
+  const joined=joinGeometry(project)
   const nodes=new Map(project.waypoints.map(n=>[n.id,n.position]))
-  for(const n of project.waypoints)check(tunnels.some(t=>onCompiledFloor(t,n.position)),'Waypoint outside the tunnel floor: '+n.name)
-  const routes=project.connections.map(e=>{const from=nodes.get(e.from)!,to=nodes.get(e.to)!;check(routeOnFloors(tunnels,from,to),'Route leaves the tunnel floor: '+e.id);return {id:e.id,from,to,route:e.route}})
+  for(const n of project.waypoints)check(Math.abs(n.position[1]-project.levels[0].elevation)<EPS && pointOnJoinedFloor(joined.footprints,xy(n.position)),'Waypoint outside the tunnel floor: '+n.name)
+  const routes=project.connections.map(e=>{const from=nodes.get(e.from)!,to=nodes.get(e.to)!;check(routeOnJoinedFloors(joined.footprints,xy(from),xy(to)),'Route leaves the tunnel floor: '+e.id);return {id:e.id,from,to,route:e.route}})
   for(const e of project.equipment)if(e.kind==='duct')check(e.length!<=160,'Duct length exceeds M03 preview budget: '+e.name)
   const points:Vec3[]=[]
-  for(const t of tunnels){const c=Math.cos(t.yaw),s=Math.sin(t.yaw);for(const x of [-t.scale[0]/2,t.scale[0]/2])for(const z of [-t.scale[2]/2,t.scale[2]/2])points.push([t.position[0]+c*x+s*z,t.position[1],t.position[2]-s*x+c*z])}
+  for(const f of joined.footprints)for(const p of f.points)points.push([p[0],project.levels[0].elevation,p[1]])
   for(const e of [...project.equipment,...project.hazards]) points.push(e.position)
   const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minZ=Math.min(...points.map(p=>p[2])),maxZ=Math.max(...points.map(p=>p[2]))
   const size=Math.max(20,Math.ceil((Math.max(maxX-minX,maxZ-minZ)+8)/10)*10)
   check(size<=700,'Project extent exceeds M03 preview budget (700 units).')
   const y=project.levels[0].elevation
   check(points.every(p=>Math.abs(p[0])<=10000&&Math.abs(p[2])<=10000&&Math.abs(p[1]-y)<=100),'Coordinates outside M03 preview bounds.')
-  return {project,tunnels,routes,grid:{center:[(minX+maxX)/2,y-.76,(minZ+maxZ)/2],size,divisions:Math.min(100,Math.round(size))}}
+  return {project,tunnels,routes,joined,grid:{center:[(minX+maxX)/2,y-.76,(minZ+maxZ)/2],size,divisions:Math.min(100,Math.round(size))}}
+}
+
+// M05 joined plan geometry. X/Z footprints are the source of both the plan and preview.
+export type PlanXY = [number,number]
+export type Footprint = { tunnelId:string; height:number; points:PlanXY[] }
+export type Boundary = { a:PlanXY; b:PlanXY; height:number }
+export type JoinedGeometry = { footprints:Footprint[]; floor:number[]; boundary:Boundary[]; walls:Boundary[] }
+const sub=(a:PlanXY,b:PlanXY):PlanXY=>[a[0]-b[0],a[1]-b[1]]
+const add=(a:PlanXY,b:PlanXY):PlanXY=>[a[0]+b[0],a[1]+b[1]]
+const mul=(a:PlanXY,k:number):PlanXY=>[a[0]*k,a[1]*k]
+const dot=(a:PlanXY,b:PlanXY)=>a[0]*b[0]+a[1]*b[1]
+const cross=(a:PlanXY,b:PlanXY)=>a[0]*b[1]-a[1]*b[0]
+const mag=(a:PlanXY)=>Math.hypot(...a)
+const normal=(a:PlanXY):PlanXY=>[-a[1]/mag(a),a[0]/mag(a)]
+const xy=(p:Vec3):PlanXY=>[p[0],p[2]]
+const lerp=(a:PlanXY,b:PlanXY,t:number)=>add(a,mul(sub(b,a),t))
+export function tunnelPath(t:Tunnel):PlanXY[]{
+  const a=xy(t.from),b=xy(t.to); if(!t.control)return [a,b]
+  const c=xy(t.control),ab=sub(b,a),ac=sub(c,a),cb=sub(b,c)
+  check(mag(ab)>=.5&&mag(ac)>=.25&&mag(cb)>=.25,'Curve endpoints and control must be distinct: '+t.name)
+  // Require a forward-moving, non-cusped curve. Tighter bends can be drawn as multiple curves.
+  check(dot(ac,ab)>EPS&&dot(cb,ab)>EPS,'Curve control must lie forward between the two ends: '+t.name)
+  const count=Math.max(4,Math.ceil(Math.sqrt(mag(add(sub(a,mul(c,2)),b))/.04)))
+  check(count<=32,'Curve exceeds preview tessellation budget: '+t.name)
+  const path=Array.from({length:count+1},(_,i)=>{const u=i/count;return lerp(lerp(a,c,u),lerp(c,b,u),u)})
+  for(let i=0;i<path.length-1;i++)check(mag(sub(path[i+1],path[i]))>=.02,'Curve is too tight: '+t.name)
+  return path
+}
+export function tunnelLength(t:Tunnel){const p=tunnelPath(t);return p.slice(1).reduce((s,v,i)=>s+mag(sub(v,p[i])),0)}
+export function curveControl(a:PlanXY,b:PlanXY,bend:PlanXY):PlanXY{return sub(mul(bend,2),mul(add(a,b),.5))}
+export function tunnelBend(t:Tunnel):PlanXY|null{return t.control?lerp(lerp(xy(t.from),xy(t.control),.5),lerp(xy(t.control),xy(t.to),.5),.5):null}
+export function planPath(t:Tunnel){const a=xy(t.from),b=xy(t.to);return `M ${a.join(' ')} ${t.control?'Q '+xy(t.control).join(' '):'L'} ${b.join(' ')}`}
+export function validateTunnelShape(t:Tunnel){
+  compileTunnel(t)
+  const path=tunnelPath(t),len=tunnelLength(t)
+  check(len<=160,'Curve length exceeds 160 units: '+t.name)
+  // Reject a bend whose inside offset would fold over itself.
+  if(t.control){const a=xy(t.from),b=xy(t.to),c=xy(t.control),v=sub(c,a),w=sub(add(a,b),mul(c,2));const k=dot(w,w);const q=k>EPS?Math.max(0,Math.min(1,-dot(v,w)/k)):0;const speed=mag(add(v,mul(w,q)));const curvature=Math.abs(cross(v,w))/(2*speed**3);check(Number.isFinite(curvature)&&curvature*t.width/2<.95,'Bend too tight for tunnel width: '+t.name)}
+  return path
+}
+function polygonArea(p:PlanXY[]){return p.reduce((s,a,i)=>s+cross(a,p[(i+1)%p.length]),0)/2}
+function ccw(p:PlanXY[]){return polygonArea(p)<0?[...p].reverse():p}
+function quadPieces(t:Tunnel):Footprint[]{
+  const p=validateTunnelShape(t),h=t.width/2,n=p.slice(1).map((b,i)=>normal(sub(b,p[i])))
+  const offsets=p.map((_,i)=>{if(i===0)return mul(n[0],h);if(i===p.length-1)return mul(n[n.length-1],h);const m=add(n[i-1],n[i]);const denom=dot(m,n[i]);return mul(m,h/denom)})
+  return p.slice(1).map((b,i)=>({tunnelId:t.id,height:t.height,points:ccw([add(p[i],offsets[i]),sub(p[i],offsets[i]),sub(b,offsets[i+1]),add(b,offsets[i+1])])}))
+}
+function nearestOnSegment(p:PlanXY,a:PlanXY,b:PlanXY){const d=sub(b,a);return lerp(a,b,Math.max(0,Math.min(1,dot(sub(p,a),d)/dot(d,d))))}
+/** Snap to actual endpoints first, then to the nearest centreline. Grid is the fallback. */
+export function snapToNetwork(p:PlanXY,tunnels:Tunnel[],tolerance:number):PlanXY|null{
+  let best:PlanXY|null=null,dist=tolerance
+  const paths=tunnels.map(tunnelPath)
+  for(const a of paths)for(const q of [a[0],a[a.length-1]]){const d=mag(sub(q,p));if(d<=dist){dist=d;best=q}}
+  if(best)return best
+  for(const a of paths)for(let i=1;i<a.length;i++){const q=nearestOnSegment(p,a[i-1],a[i]),d=mag(sub(q,p));if(d<=dist){dist=d;best=q}}
+  return best
+}
+export function mineFootprints(project:MineProject):Footprint[]{
+  const result=project.tunnels.flatMap(quadPieces)
+  const paths=project.tunnels.map(t=>({t,p:tunnelPath(t)}))
+  // A shared terminal gets a round joint, eliminating the wedge at an angled connection.
+  // The smaller width is used so a narrow branch cannot widen the entire main drift.
+  const done=new Set<string>()
+  for(let i=0;i<paths.length;i++)for(let j=i+1;j<paths.length;j++){
+    const a=paths[i],b=paths[j]
+    for(const u of [a.p[0],a.p[a.p.length-1]])for(const v of [b.p[0],b.p[b.p.length-1]]){
+      if(mag(sub(u,v))>EPS)continue
+      const key=u.map(n=>n.toFixed(6)).join(',')+':'+Math.min(a.t.width,b.t.width)
+      if(done.has(key))continue;done.add(key)
+      const r=Math.min(a.t.width,b.t.width)/2
+      result.push({tunnelId:a.t.id,height:Math.min(a.t.height,b.t.height),points:Array.from({length:16},(_,k)=>add(u,[r*Math.cos(k*Math.PI/8),r*Math.sin(k*Math.PI/8)]))})
+    }
+  }
+  check(result.length<=192,'Joined geometry exceeds 192 footprint pieces; use fewer curves.')
+  return result
+}
+export function footprintPath(p:Footprint){return 'M '+p.points.map(v=>v.join(' ')).join(' L ')+' Z'}
+function inside(poly:Footprint,p:PlanXY){return poly.points.every((a,i)=>cross(sub(poly.points[(i+1)%poly.points.length],a),sub(p,a))>=-EPS)}
+export function pointOnJoinedFloor(polys:Footprint[],p:PlanXY){return polys.some(f=>inside(f,p))}
+function clipInterval(poly:Footprint,a:PlanXY,b:PlanXY):[number,number]|null{
+  let lo=0,hi=1;const d=sub(b,a)
+  for(let i=0;i<poly.points.length;i++){const p=poly.points[i],e=sub(poly.points[(i+1)%poly.points.length],p);const v=cross(e,sub(a,p)),r=cross(e,d);if(Math.abs(r)<EPS){if(v< -EPS)return null;continue}const x=(-EPS-v)/r;if(r>0)lo=Math.max(lo,x);else hi=Math.min(hi,x);if(lo>hi)return null}
+  return [lo,hi]
+}
+export function routeOnJoinedFloors(polys:Footprint[],a:PlanXY,b:PlanXY){const intervals=polys.map(p=>clipInterval(p,a,b)).filter((i):i is [number,number]=>i!==null).sort((a,b)=>a[0]-b[0]);let end=0;for(const [lo,hi] of intervals){if(lo>end+1e-8)return false;end=Math.max(end,hi);if(end>=1-1e-8)return true}return false}
+type Edge={a:PlanXY;b:PlanXY;height:number}
+const edgesOf=(p:Footprint):Edge[]=>p.points.map((a,i)=>({a,b:p.points[(i+1)%p.points.length],height:p.height}))
+function zAt(e:Edge,x:number){return e.a[1]+(e.b[1]-e.a[1])*(x-e.a[0])/(e.b[0]-e.a[0])}
+function edgeCrossX(a:Edge,b:Edge):number|null{
+  const r=sub(a.b,a.a),s=sub(b.b,b.a),d=cross(r,s);if(Math.abs(d)<EPS)return null
+  const q=sub(b.a,a.a),u=cross(q,s)/d,v=cross(q,r)/d;return u>EPS&&u<1-EPS&&v>EPS&&v<1-EPS?a.a[0]+r[0]*u:null
+}
+type Band={lo:Edge;hi:Edge}
+function bandsAt(polys:Edge[][],x:number):Band[]{
+  const intervals:Band[]=[]
+  for(const edges of polys){const hits=edges.filter(e=>Math.min(e.a[0],e.b[0])<x&&Math.max(e.a[0],e.b[0])>x).sort((a,b)=>zAt(a,x)-zAt(b,x));if(hits.length>=2)intervals.push({lo:hits[0],hi:hits[hits.length-1]})}
+  intervals.sort((a,b)=>zAt(a.lo,x)-zAt(b.lo,x));const result:Band[]=[]
+  for(const v of intervals){const prev=result[result.length-1];if(!prev||zAt(v.lo,x)>zAt(prev.hi,x)+EPS)result.push({...v});else if(zAt(v.hi,x)>zAt(prev.hi,x))prev.hi=v.hi}
+  return result
+}
+function mergeEdges(edges:Boundary[]):Boundary[]{
+  const result:Boundary[]=[]
+  for(const e of edges){if(mag(sub(e.b,e.a))<EPS)continue;let found=false;for(const q of result){const a=sub(q.b,q.a),b=sub(e.b,e.a);if(Math.abs(q.height-e.height)>EPS||Math.abs(cross(a,b))>EPS*mag(a)*mag(b)||dot(a,b)<=0)continue;if(mag(sub(q.b,e.a))<EPS){q.b=e.b;found=true;break}if(mag(sub(e.b,q.a))<EPS){q.a=e.a;found=true;break}}if(!found)result.push({...e})}
+  return result
+}
+/** Sweep union: tessellate the floor once and emit only exterior edges (including holes). */
+export function joinGeometry(project:MineProject,footprints=mineFootprints(project)):JoinedGeometry{
+  const polyEdges=footprints.map(edgesOf),all=polyEdges.flat(),xs=all.map(e=>e.a[0]);
+  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const x=edgeCrossX(all[i],all[j]);if(x!==null)xs.push(x)}
+  xs.sort((a,b)=>a-b);const events=xs.filter((x,i)=>i===0||x-xs[i-1]>EPS);check(events.length<=4096,'Too many overlapping junctions for preview.')
+  const floor:number[]=[],boundary:Boundary[]=[],y=project.levels[0].elevation
+  const tri=(a:PlanXY,b:PlanXY,c:PlanXY)=>{if(Math.abs(cross(sub(b,a),sub(c,a)))>EPS){for(const p of [a,c,b])floor.push(p[0],y,p[1])}}
+  let left:Band[]=[]
+  for(let i=0;i<events.length;i++){
+    const x=events[i],next=events[i+1],right=next===undefined?[]:bandsAt(polyEdges,(x+next)/2)
+    const l=left.map(b=>({lo:zAt(b.lo,x),hi:zAt(b.hi,x),height:Math.min(b.lo.height,b.hi.height)})),r=right.map(b=>({lo:zAt(b.lo,x),hi:zAt(b.hi,x),height:Math.min(b.lo.height,b.hi.height)}))
+    const zs=[...l,...r].flatMap(b=>[b.lo,b.hi]).sort((a,b)=>a-b)
+    for(let j=1;j<zs.length;j++){const lo=zs[j-1],hi=zs[j];if(hi-lo<EPS)continue;const m=(lo+hi)/2,a=l.find(b=>m>b.lo&&m<b.hi),b=r.find(b=>m>b.lo&&m<b.hi);if(!!a===!!b)continue;boundary.push(a?{a:[x,lo],b:[x,hi],height:a.height}:{a:[x,hi],b:[x,lo],height:b!.height})}
+    if(next!==undefined)for(const b of right){const a:PlanXY=[x,zAt(b.lo,x)],c:PlanXY=[next,zAt(b.lo,next)],d:PlanXY=[next,zAt(b.hi,next)],e:PlanXY=[x,zAt(b.hi,x)];tri(a,c,d);tri(a,d,e);boundary.push({a,b:c,height:b.lo.height},{a:d,b:e,height:b.hi.height})}
+    left=right
+  }
+  const merged=mergeEdges(boundary)
+  // Leave the two end portals open and preserve manually specified side openings.
+  const paths=project.tunnels.map(t=>({t,path:tunnelPath(t)}))
+  const walls=merged.flatMap(edge=>{
+    const d=sub(edge.b,edge.a),length=mag(d),mid=lerp(edge.a,edge.b,.5);let cuts:[number,number][]=[]
+    for(const {t,path} of paths){
+      for(const [a,b] of [[path[0],path[1]],[path[path.length-1],path[path.length-2]]]){const v=sub(b,a);if(Math.abs(dot(d,v))<=EPS*length*mag(v)&&Math.abs(dot(sub(mid,a),v))<=EPS*mag(v)&&Math.abs(dot(sub(mid,a),normal(v)))<=t.width/2+EPS){const z=normal(v),p=dot(sub(edge.a,a),z),q=dot(sub(edge.b,a),z),w=t.width/2;const f=(-w-p)/(q-p),g=(w-p)/(q-p);cuts.push([Math.max(0,Math.min(f,g)),Math.min(1,Math.max(f,g))])}}
+      if(t.opening){const c=compileTunnel(t),a=local(c,[edge.a[0],c.position[1],edge.a[1]]),b=local(c,[edge.b[0],c.position[1],edge.b[1]]),u=c.along==='x'?0:2,v=c.along==='x'?2:0,side=t.opening.side*t.width/2;if(Math.abs(a[v]-side)<EPS&&Math.abs(b[v]-side)<EPS&&Math.abs(b[u]-a[u])>EPS){const lo=t.opening.center-t.opening.width/2,hi=t.opening.center+t.opening.width/2,f=(lo-a[u])/(b[u]-a[u]),g=(hi-a[u])/(b[u]-a[u]);cuts.push([Math.max(0,Math.min(f,g)),Math.min(1,Math.max(f,g))])}}
+    }
+    cuts=cuts.filter(([a,b])=>b>a+EPS).sort((a,b)=>a[0]-b[0]);let start=0;const pieces:Boundary[]=[];for(const [a,b] of cuts){if(a>start+EPS)pieces.push({a:lerp(edge.a,edge.b,start),b:lerp(edge.a,edge.b,a),height:edge.height});start=Math.max(start,b)}if(start<1-EPS)pieces.push({a:lerp(edge.a,edge.b,start),b:edge.b,height:edge.height});return pieces
+  })
+  check(floor.length>0&&walls.length<=4096,'Joined floor or wall geometry exceeds preview limits.')
+  return {footprints,floor,boundary:merged,walls}
 }

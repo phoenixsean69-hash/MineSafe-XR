@@ -3,13 +3,14 @@ import { Html, Line, OrbitControls, OrthographicCamera } from '@react-three/drei
 import { Suspense } from 'react'
 import * as THREE from 'three'
 import type { CameraMode, ViewStyle } from '../types'
-import { TunnelSection, VentDuct, Lamp } from '../components/world/environment'
+import { VentDuct, Lamp } from '../components/world/environment'
 import { Loader, Refuge } from '../components/world/entities'
 import { VentilationHazard } from '../components/world/hazards'
 import { useMineCamera } from '../components/world/useMineCamera'
 import { isOrtho, type MineView } from '../components/world/viewMath'
 import type { Vec3 } from './project'
 import type { CompiledMine } from './compiler'
+import { JoinedMine } from './JoinedMine'
 
 type Props = { mine: CompiledMine; view: MineView; quality: 'performance'|'detail'; cameraMode: CameraMode; frameRequest: number; viewStyle: ViewStyle; showGrid: boolean; showRoutes: boolean; showLabels: boolean; selectedRouteId?: string; routeFocus?: {center:Vec3;length:number} }
 const target:Vec3=[0,0.9,1]
@@ -23,7 +24,7 @@ function MineGeometry({mine,view,quality,cameraMode,frameRequest,viewStyle,showG
     <fog ref={overviewFog} attach="fog" args={['#0b0d0e',20,48]}/>
     <ambientLight intensity={1.05}/><hemisphereLight args={['#becbd4','#3b3530',.55]}/><directionalLight position={[4,9,6]} intensity={viewStyle==='rendered'?2.1:1.65} castShadow={quality==='detail'}/>
     <group ref={model}>
-      {mine.tunnels.map(({id,name,...t})=><TunnelSection key={id} {...t} viewStyle={viewStyle}/>)}
+      <JoinedMine mine={mine} viewStyle={viewStyle}/>
       {mine.project.equipment.map(e=><group key={e.id}>
         {e.kind==='loader'&&<Loader position={e.position} viewStyle={viewStyle}/>}
         {e.kind==='refuge'&&<Refuge position={e.position} viewStyle={viewStyle} label="REFUGE"/>}

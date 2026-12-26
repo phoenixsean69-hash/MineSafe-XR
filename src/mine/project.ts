@@ -1,7 +1,7 @@
 /** Versioned authoring data. Coordinates are X/Y/Z, +Y up, in project units. */
 export type Vec3 = [number, number, number]
 export type MineLevel = { id: string; name: string; elevation: number }
-export type Tunnel = { id: string; name: string; levelId: string; from: Vec3; to: Vec3; width: number; height: number; profile: 'arched' | 'rectangular'; opening?: { side: -1 | 1; center: number; width: number } }
+export type Tunnel = { id: string; name: string; levelId: string; from: Vec3; to: Vec3; width: number; height: number; profile: 'arched' | 'rectangular'; control?: Vec3; opening?: { side: -1 | 1; center: number; width: number } }
 export type Shaft = { id: string; name: string; fromLevelId: string; toLevelId: string; from: Vec3; to: Vec3; diameter: number }
 export type Waypoint = { id: string; name: string; levelId: string; position: Vec3 }
 export type Connection = { id: string; from: string; to: string; route: 'approach' | 'primary' | 'alternate' }
@@ -33,6 +33,9 @@ export function validateMineProject(value: unknown): MineProject {
   const tunnels = unique(rows(p.tunnels, 'tunnels').map(r => {
     const l = level(r.levelId), from = vector(r.from, 'tunnel start'), to = vector(r.to, 'tunnel end')
     const length = distance(from,to)
+    const control = r.control === undefined ? undefined : vector(r.control, 'curve control')
+    if (control) requireValue(Math.abs(control[1]-from[1])<EPS && Math.abs(to[1]-from[1])<EPS, 'Curves must be horizontal')
+    requireValue(!control || r.opening === undefined, 'Manual side openings on curved tunnels are not supported')
     requireValue(length >= 0.1, 'Zero-length tunnel')
     requireValue(Math.abs(from[1]-l.elevation)<EPS, 'Tunnel start does not match level elevation')
     const opening = r.opening === undefined ? undefined : (() => {
@@ -42,7 +45,7 @@ export function validateMineProject(value: unknown): MineProject {
       requireValue(Math.abs(center) + width/2 <= length/2 + EPS, 'Opening extends beyond tunnel')
       return { side: side as -1 | 1, center, width }
     })()
-    return { ...named(r), levelId: l.id, from, to, width: num(r.width,'tunnel width',0.1,1000), height: num(r.height,'tunnel height',0.1,1000), profile: choice(r.profile,['arched','rectangular'] as const,'profile'), ...(opening ? {opening} : {}) }
+    return { ...named(r), levelId: l.id, from, to, width: num(r.width,'tunnel width',0.1,1000), height: num(r.height,'tunnel height',0.1,1000), profile: choice(r.profile,['arched','rectangular'] as const,'profile'), ...(control ? {control} : {}), ...(opening ? {opening} : {}) }
   }), 'tunnel')
   const shafts = unique(rows(p.shafts, 'shafts').map(r => {
     const a = level(r.fromLevelId), b = level(r.toLevelId), from = vector(r.from,'shaft start'), to = vector(r.to,'shaft end')

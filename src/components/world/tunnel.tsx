@@ -5,7 +5,7 @@ import type { ViewStyle } from '../../types'
 import { rockBand, wallSpans, supportStations, showUpperWall } from './geology'
 import type { WallSpan, RockBand, Opening } from './geology'
 
-function RockWall({ span, halfWidth, height, along, band, viewStyle }: {
+export function RockWall({ span, halfWidth, height, along, band, viewStyle }: {
   span: WallSpan; halfWidth: number; height: number; along: 'x' | 'z'; band: RockBand; viewStyle: ViewStyle
 }) {
   const geometry = useMemo(() => {
@@ -29,7 +29,7 @@ function RockWall({ span, halfWidth, height, along, band, viewStyle }: {
   </mesh>
 }
 
-function SteelArch({ halfWidth, height, wireframe, profile }: { halfWidth: number; height: number; wireframe: boolean; profile: 'arched'|'rectangular' }) {
+export function SteelArch({ halfWidth, height, wireframe, profile }: { halfWidth: number; height: number; wireframe: boolean; profile: 'arched'|'rectangular' }) {
   const geometry = useMemo(() => {
     const w = halfWidth - 0.055, h = height - 0.12, t = 0.13
     const shape = new THREE.Shape()

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { baselineMine } from '../mine/baseline'
 import { serializeMineProject, type MineProject } from '../mine/project'
+import { tunnelLength, tunnelBend } from '../mine/compiler'
 import type { Point, Scenario } from './types'
 import type { DrillPhase } from '../types'
 
@@ -22,7 +23,7 @@ export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onTo
   const midpoint = (a: Point, b: Point, lift = 0): Point => [(a[0]+b[0])/2, (a[1]+b[1])/2+lift, (a[2]+b[2])/2]
   const length = (a: Point, b: Point) => Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2])
   const groups: Group[] = [
-    { title: 'Tunnels', items: project.tunnels.map(t => at('tunnel:' + t.id, t.name, midpoint(t.from,t.to,1), length(t.from,t.to))) },
+    { title: 'Tunnels', items: project.tunnels.map(t => at('tunnel:' + t.id, t.name, t.control ? [tunnelBend(t)![0],t.from[1]+1,tunnelBend(t)![1]] : midpoint(t.from,t.to,1), tunnelLength(t))) },
     { title: 'Equipment', items: project.equipment.filter(e=>e.kind!=='lamp').map(e=>at('equipment:'+e.id,e.name,[e.position[0],e.position[1]+(e.kind==='loader'?0.9:0),e.position[2]],e.focusSize)) },
     { title: 'Lighting', items: project.equipment.filter(e=>e.kind==='lamp').map(e=>at('equipment:'+e.id,e.name,e.position,e.focusSize)) },
     { title: 'Waypoints', items: project.waypoints.map(n => at('node:' + n.id, n.name, [n.position[0], n.position[1] + 0.9, n.position[2]], 1.5)) },
