@@ -747,3 +747,6 @@
     background: #485159;
     margin-inline: 5px;
 }
+
+/* Drill world-space grid */
+.sys-drill .viewport-stage.drill-world-grid::before { display: none; }

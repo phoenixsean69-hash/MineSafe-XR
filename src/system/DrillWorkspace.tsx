@@ -30,7 +30,7 @@ export function DrillWorkspace(props: Props) {
   const [cameraMode, setCameraMode] = useState<CameraMode>('orbit')
   const [inspector, setInspector] = useState('safety')
   const [entity, setEntity] = useState('trainee')
-  const [cameraKey, setCameraKey] = useState(0)
+  const [frameRequest, setFrameRequest] = useState(0)
   const [cameraTarget, setCameraTarget] = useState<[number, number, number] | undefined>()
   const [selectedRoute, setSelectedRoute] = useState<string | null>(null)
   const [routeFocus, setRouteFocus] = useState<{ center: [number, number, number]; length: number } | undefined>()
@@ -66,7 +66,7 @@ export function DrillWorkspace(props: Props) {
   const sectionHeading = (key: string, title: string) => <button type="button" className="section-title dock-section-toggle" aria-expanded={sections[key]} onClick={() => toggle(key)}>{sections[key] ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
     <Icon name={key === 'exercise' ? 'fact_check' : key === 'brief' ? 'file' : 'info'} />
     <span>{title}</span></button>
-  const frame = () => { setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setCameraKey(value => value + 1) }
+  const frame = () => { setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
   const locateRoute = (id: string) => {
     const edge = EDGES.find(item => item.id === id)
     if (!edge) return
@@ -127,8 +127,8 @@ export function DrillWorkspace(props: Props) {
         {(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'}
           title={style[0].toUpperCase() + style.slice(1)} aria-pressed={prefs.viewStyle === style} className={prefs.viewStyle === style ? 'selected' : ''} onClick={() => props.onPreferences({ viewStyle: style })} />)}</div>
       </div></header>
-      <div className={'viewport-stage ' + (prefs.showGrid ? '' : 'grid-hidden')}>
-        <MineScene key={cameraKey} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
+      <div className="viewport-stage drill-world-grid">
+        <MineScene frameRequest={frameRequest} showGrid={prefs.showGrid} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
           cameraMode={cameraMode} playerPosition={position} playerLabel={session?.participants[0]?.name}
           trail={trail} waypoints={waypoints} onWaypoint={props.onMove} routeSegments={routes} selectedRouteId={inspector === 'routes' ? selectedRoute : null} routeFocus={routeFocus}
           cameraTarget={follow ? [position[0], 0.9, position[2]] : cameraTarget} />

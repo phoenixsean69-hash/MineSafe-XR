@@ -4,6 +4,7 @@ import type { ElementRef } from 'react'
 import { Environment, Html, Lightformer, Line, OrbitControls, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import type { CameraMode, DrillPhase, ScenarioKind, ViewStyle } from '../types'
+import { fitPerspectiveDistance } from './viewportFrame'
 
 const LABEL_FONT = new URL('../assets/ibm-plex-sans/IBMPlexSans-Regular.ttf', import.meta.url).href
 
@@ -20,6 +21,8 @@ type Props = {
   waypoints?: { id: string; name: string; position: [number, number, number]; blocked: boolean }[]
   onWaypoint?: (id: string) => void
   cameraTarget?: [number, number, number]
+  frameRequest?: number
+  showGrid?: boolean
   selectedRouteId?: string | null
   routeFocus?: { center: [number, number, number]; length: number }
   routeSegments?: { id: string; from: [number, number, number]; to: [number, number, number]; alternate: boolean; blocked: boolean }[]
@@ -387,6 +390,8 @@ function MineWorld({
   routeSegments,
   selectedRouteId,
   routeFocus,
+  frameRequest,
+  showGrid = false,
 }: Props) {
   const incidentActive = phase !== 'idle'
   const routeBlocked = phase === 'blocked' || phase === 'reroute' || phase === 'complete'
@@ -395,6 +400,18 @@ function MineWorld({
   const selectedSegment = routeSegments?.find(segment => segment.id === selectedRouteId)
   const controls = useRef<ElementRef<typeof OrbitControls>>(null)
   const camera = useThree(state => state.camera)
+  const model = useRef<THREE.Group>(null)
+  const overviewFog = useRef<THREE.Fog>(null)
+  const [targetX, targetY, targetZ] = cameraTarget
+  const managedCamera = frameRequest !== undefined
+
+  // Apply explicit entity/follow targets only when their coordinates change.
+  // Ordinary drill renders must not overwrite a manually panned or framed target.
+  useEffect(() => {
+    if (!managedCamera || !controls.current) return
+    controls.current.target.set(targetX, targetY, targetZ)
+    controls.current.update()
+  }, [camera, managedCamera, targetX, targetY, targetZ])
   useEffect(() => {
     if (!routeFocus || !controls.current || !(camera instanceof THREE.PerspectiveCamera)) return
     const center = new THREE.Vector3(...routeFocus.center)
@@ -408,13 +425,52 @@ function MineWorld({
     controls.current.update()
   }, [camera, routeFocus])
 
+  // Frame the actual model, not the grid or background. The request changes
+  // only on an explicit Frame scene command (or initial Drill entry).
+  useEffect(() => {
+    if (frameRequest === undefined || !model.current || !controls.current || !(camera instanceof THREE.PerspectiveCamera)) return
+    model.current.updateWorldMatrix(true, true)
+    const bounds = new THREE.Box3().setFromObject(model.current, true)
+    if (bounds.isEmpty()) return
+    const center = bounds.getCenter(new THREE.Vector3())
+    const direction = new THREE.Vector3(-11, 10.3, 13.6).normalize()
+    const right = new THREE.Vector3(0, 1, 0).cross(direction).normalize()
+    const up = direction.clone().cross(right).normalize()
+    const corners: [number, number, number][] = []
+    for (const x of [bounds.min.x, bounds.max.x]) {
+      for (const y of [bounds.min.y, bounds.max.y]) {
+        for (const z of [bounds.min.z, bounds.max.z]) {
+          const offset = new THREE.Vector3(x, y, z).sub(center)
+          corners.push([offset.dot(right), offset.dot(up), offset.dot(direction)])
+        }
+      }
+    }
+    const distance = fitPerspectiveDistance(corners, camera.getEffectiveFOV(), camera.aspect, camera.near)
+    const depth = Math.max(...corners.map(point => Math.abs(point[2])))
+    controls.current.maxDistance = Math.max(120, distance + depth + 10)
+    if (camera.far < distance + depth + 30) {
+      camera.far = distance + depth + 30
+      camera.updateProjectionMatrix()
+    }
+    // Keep the complete model visible at the fitted distance without changing
+    // the separate simulated hazard geometry or the exercise's risk values.
+    if (overviewFog.current) {
+      overviewFog.current.near = Math.max(20, distance + depth + 2)
+      overviewFog.current.far = Math.max(48, overviewFog.current.near + 28)
+    }
+    controls.current.target.copy(center)
+    camera.position.copy(center).addScaledVector(direction, distance)
+    controls.current.update()
+  }, [camera, frameRequest])
+
   return (
     <>
       <color attach="background" args={[rendered ? '#080a0b' : '#0b0d0e']} />
-      <fog attach="fog" args={[rendered ? '#080a0b' : '#0b0d0e', 20, 48]} />
+      <fog ref={overviewFog} attach="fog" args={[rendered ? '#080a0b' : '#0b0d0e', 20, 48]} />
       <ambientLight intensity={rendered ? 0.85 : 1.05} />
       <directionalLight position={[4, 9, 6]} intensity={rendered ? 3.0 : 2.0} castShadow />
 
+      <group ref={model}>
       <TunnelSection position={[-1.5, 0, 4]} scale={[14, 3.2, 4.0]} viewStyle={viewStyle} along="x" opening={{ side: -1, center: 1.5, width: 4 }} />
       <TunnelSection position={[0, 0, -0.5]} scale={[4.0, 3.2, 5]} viewStyle={viewStyle} along="z" />
       <TunnelSection position={[4.2, 0, -5]} scale={[8.5, 3.2, 4.0]} viewStyle={viewStyle} along="x" opening={{ side: 1, center: -4.2, width: 4 }} />
@@ -511,14 +567,19 @@ function MineWorld({
         </mesh>)}
       </group>}
 
+      </group>
+
+      {/* The reference grid is not part of the fitted mine geometry. */}
+      {showGrid && <gridHelper args={[30, 30, '#647785', '#35434d']} position={[0, -0.23, 0]} />}
+
       <OrbitControls
         ref={controls}
         makeDefault
         mouseButtons={{ LEFT: cameraMode === 'pan' ? THREE.MOUSE.PAN : cameraMode === 'zoom' ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE,
           MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
-        target={cameraTarget}
+        target={managedCamera ? undefined : cameraTarget}
         minDistance={6.5}
-        maxDistance={22}
+        maxDistance={frameRequest === undefined ? 22 : 120}
         maxPolarAngle={Math.PI / 2.03}
       />
 
@@ -535,6 +596,8 @@ function SceneReady({ onReady }: { onReady: (ready: boolean) => void }) {
   return null
 }
 
+const INITIAL_CAMERA = { position: [-11, 11.2, 14.6] as [number, number, number], fov: 47 }
+
 export default function MineScene(props: Props) {
   const [ready, setReady] = useState(false)
   return (
@@ -542,7 +605,7 @@ export default function MineScene(props: Props) {
       {!ready && <div className="scene-loading" role="status">Loading training view...</div>}
     <Canvas
       shadows
-      camera={{ position: [-11, 11.2, 14.6], fov: 47 }}
+      camera={INITIAL_CAMERA}
       dpr={[1, 1.5]}
       gl={{ antialias: true }}
       fallback={<div className="scene-loading">The 3D view needs a browser with WebGL enabled.</div>}
