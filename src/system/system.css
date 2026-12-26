@@ -563,3 +563,33 @@
   .sys-timeline .timeline-track { margin-inline: 28px; }
   .sys-timeline .sys-timeline-end { gap: 2px; }
 }
+
+
+/* Floating viewport camera controls */
+.sys-drill.dock-workspace .viewport-camera-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 12;
+  width: 42px;
+  height: auto;
+  max-height: calc(100% - 48px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 4px;
+  background: #272f35;
+  border: 1px solid #485159;
+  border-radius: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.sys-drill .viewport-camera-tools > button {
+  flex-shrink: 0;
+}
+
+.sys-drill .viewport-camera-tools .tool-separator {
+  flex-shrink: 0;
+}
