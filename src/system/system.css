@@ -1089,3 +1089,26 @@
 
 /* M05 curve drawing */
 .mine-plan-canvas.tool-curve{cursor:crosshair}
+
+/* Shaft / tunnel library: compact, one-height workstation action strip. */
+.system-app .setup-workspace-v1 .setup-m03-actions{display:flex;align-items:center;align-content:center;flex-wrap:nowrap;gap:4px;padding:4px 6px;overflow-x:auto;scrollbar-width:thin;min-height:36px}
+.system-app .setup-workspace-v1 .setup-m03-actions>button{flex:0 0 auto;align-self:center;height:27px;min-height:0;padding:2px 8px;font-size:11px;line-height:1.3;white-space:nowrap;border:1px solid #485159}
+.system-app .setup-workspace-v1 .setup-m03-actions>label{display:flex;flex:0 0 auto;align-items:center;gap:5px;margin:0;color:#c2cdd6;font-size:11px;line-height:1.3;white-space:nowrap}
+.system-app .setup-workspace-v1 .setup-m03-actions>label>select,.system-app .shaft-selector select{width:clamp(112px,12vw,190px);height:27px;min-height:0;padding:2px 5px;font-size:11px;line-height:1.3;border:1px solid #485159;border-radius:0;background:#253039;color:#d6e0e8}
+.system-app .shaft-selector{display:flex;align-items:center;flex:0 0 auto;gap:5px;font-size:11px;white-space:nowrap;color:#c2cdd6}
+.system-app .shaft-inspection{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);grid-template-rows:36px minmax(0,1fr);height:100%;min-height:0;min-width:0;background:#293138}
+.system-app .shaft-inspection.shaft-focus{grid-template-columns:minmax(0,1fr)}
+.system-app .shaft-inspection.shaft-focus .shaft-inspection-tree{display:none}
+.system-app .shaft-inspection-tools{grid-column:1/-1;display:flex;justify-content:flex-start;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+.system-app .shaft-inspection-tools>select{width:auto;flex:0 0 auto;height:26px;min-height:0;font-size:11px;padding:2px 5px;border-radius:0}
+.system-app .shaft-inspection-tools>button{flex:0 0 auto;min-height:0;height:26px;padding:3px 7px;font-size:11px}
+.system-app .shaft-stage{position:relative;min-width:0;min-height:0;height:100%;overflow:hidden;background:#0b0d0e}
+.system-app .shaft-stage .mine-scene{width:100%;height:100%}
+.system-app .shaft-camera-tools{position:absolute;z-index:5;top:72px;left:8px;display:flex;flex-direction:column;gap:5px;width:35px;padding:4px;background:#293138;border:1px solid #485159}
+.system-app .shaft-inspection-tree{min-height:0;overflow:auto;border-left:1px solid #485159;background:#333c43}
+.system-app .shaft-inspection-note{font-size:12px;padding:10px;border-bottom:1px solid #485159;color:#c2cdd6}
+.system-app .shaft-inspection-note p{margin:8px 0;line-height:1.5}
+.system-app .shaft-preview-error{padding:24px;color:#f1aa94}
+.app-shell.system-app[data-page="Drill"].shaft-inspection-active{grid-template-rows:40px 55px minmax(0,1fr) 24px}
+@media(max-width:720px){.app-shell.system-app[data-page="Drill"].shaft-inspection-active{grid-template-rows:72px 55px minmax(0,1fr) 24px}.system-app .shaft-inspection{grid-template-columns:minmax(0,1fr)}.system-app .shaft-inspection-tree{display:none}}
+.system-app .shaft-inspection.shaft-empty .shaft-stage{grid-column:1/-1}

@@ -43,7 +43,7 @@ export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onTo
   return <section className={'setup-scene-tree' + (open ? '' : ' is-collapsed')} aria-label="Scene tree">
     <button type="button" className="setup-tree-title" aria-expanded={open} aria-controls="setup-scene-tree-body" onClick={onToggle}><span>Scene tree</span><Chevron open={open} /></button>
     <div id="setup-scene-tree-body" className="setup-tree-scroll" hidden={!open}>
-      <button type="button" className="setup-tree-item" onClick={exportProject}>Export mine JSON</button>
+      <button type="button" className="setup-tree-item" onClick={exportProject}>Export section JSON</button>
       {groups.map(group => <section key={group.title} className="setup-tree-group">
         <button type="button" className="setup-tree-group-heading" aria-expanded={!!expanded[group.title]} onClick={() => setExpanded(old => ({ ...old, [group.title]: !old[group.title] }))}><Chevron open={!!expanded[group.title]} /><span>{group.title}</span><small>{group.items.length}</small></button>
         {expanded[group.title] && group.items.map(item => <button type="button" key={item.id} className={'setup-tree-item' + (selected === item.id ? ' selected' : '')} aria-pressed={selected === item.id} title={'Focus ' + item.name} onClick={() => onSelect(item)}>{item.name}</button>)}

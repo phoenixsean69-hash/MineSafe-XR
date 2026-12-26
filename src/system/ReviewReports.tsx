@@ -190,7 +190,7 @@ export function Settings({ data, onPreferences, onImport, notify }: { data: Trai
       <Field label="Scene display"><select value={preferences.viewStyle} onChange={e => setPreferences({ viewStyle: e.target.value as Preferences['viewStyle'] })}><option value="solid">Solid</option><option value="wireframe">Wireframe</option><option value="rendered">Rendered</option></select></Field>
       <Button tone="primary" icon="save" onClick={() => { onPreferences(preferences); setOverrides({}); notify('Workspace preferences saved') }}>Save preferences</Button>
     </Panel><Panel title="Workspace backup">
-      <p>Your records are saved in this browser on this computer. A backup includes incidents, scenarios, trainees, drill history and preferences. Custom mines are saved separately; export each mine JSON from Scenario Setup for portable backups.</p>
+      <p>Your records are saved in this browser on this computer. A backup includes incidents, scenarios, trainees, drill history and preferences. Custom shafts and tunnels are saved separately; export each section JSON from Scenario Setup for portable backups.</p>
       <Button tone="primary" icon="download" onClick={() => downloadBackup(data)}>Download workspace backup</Button>
       <h3>Import a backup</h3><p className="sys-muted">Import merges new records. Existing IDs and employee numbers are retained rather than overwritten.</p>
       <label className="sys-file-button"><Icon name="upload" />Choose workspace backup<input type="file" accept=".json,application/json" aria-label="Import workspace backup" onChange={e => { void importFile(e.target.files?.[0]); e.target.value = '' }} /></label>

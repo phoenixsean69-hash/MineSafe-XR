@@ -102,24 +102,24 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const resetPreview = () => {
     importToken.current++
     try {persist({...library.data,activeId:null});setHistory(null);setPlanOpen(false);setSelectedTunnel(null);setCompiled(null);setImportError('');setSceneSelection(null);setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1)}
-    catch(error){setImportError(error instanceof Error?error.message:'Unable to close mine.')}
+    catch(error){setImportError(error instanceof Error?error.message:'Unable to close section.')}
   }
   useEffect(()=>()=>{importToken.current++},[])
   const importMine = async (file: File) => {
     const token=++importToken.current;setImportError('')
     try {
-      if(file.size>4_000_000)throw Error('Mine JSON exceeds the 4 MB preview limit.')
+      if(file.size>4_000_000)throw Error('Section JSON exceeds the 4 MB preview limit.')
       const input=parseMineProject(await file.text());if(token!==importToken.current)return
       const project=importedCopy(library.data,input,uid('mine')),next=startHistory(project)
       let preview:CompiledMine|null=null,warning=''
       try {preview=compileMine(project)}catch(error){warning='Opened as editable draft: '+(error instanceof Error?error.message:'Geometry not ready.')}
       persist(upsertMine(library.data,next.present));showMine(next,preview);if(warning)setImportError(warning)
-    }catch(error){if(token===importToken.current)setImportError(error instanceof Error?error.message:'Unable to import mine.')}
+    }catch(error){if(token===importToken.current)setImportError(error instanceof Error?error.message:'Unable to import section.')}
   }
   const openSavedMine=(id:string)=>{
     importToken.current++
-    try {const p=library.data.projects.find(p=>p.id===id);if(!p)throw Error('Saved mine not found.');const next=startHistory(p);persist({...library.data,activeId:id});showMine(next)}
-    catch(error){setImportError(error instanceof Error?error.message:'Unable to open mine.')}
+    try {const p=library.data.projects.find(p=>p.id===id);if(!p)throw Error('Saved section not found.');const next=startHistory(p);persist({...library.data,activeId:id});showMine(next)}
+    catch(error){setImportError(error instanceof Error?error.message:'Unable to open section.')}
   }
   const openEditor = () => {
     importToken.current++
@@ -129,13 +129,13 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   }
   const newPlan = () => {
     importToken.current++
-    try {const next=startHistory(emptyMine(uid('mine')));persist(upsertMine(library.data,next.present));showMine(next)}
-    catch(error){setImportError(error instanceof Error?error.message:'Unable to create mine.')}
+    try {const next=startHistory({...emptyMine(uid('mine')),name:'Untitled shaft / tunnel'});persist(upsertMine(library.data,next.present));showMine(next)}
+    catch(error){setImportError(error instanceof Error?error.message:'Unable to create section.')}
   }
   const editMine = (edit: (p: MineProject) => void): boolean => {
     if(!history)return false
     try {const next=commitHistory(history,edit);if(next!==history){persist(upsertMine(library.data,next.present));setHistory(next)}setImportError('');return true}
-    catch(error){setImportError(error instanceof Error?error.message:'Mine edit rejected.');return false}
+    catch(error){setImportError(error instanceof Error?error.message:'Section edit rejected.');return false}
   }
   const travelHistory = (direction:'undo'|'redo') => {
     if(!history)return
@@ -204,7 +204,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     </aside>
     {dock.leftOpen && !dock.compact && <DockHandle className="setup-left-handle" label="Resize setup navigation" axis="x" value={dock.left} min={180} max={dock.leftMax} onChange={dock.resizeLeft} onReset={() => dock.resizeLeft(235)} />}
     <section className="sys-preview">
-      {editing ? <header className="editor-header"><span>Mine editor · Top plan</span><span>{planProject?.name}</span></header> : <header className="editor-header setup-viewport-header">
+      {editing ? <header className="editor-header"><span>Shaft / tunnel editor · Top plan</span><span>{planProject?.name}</span></header> : <header className="editor-header setup-viewport-header">
         <div className="setup-view-tools" role="group" aria-label="Preview view controls">
           <select aria-label="Camera view" title="Camera view (Numpad 1 / 3 / 7; Numpad 5 toggles projection)" value={view} onChange={e => changeView(e.target.value as MineView)}>{VIEW_OPTIONS.filter(option => !compiled || option.value !== 'firstPerson').map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
           <select aria-label="Rendering quality" title="Rendering quality" value={quality} onChange={e => setQuality(e.target.value as 'performance' | 'detail')}><option value="performance">Performance</option><option value="detail">Detail</option></select>
@@ -215,7 +215,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
         </div>
         <div className="setup-view-tools setup-render-modes" role="group" aria-label="Rendering mode">{(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'} title={style[0].toUpperCase()+style.slice(1)+' (no shortcut assigned)'} aria-label={style} aria-pressed={viewStyle === style} onClick={() => setViewStyle(style)} />)}</div>
       </header>}
-      {editing && planProject ? <MinePlan key={planProject.id} project={planProject} selected={selectedTunnel} onSelect={setSelectedTunnel} onDraw={(a,b,bend)=>{const id=uid('tunnel');const ok=editMine(p=>{appendTunnel(p,id,a,b,bend)});if(ok)setSelectedTunnel(id);return ok}} onMove={(id,dx,dz)=>editMine(p=>{const t=p.tunnels.find(t=>t.id===id);if(!t)throw Error('Tunnel not found');moveTunnel(t,dx,dz)})} onUndo={()=>travelHistory('undo')} onRedo={()=>travelHistory('redo')} canUndo={!!history?.past.length} canRedo={!!history?.future.length} /> : <div className="viewport-stage" ref={viewportRef} data-mine-viewport tabIndex={0} aria-label="Mine 3D viewport">
+      {editing && planProject ? <MinePlan key={planProject.id} project={planProject} selected={selectedTunnel} onSelect={setSelectedTunnel} onDraw={(a,b,bend)=>{const id=uid('tunnel');const ok=editMine(p=>{appendTunnel(p,id,a,b,bend)});if(ok)setSelectedTunnel(id);return ok}} onMove={(id,dx,dz)=>editMine(p=>{const t=p.tunnels.find(t=>t.id===id);if(!t)throw Error('Tunnel not found');moveTunnel(t,dx,dz)})} onUndo={()=>travelHistory('undo')} onRedo={()=>travelHistory('redo')} canUndo={!!history?.past.length} canRedo={!!history?.future.length} /> : <div className="viewport-stage" ref={viewportRef} data-mine-viewport tabIndex={0} aria-label="Section 3D viewport">
         {compiled ? <CompiledMineScene mine={compiled} wallMode={wallMode} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={viewStyle} showGrid={showGrid} showRoutes={showRoutes} showLabels={showLabels} selectedRouteId={sceneSelection?.routeId} routeFocus={sceneSelection ?? undefined} /> :
         <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} selectedRouteId={sceneSelection?.routeId} routeFocus={sceneSelection ?? undefined} />}
         <div className="tool-rail setup-camera-tools" role="group" aria-label="Camera controls">
@@ -226,29 +226,29 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
       </div>}
       <div className="setup-m03-bottom">
         {importError && <div className="setup-m03-error" role="alert">{importError}</div>}
-        {editing ? <div className="sys-preview-phases"><span>Mine editor · Not assigned to a drill</span><small>{planProject?.tunnels.length} tunnels · Saved locally</small></div> : compiled ? <div className="sys-preview-phases"><span>Compiled mine · Preview only</span><label>Walls <select aria-label="Wall visibility" value={wallMode} onChange={e => setWallMode(e.target.value as WallMode)}><option value="full">Full walls</option><option value="cutaway">Low cutaway</option></select></label><small>{compiled.tunnels.length} tunnels · {compiled.routes.length} routes</small></div> :
+        {editing ? <div className="sys-preview-phases"><span>Section editor · Not assigned to a drill</span><small>{planProject?.tunnels.length} tunnels · Saved locally</small></div> : compiled ? <div className="sys-preview-phases"><span>Compiled section · Preview only</span><label>Walls <select aria-label="Wall visibility" value={wallMode} onChange={e => setWallMode(e.target.value as WallMode)}><option value="full">Full walls</option><option value="cutaway">Low cutaway</option></select></label><small>{compiled.tunnels.length} tunnels · {compiled.routes.length} routes</small></div> :
       <div className="sys-preview-phases" role="group" aria-label="Preview exercise phase"><span>Preview phase</span>{([['idle', 'Baseline'], ['alarm', 'Hazard'], ['blocked', 'Route loss'], ['reroute', 'Alternate']] as [DrillPhase, string][]).map(([value, label]) => <button type="button" key={value} aria-pressed={phase === value} className={phase === value ? 'selected' : ''} onClick={() => setPhase(value)}>{label}</button>)}<small>Preview only</small></div>}
         <div className="setup-m03-actions">
           <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={e => { const file=e.currentTarget.files?.[0]; e.currentTarget.value=''; if(file) void importMine(file) }} />
-          <button type="button" onClick={() => fileInput.current?.click()}>Import mine JSON</button>
-          {!editing && <button type="button" onClick={openEditor}>Mine editor</button>}
-          <button type="button" onClick={newPlan}>New mine</button>
-          <label>Saved mines <select aria-label="Saved mines" value={library.data.activeId??''} onChange={e=>{if(e.target.value)openSavedMine(e.target.value);else resetPreview()}}><option value="">Training mine</option>{library.data.projects.map(p=><option key={p.id} value={p.id}>{p.name} · v{p.version}</option>)}</select></label>
-          {editing && <button type="button" onClick={generateMine} disabled={!planProject?.tunnels.length}>Generate 3D environment</button>}
-          {history && <button type="button" onClick={exportPlan}>Export project JSON</button>}
-          {(compiled || editing) && <button type="button" onClick={resetPreview}>Return to training mine</button>}
+          <button type="button" onClick={() => fileInput.current?.click()}>Import JSON</button>
+          {!editing && <button type="button" onClick={openEditor}>Edit plan</button>}
+          <button type="button" onClick={newPlan}>New shaft / tunnel</button>
+          <label>Shafts / tunnels <select aria-label="Saved shafts and tunnels" value={library.data.activeId??''} onChange={e=>{if(e.target.value)openSavedMine(e.target.value);else resetPreview()}}><option value="">Training section</option>{library.data.projects.map(p=><option key={p.id} value={p.id}>{p.name} · v{p.version}</option>)}</select></label>
+          {editing && <button type="button" onClick={generateMine} disabled={!planProject?.tunnels.length}>Generate 3D</button>}
+          {history && <button type="button" onClick={exportPlan}>Export JSON</button>}
+          {(compiled || editing) && <button type="button" onClick={resetPreview}>Training section</button>}
         </div>
       </div>
     </section>
     {dock.rightOpen && !dock.compact && <DockHandle className="setup-right-handle" label="Resize setup properties" axis="x" sign={-1} value={dock.right} min={310} max={dock.rightMax} onChange={dock.resizeRight} onReset={() => dock.resizeRight(340)} />}
     <aside className="sys-editor-properties" id="setup-properties" hidden={!dock.rightOpen} style={{ '--setup-tree-height': treeHeight + 'px' } as CSSProperties}>
-      <header className="editor-header"><span>{editing ? 'Mine properties' : section === 'brief' ? 'Training brief' : section === 'hazard' ? 'Hazards & timing' : section === 'routes' ? 'Routes & movement' : section === 'assessment' ? 'Assessment' : 'Assign & run'}</span><span className="setup-properties-caption">Properties</span></header>
+      <header className="editor-header"><span>{editing ? 'Section properties' : section === 'brief' ? 'Training brief' : section === 'hazard' ? 'Hazards & timing' : section === 'routes' ? 'Routes & movement' : section === 'assessment' ? 'Assessment' : 'Assign & run'}</span><span className="setup-properties-caption">Properties</span></header>
       <div className="sys-editor-form">
         {editing && planProject ? <>
-          <RecordSection title="Mine project"><div className="mine-plan-properties"><label>Project name<input key={planProject.id+":"+planProject.name} defaultValue={planProject.name} maxLength={180} onBlur={e=>{const value=e.currentTarget.value.trim();if(value && value!==planProject.name)editMine(p=>{p.name=value});else e.currentTarget.value=planProject.name}} /></label><p className="sys-muted">Version {planProject.version} · {planProject.units==='m'?'Metres':'Scene units'} · Single level</p></div></RecordSection>
+          <RecordSection title="Section project"><div className="mine-plan-properties"><label>Project name<input key={planProject.id+":"+planProject.name} defaultValue={planProject.name} maxLength={180} onBlur={e=>{const value=e.currentTarget.value.trim();if(value && value!==planProject.name)editMine(p=>{p.name=value});else e.currentTarget.value=planProject.name}} /></label><p className="sys-muted">Version {planProject.version} · {planProject.units==='m'?'Metres':'Scene units'} · Single level</p></div></RecordSection>
           <RecordSection title="Tunnel properties">{selectedPlanTunnel ? <TunnelProperties key={JSON.stringify(selectedPlanTunnel)} tunnel={selectedPlanTunnel} units={planProject.units==='m'?'m':'su'} onApply={applyTunnel} onDelete={()=>{if(window.confirm('Delete this tunnel? Existing waypoints and routes will be retained.')){const ok=editMine(p=>{p.tunnels=p.tunnels.filter(t=>t.id!==selectedPlanTunnel.id)});if(ok)setSelectedTunnel(null)}}} /> : <p className="sys-muted">Select a tunnel in the plan or Scene tree. Draw new tunnels using the viewport toolbar.</p>}</RecordSection>
           <RecordSection title="Geometry validation"><p className="sys-muted">Connected floors and side walls are generated automatically. Curves use a third bend point. Existing routes and equipment stay in place; automatic navigation topology is not yet generated. Edits are saved locally as you apply them. Export JSON for a portable backup.</p></RecordSection>
-        </> : compiled ? <div className="setup-m03-info"><h3>Imported mine</h3><p>{compiled.project.name} · v{compiled.project.version}</p><p>{compiled.project.units === 'm' ? 'Metres' : 'Scene units'} · {compiled.project.levels.length} level</p><p>Geometry and route-floor preview only. This mine is not assigned to the scenario. Return to the training mine to configure or run drills.</p></div> : <>
+        </> : compiled ? <div className="setup-m03-info"><h3>Section preview</h3><p>{compiled.project.name} · v{compiled.project.version}</p><p>{compiled.project.units === 'm' ? 'Metres' : 'Scene units'} · {compiled.project.levels.length} level</p><p>Geometry and route-floor preview only. This section is not assigned to a scenario. Return to the training section to configure or run drills.</p></div> : <>
         {section === 'brief' && <>
           <RecordSection title="General information">
           <div className="sys-inline-fields"><Field label="Scenario code"><input maxLength={180} value={draft.code} onChange={e => patch({ code: e.target.value })} /></Field>

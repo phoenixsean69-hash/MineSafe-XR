@@ -1,4 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { readLocalMines } from '../mine/mineLibrary'
+import { compileMine } from '../mine/compiler'
+import { canInspectSections } from './sectionAccess'
+import { SectionInspection } from './SectionInspection'
 import type { CSSProperties } from 'react'
 import { PanelLeft, PanelRight, Maximize2, Minimize2, RotateCcw, ChevronDown, ChevronRight } from 'lucide-react'
 import { DockHandle, type DrillDock } from './DrillDock'
@@ -26,7 +31,20 @@ type Props = {
   onPreferences: (preferences: Partial<Preferences>) => void; onAutomatic: (automatic: boolean) => void
   onNewDrill: () => void
 }
-export function DrillWorkspace(props: Props) {
+export function DrillWorkspace(props: Props & {sectionId:string;onSectionChange:(id:string)=>void}) {
+  const [library]=useState(readLocalMines)
+  const allowed=canInspectSections(props.session),id=allowed?props.sectionId:''
+  const selected=library.data.projects.find(p=>p.id===id)
+  const preview=useMemo(()=>{
+    if(!id)return {mine:null,error:''}
+    if(!selected)return {mine:null,error:library.error??'Saved section not found. Select another section.'}
+    try{return {mine:compileMine(selected),error:''}}catch(e){return {mine:null,error:e instanceof Error?e.message:'Unable to compile section.'}}
+  },[id,selected,library.error])
+  const selector=<label className="shaft-selector" title={!allowed?'Finish the active drill before switching sections.':library.error??'Select a saved shaft or tunnel layout'}>Shaft / tunnel<select aria-label="Select shaft or tunnel" value={id} disabled={!allowed} onChange={e=>props.onSectionChange(e.target.value)}><option value="">Training section</option>{library.data.projects.map(p=><option key={p.id} value={p.id}>{p.name} · v{p.version}</option>)}{id&&!selected&&<option value={id}>Section unavailable</option>}</select></label>
+  if(id)return <SectionInspection key={id} mine={preview.mine} error={preview.error} selector={selector} scenario={props.scenario}/>
+  return <TrainingDrillWorkspace {...props} selector={selector}/>
+}
+function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
   const { session, data, dock } = props
   const prefs = data.preferences
   const scenario = session?.scenario ?? props.scenario
@@ -129,7 +147,7 @@ export function DrillWorkspace(props: Props) {
     </aside>
     {dock.leftOpen && !dock.compact && <DockHandle className="dock-left-handle" label="Resize scenario panel" axis="x" value={dock.left} min={180} max={dock.leftMax} onChange={dock.resizeLeft} onReset={() => dock.resizeLeft(235)} />}
     <section className="viewport-editor">
-      <header className="viewport-header editor-header"><div className="viewport-mode">
+      <header className="viewport-header editor-header"><div className="viewport-mode">{props.selector}
 
         <Button tone="tool" icon="layers" title="Toggle labels (no shortcut assigned)" aria-pressed={prefs.showLabels} className={prefs.showLabels ? 'selected' : ''} onClick={() => props.onPreferences({ showLabels: !prefs.showLabels })} />
         <Button tone="tool" icon="route" title="Toggle routes (no shortcut assigned)" aria-pressed={prefs.showRoutes} className={prefs.showRoutes ? 'selected' : ''} onClick={() => props.onPreferences({ showRoutes: !prefs.showRoutes })} />
