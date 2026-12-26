@@ -14,6 +14,7 @@ import { activeTime, duration, edgeBetween, isBlocked, neighbours, nodePoint, pl
 import { Button, Modal, Panel, RecordSection } from './ui'
 import { RunForm } from './ScenarioSetup'
 import { RouteInspector } from './RouteInspector'
+import { cameraTooltip } from '../components/world/shortcutReference'
 
 type Props = {
   dock: DrillDock
@@ -101,7 +102,7 @@ export function DrillWorkspace(props: Props) {
     style={{ '--dock-left': dock.left + 'px', '--dock-right': dock.right + 'px', '--dock-left-divider': dock.leftOpen ? '6px' : '0px', '--dock-right-divider': dock.rightOpen ? '6px' : '0px' } as CSSProperties}>
     <aside className="tool-rail" aria-label="Workspace layout tools">
       <Button tone="tool" title={dock.leftOpen ? 'Hide scenario panel' : 'Show scenario panel'} aria-label={dock.leftOpen ? 'Hide scenario panel' : 'Show scenario panel'} aria-expanded={dock.leftOpen} aria-controls="drill-outliner" onClick={dock.toggleLeft}><PanelLeft size={18} aria-hidden="true" /></Button>
-      <Button tone="tool" title={dock.focus ? 'Restore workspace' : 'Focus viewport'} aria-label={dock.focus ? 'Restore workspace' : 'Focus viewport'} aria-pressed={dock.focus} className={dock.focus ? 'selected' : ''} onClick={dock.toggleFocus}>{dock.focus ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}</Button>
+      <Button tone="tool" title={dock.focus ? 'Restore workspace (Ctrl + Space in 3D)' : 'Focus viewport (Ctrl + Space in 3D)'} aria-label={dock.focus ? 'Restore workspace' : 'Focus viewport'} aria-pressed={dock.focus} className={dock.focus ? 'selected' : ''} onClick={dock.toggleFocus}>{dock.focus ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}</Button>
       <Button tone="tool" title="Reset dock layout" aria-label="Reset dock layout" onClick={dock.reset}><RotateCcw size={18} aria-hidden="true" /></Button>
     </aside>
     <aside className="outliner-panel" id="drill-outliner" hidden={!dock.leftOpen}>
@@ -130,17 +131,17 @@ export function DrillWorkspace(props: Props) {
     <section className="viewport-editor">
       <header className="viewport-header editor-header"><div className="viewport-mode">
 
-        <Button tone="tool" icon="layers" title="Toggle labels" aria-pressed={prefs.showLabels} className={prefs.showLabels ? 'selected' : ''} onClick={() => props.onPreferences({ showLabels: !prefs.showLabels })} />
-        <Button tone="tool" icon="route" title="Toggle routes" aria-pressed={prefs.showRoutes} className={prefs.showRoutes ? 'selected' : ''} onClick={() => props.onPreferences({ showRoutes: !prefs.showRoutes })} />
+        <Button tone="tool" icon="layers" title="Toggle labels (no shortcut assigned)" aria-pressed={prefs.showLabels} className={prefs.showLabels ? 'selected' : ''} onClick={() => props.onPreferences({ showLabels: !prefs.showLabels })} />
+        <Button tone="tool" icon="route" title="Toggle routes (no shortcut assigned)" aria-pressed={prefs.showRoutes} className={prefs.showRoutes ? 'selected' : ''} onClick={() => props.onPreferences({ showRoutes: !prefs.showRoutes })} />
         <span className="divider" />
-        <select className="world-view-select" aria-label="Camera view" title="Camera view" value={view} onChange={e => changeView(e.target.value as MineView)}>{VIEW_OPTIONS.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>
+        <select className="world-view-select" aria-label="Camera view" title="Camera view (Numpad 1 / 3 / 7; Numpad 5 toggles projection)" value={view} onChange={e => changeView(e.target.value as MineView)}>{VIEW_OPTIONS.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>
         <select className="world-view-select" aria-label="Rendering quality" title="Rendering quality" value={quality} onChange={e=>setQuality(e.target.value as 'performance' | 'detail')}><option value="performance">Performance</option><option value="detail">Detail</option></select>
       </div><div className="viewport-actions">{dock.compact && !dock.rightOpen && <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>}
-        <Button tone="tool" icon="grid_4x4" title="Toggle grid" aria-label="Toggle grid" aria-pressed={prefs.showGrid} className={prefs.showGrid ? 'selected' : ''} onClick={() => props.onPreferences({ showGrid: !prefs.showGrid })} />
+        <Button tone="tool" icon="grid_4x4" title="Toggle grid (no shortcut assigned)" aria-label="Toggle grid" aria-pressed={prefs.showGrid} className={prefs.showGrid ? 'selected' : ''} onClick={() => props.onPreferences({ showGrid: !prefs.showGrid })} />
         <span className="divider" />
         <div className="viewport-render-modes" role="group" aria-label="Rendering mode">
         {(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'}
-          title={style[0].toUpperCase() + style.slice(1)} aria-pressed={prefs.viewStyle === style} className={prefs.viewStyle === style ? 'selected' : ''} onClick={() => props.onPreferences({ viewStyle: style })} />)}</div>
+          title={style[0].toUpperCase() + style.slice(1) + ' (no shortcut assigned)'} aria-pressed={prefs.viewStyle === style} className={prefs.viewStyle === style ? 'selected' : ''} onClick={() => props.onPreferences({ viewStyle: style })} />)}</div>
       </div></header>
       <div className="viewport-stage drill-world-grid" ref={viewportRef} data-mine-viewport tabIndex={0} aria-label="Drill 3D viewport">
         <MineScene view={view} quality={quality} animateHazards={running} frameRequest={frameRequest} showGrid={prefs.showGrid} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
@@ -149,9 +150,9 @@ export function DrillWorkspace(props: Props) {
           cameraTarget={follow ? [position[0], 0.9, position[2]] : cameraTarget} />
         <div className="tool-rail viewport-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) =>
-        <Button key={id} tone="tool" icon={icon} title={label} aria-label={label} disabled={view === 'firstPerson' || (isAxisView(view) && id === 'orbit')} aria-pressed={cameraMode === id} className={cameraMode === id ? 'selected' : ''} onClick={() => setCameraMode(id)} />)}
+        <Button key={id} tone="tool" icon={icon} title={cameraTooltip(id,label)} aria-label={label} disabled={view === 'firstPerson' || (isAxisView(view) && id === 'orbit')} aria-pressed={cameraMode === id} className={cameraMode === id ? 'selected' : ''} onClick={() => setCameraMode(id)} />)}
       <span className="tool-separator" /><Button tone="tool" icon="filter_center_focus" title="Frame scene (Home)" aria-label="Frame scene" onClick={frame} />
-      <Button tone="tool" icon="person" title="Follow trainee" aria-label="Follow trainee" disabled={view === 'firstPerson'} aria-pressed={follow} className={follow ? 'selected' : ''} onClick={() => { setRouteFocus(undefined); setFollow(!follow) }} />
+      <Button tone="tool" icon="person" title="Follow trainee (no shortcut assigned)" aria-label="Follow trainee" disabled={view === 'firstPerson'} aria-pressed={follow} className={follow ? 'selected' : ''} onClick={() => { setRouteFocus(undefined); setFollow(!follow) }} />
         </div>
         <div className="viewport-overlay top-left"><strong>{scenario.area}</strong><span>{view === 'firstPerson' ? 'Trainee eye-level view' : VIEW_OPTIONS.find(item=>item.value===view)?.label + ' cutaway'} · Simulated hazards</span></div>
         {prefs.showWarnings && phase !== 'idle' && <div className="viewport-hazard-readout">

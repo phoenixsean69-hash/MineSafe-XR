@@ -1,3 +1,4 @@
+import { ShortcutSettings } from './ShortcutSettings'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import MineScene from '../components/MineScene'
 import Icon from '../components/Icon'
@@ -189,14 +190,14 @@ export function Settings({ data, onPreferences, onImport, notify }: { data: Trai
       <Field label="Scene display"><select value={preferences.viewStyle} onChange={e => setPreferences({ viewStyle: e.target.value as Preferences['viewStyle'] })}><option value="solid">Solid</option><option value="wireframe">Wireframe</option><option value="rendered">Rendered</option></select></Field>
       <Button tone="primary" icon="save" onClick={() => { onPreferences(preferences); setOverrides({}); notify('Workspace preferences saved') }}>Save preferences</Button>
     </Panel><Panel title="Workspace backup">
-      <p>Your records are saved in this browser on this computer. A backup includes incidents, scenarios, trainees, drill history and preferences.</p>
+      <p>Your records are saved in this browser on this computer. A backup includes incidents, scenarios, trainees, drill history and preferences. Custom mines are saved separately; export each mine JSON from Scenario Setup for portable backups.</p>
       <Button tone="primary" icon="download" onClick={() => downloadBackup(data)}>Download workspace backup</Button>
       <h3>Import a backup</h3><p className="sys-muted">Import merges new records. Existing IDs and employee numbers are retained rather than overwritten.</p>
       <label className="sys-file-button"><Icon name="upload" />Choose workspace backup<input type="file" accept=".json,application/json" aria-label="Import workspace backup" onChange={e => { void importFile(e.target.files?.[0]); e.target.value = '' }} /></label>
       <Errors messages={errors} />
       <h3>Local storage</h3><p className="sys-muted">{storage || 'Browser-managed local database'}<br />Use the same browser and localhost address to reopen this workspace.</p>
       <Button icon="save" onClick={() => { void (navigator.storage?.persist?.() ?? Promise.resolve(false)).then(granted => notify(granted ? 'Persistent storage granted by the browser' : 'Persistent storage was not granted. Keep regular backup exports.')) }}>Request persistent storage</Button>
-    </Panel></div>
+    </Panel><ShortcutSettings /></div>
     {incoming && merge && <Modal title="Import workspace records" onClose={() => setIncoming(null)}>
       <p><strong>{merge.added}</strong> new records will be added. <strong>{merge.skipped}</strong> existing or conflicting records will be kept as they are.</p>
       <dl className="sys-key-values"><div><dt>Scenarios in backup</dt><dd>{incoming.scenarios.length}</dd></div><div><dt>Incidents</dt><dd>{incoming.incidents.length}</dd></div><div><dt>Trainees</dt><dd>{incoming.trainees.length}</dd></div><div><dt>Drills</dt><dd>{incoming.sessions.length}</dd></div></dl>
