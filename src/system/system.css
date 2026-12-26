@@ -696,3 +696,54 @@
     box-shadow: none;
     flex-shrink: 0;
 }
+
+/* Refined viewport toolbar */
+
+.app-shell.system-app .sys-drill .viewport-header button.sys-button {
+    background: transparent;
+    background-image: none;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    box-shadow: none;
+    color: #87939c;
+    min-height: 28px;
+    height: 28px;
+}
+
+.app-shell.system-app .sys-drill .viewport-header button.viewport-command {
+    color: #c2cdd6;
+    padding: 0 8px;
+    font-weight: 500;
+}
+
+.app-shell.system-app .sys-drill .viewport-header button.sys-button[aria-pressed="true"] {
+    background: transparent;
+    color: #8db9dc;
+}
+
+.viewport-render-modes {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.app-shell.system-app .sys-drill .viewport-render-modes button.sys-button[aria-pressed="true"] {
+    background: #35414b;
+    border-color: #647d90;
+    color: #f1f6fa;
+}
+
+.app-shell.system-app .sys-drill .viewport-header button.sys-button:hover:not(:disabled) {
+    background: #35414b;
+    color: #f1f6fa;
+}
+
+.app-shell.system-app .sys-drill .viewport-header button.sys-button:focus-visible {
+    outline: 2px solid #8db9dc;
+    outline-offset: -2px;
+}
+
+.sys-drill .viewport-header .divider {
+    background: #485159;
+    margin-inline: 5px;
+}

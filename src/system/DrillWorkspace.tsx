@@ -117,13 +117,15 @@ export function DrillWorkspace(props: Props) {
     {dock.leftOpen && !dock.compact && <DockHandle className="dock-left-handle" label="Resize scenario panel" axis="x" value={dock.left} min={180} max={dock.leftMax} onChange={dock.resizeLeft} onReset={() => dock.resizeLeft(235)} />}
     <section className="viewport-editor">
       <header className="viewport-header editor-header"><div className="viewport-mode">
-        <Button icon="deployed_code" onClick={frame}>Frame scene</Button><span className="divider" />
+        <Button className="viewport-command" icon="deployed_code" onClick={frame}>Frame scene</Button><span className="divider" />
         <Button tone="tool" icon="layers" title="Toggle labels" aria-pressed={prefs.showLabels} className={prefs.showLabels ? 'selected' : ''} onClick={() => props.onPreferences({ showLabels: !prefs.showLabels })} />
         <Button tone="tool" icon="route" title="Toggle routes" aria-pressed={prefs.showRoutes} className={prefs.showRoutes ? 'selected' : ''} onClick={() => props.onPreferences({ showRoutes: !prefs.showRoutes })} />
       </div><div className="viewport-actions">{dock.compact && !dock.rightOpen && <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>}
-        <Button tone="tool" icon="grid_4x4" title="Toggle grid" className={prefs.showGrid ? 'selected' : ''} onClick={() => props.onPreferences({ showGrid: !prefs.showGrid })} />
+        <Button tone="tool" icon="grid_4x4" title="Toggle grid" aria-label="Toggle grid" aria-pressed={prefs.showGrid} className={prefs.showGrid ? 'selected' : ''} onClick={() => props.onPreferences({ showGrid: !prefs.showGrid })} />
+        <span className="divider" />
+        <div className="viewport-render-modes" role="group" aria-label="Rendering mode">
         {(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'}
-          title={style[0].toUpperCase() + style.slice(1)} aria-pressed={prefs.viewStyle === style} className={prefs.viewStyle === style ? 'selected' : ''} onClick={() => props.onPreferences({ viewStyle: style })} />)}
+          title={style[0].toUpperCase() + style.slice(1)} aria-pressed={prefs.viewStyle === style} className={prefs.viewStyle === style ? 'selected' : ''} onClick={() => props.onPreferences({ viewStyle: style })} />)}</div>
       </div></header>
       <div className={'viewport-stage ' + (prefs.showGrid ? '' : 'grid-hidden')}>
         <MineScene key={cameraKey} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
