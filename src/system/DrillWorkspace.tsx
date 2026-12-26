@@ -6,7 +6,8 @@ import MineScene from '../components/MineScene'
 import Icon from '../components/Icon'
 import ScenarioGlyph from '../components/ScenarioGlyph'
 import type { CameraMode } from '../types'
-import { VIEW_OPTIONS, isOrtho, type MineView } from '../components/world/viewMath'
+import { VIEW_OPTIONS, isAxisView, type MineView } from '../components/world/viewMath'
+import { useViewportShortcuts } from '../components/world/useViewportShortcuts'
 import type { ActionKey, ObservationKey, Participant, Preferences, Scenario, TrainingData, TrainingSession } from './types'
 import { ACTION_NAMES, EDGES, HAZARDS, NODES, OBSERVATION_NAMES } from './types'
 import { activeTime, duration, edgeBetween, isBlocked, neighbours, nodePoint, playerPosition, replayState, sceneRoutes } from './model'
@@ -54,7 +55,7 @@ export function DrillWorkspace(props: Props) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!running || session?.movement || (event.target as HTMLElement).closest('input, textarea, select, dialog')) return
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey || !/^Digit[1-4]$/.test(event.code) || !running || session?.movement || (event.target as HTMLElement).closest('input, textarea, select, dialog, [contenteditable=true]') || document.querySelector('dialog[open], [role=dialog][aria-modal=true]')) return
       const index = ['1', '2', '3', '4'].indexOf(event.key)
       if (index >= 0 && destinations[index]) { event.preventDefault(); props.onMove(destinations[index]) }
     }
@@ -69,7 +70,7 @@ export function DrillWorkspace(props: Props) {
   const sectionHeading = (key: string, title: string) => <button type="button" className="section-title dock-section-toggle" aria-expanded={sections[key]} onClick={() => toggle(key)}>{sections[key] ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
     <Icon name={key === 'exercise' ? 'fact_check' : key === 'brief' ? 'file' : 'info'} />
     <span>{title}</span></button>
-  const changeView = (next: MineView) => { setView(next); setCameraMode(isOrtho(next) ? 'pan' : 'orbit'); setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
+  const changeView = (next: MineView) => { setView(next); setCameraMode(isAxisView(next) ? 'pan' : 'orbit'); setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
   const frame = () => { if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit'); } setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
   const locateRoute = (id: string) => {
     const edge = EDGES.find(item => item.id === id)
@@ -79,6 +80,13 @@ export function DrillWorkspace(props: Props) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
     if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit'); } setSelectedRoute(id); setFollow(false); setCameraTarget(center); setRouteFocus({ center, length })
   }
+  const frameSelected = () => {
+    if (entity === 'route' || (inspector === 'routes' && selectedRoute)) { locateRoute(selectedRoute ?? 'route-a1'); return }
+    const center: [number, number, number] = entity === 'loader' ? [2.7,0.9,4] : entity === 'refuge' ? [5.4,0.9,-5] : entity === 'fan' ? [0,1.2,-4.8] : [position[0],0.9,position[2]]
+    if(view==='firstPerson'){setView('perspective');setCameraMode('orbit')}
+    setFollow(false);setCameraTarget(center);setRouteFocus({center,length:entity==='loader'?4:2.8});setFrameRequest(v=>v+1)
+  }
+  const viewportRef=useViewportShortcuts({view,onView:changeView,onFrameAll:frame,onFrameSelected:frameSelected,onMaximize:dock.toggleFocus})
   const selectEntity = (id: string) => {
     setEntity(id)
     setRouteFocus(undefined)
@@ -134,15 +142,15 @@ export function DrillWorkspace(props: Props) {
         {(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'}
           title={style[0].toUpperCase() + style.slice(1)} aria-pressed={prefs.viewStyle === style} className={prefs.viewStyle === style ? 'selected' : ''} onClick={() => props.onPreferences({ viewStyle: style })} />)}</div>
       </div></header>
-      <div className="viewport-stage drill-world-grid">
+      <div className="viewport-stage drill-world-grid" ref={viewportRef} data-mine-viewport tabIndex={0} aria-label="Drill 3D viewport">
         <MineScene view={view} quality={quality} animateHazards={running} frameRequest={frameRequest} showGrid={prefs.showGrid} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
           cameraMode={cameraMode} playerPosition={position} playerLabel={session?.participants[0]?.name}
           trail={trail} waypoints={waypoints} onWaypoint={props.onMove} routeSegments={routes} selectedRouteId={inspector === 'routes' ? selectedRoute : null} routeFocus={routeFocus}
           cameraTarget={follow ? [position[0], 0.9, position[2]] : cameraTarget} />
         <div className="tool-rail viewport-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) =>
-        <Button key={id} tone="tool" icon={icon} title={label} aria-label={label} disabled={view === 'firstPerson' || (isOrtho(view) && id === 'orbit')} aria-pressed={cameraMode === id} className={cameraMode === id ? 'selected' : ''} onClick={() => setCameraMode(id)} />)}
-      <span className="tool-separator" /><Button tone="tool" icon="filter_center_focus" title="Frame scene" aria-label="Frame scene" onClick={frame} />
+        <Button key={id} tone="tool" icon={icon} title={label} aria-label={label} disabled={view === 'firstPerson' || (isAxisView(view) && id === 'orbit')} aria-pressed={cameraMode === id} className={cameraMode === id ? 'selected' : ''} onClick={() => setCameraMode(id)} />)}
+      <span className="tool-separator" /><Button tone="tool" icon="filter_center_focus" title="Frame scene (Home)" aria-label="Frame scene" onClick={frame} />
       <Button tone="tool" icon="person" title="Follow trainee" aria-label="Follow trainee" disabled={view === 'firstPerson'} aria-pressed={follow} className={follow ? 'selected' : ''} onClick={() => { setRouteFocus(undefined); setFollow(!follow) }} />
         </div>
         <div className="viewport-overlay top-left"><strong>{scenario.area}</strong><span>{view === 'firstPerson' ? 'Trainee eye-level view' : VIEW_OPTIONS.find(item=>item.value===view)?.label + ' cutaway'} · Simulated hazards</span></div>
@@ -153,7 +161,7 @@ export function DrillWorkspace(props: Props) {
             <span>Simulated hazard</span>
           </div>
         </div>}
-        <div className="viewport-hint"><span><Icon name="mouse" />{view === 'firstPerson' ? 'Drag to look' : cameraMode === 'zoom' ? 'Zoom' : cameraMode === 'pan' || isOrtho(view) ? 'Pan' : 'Orbit'}</span><span><Icon name="walk" />Choose a waypoint to move</span></div>
+        <div className="viewport-hint"><span><Icon name="mouse" />{view === 'firstPerson' ? 'Drag to look' : cameraMode === 'zoom' ? 'Zoom' : cameraMode === 'pan' || isAxisView(view) ? 'Pan' : 'Orbit'}</span><span><Icon name="walk" />Choose a waypoint to move</span></div>
         {session?.movement && <div className="sys-movement-banner"><Icon name="walk" />Moving to {NODES.find(n => n.id === session.movement?.to)?.name}{!running && ' · paused'}</div>}
       </div>
     </section>

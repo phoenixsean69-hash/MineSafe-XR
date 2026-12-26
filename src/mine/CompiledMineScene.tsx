@@ -7,7 +7,7 @@ import { VentDuct, Lamp } from '../components/world/environment'
 import { Loader, Refuge } from '../components/world/entities'
 import { VentilationHazard } from '../components/world/hazards'
 import { useMineCamera } from '../components/world/useMineCamera'
-import { isOrtho, type MineView } from '../components/world/viewMath'
+import { isAxisView, isOrtho, type MineView } from '../components/world/viewMath'
 import type { Vec3 } from './project'
 import type { CompiledMine } from './compiler'
 import { JoinedMine, type WallMode } from './JoinedMine'
@@ -43,7 +43,7 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
       </group>)}
     </group>
     {showGrid&&<gridHelper args={[mine.grid.size,mine.grid.divisions,'#637787','#44545f']} position={mine.grid.center}><lineBasicMaterial vertexColors fog={false} toneMapped={false} depthWrite={false}/></gridHelper>}
-    <OrbitControls ref={controls} makeDefault enableRotate={!isOrtho(view)} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isOrtho(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN}} minDistance={6.5} maxDistance={3000} maxPolarAngle={isOrtho(view)?Math.PI-.001:Math.PI/2.03}/>
+    <OrbitControls ref={controls} makeDefault enableRotate={view !== 'firstPerson'} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isAxisView(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}} minDistance={6.5} maxDistance={3000} maxPolarAngle={Math.PI-.001}/>
   </>
 }
 export function CompiledMineScene(props:Props){return <div className="mine-scene"><Canvas camera={initialCamera} shadows={props.quality==='detail'} dpr={props.quality==='performance'?1:[1,1.5]} gl={{antialias:true}} fallback={<div className="scene-loading">The 3D preview requires WebGL.</div>}><Suspense fallback={null}><MineGeometry {...props}/></Suspense></Canvas></div>}

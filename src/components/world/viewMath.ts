@@ -1,10 +1,14 @@
-export type MineView = 'perspective' | 'isometric' | 'top' | 'front' | 'side' | 'firstPerson'
+export type MineView = 'perspective' | 'isometric' | 'top' | 'front' | 'side' | 'back' | 'left' | 'bottom' | 'orthographic' | 'firstPerson'
 export const VIEW_OPTIONS: readonly {value:MineView;label:string}[] = [
-  {value:'perspective',label:'Perspective'}, {value:'isometric',label:'Isometric'}, {value:'top',label:'Top'}, {value:'front',label:'Front'}, {value:'side',label:'Side'}, {value:'firstPerson',label:'First person'},
+  {value:'perspective',label:'Perspective'}, {value:'isometric',label:'Isometric'}, {value:'top',label:'Top'}, {value:'front',label:'Front'}, {value:'side',label:'Right'}, {value:'back',label:'Back'}, {value:'left',label:'Left'}, {value:'bottom',label:'Bottom'}, {value:'orthographic',label:'Orthographic'}, {value:'firstPerson',label:'First person'},
 ]
-export const isOrtho=(view:MineView)=>view==='isometric'||view==='top'||view==='front'||view==='side'
+export const isAxisView=(view:MineView)=>view==='isometric'||view==='top'||view==='front'||view==='side'||view==='back'||view==='left'||view==='bottom'
+export const isOrtho=(view:MineView)=>isAxisView(view)||view==='orthographic'
 export function viewDirection(view:MineView):[number,number,number] {
   if(view==='top')return [0,1,.00001]
+  if(view==='bottom')return [0,-1,.00001]
+  if(view==='back')return [0,0,-1]
+  if(view==='left')return [-1,0,0]
   if(view==='front')return [0,0,1]
   if(view==='side')return [1,0,0]
   if(view==='isometric')return [-1,1,1]

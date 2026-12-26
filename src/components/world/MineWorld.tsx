@@ -8,7 +8,7 @@ import { FireHazard, RockfallHazard, VentilationHazard } from './hazards'
 import { ROUTE_PRIMARY, ROUTE_SAFE, RouteMarkers } from './routes'
 import { TUNNELS } from './layout'
 import { useMineCamera } from './useMineCamera'
-import { isOrtho } from './viewMath'
+import { isAxisView, isOrtho } from './viewMath'
 import { FirstPerson } from './FirstPerson'
 
 export function MineWorld({
@@ -177,13 +177,13 @@ export function MineWorld({
         ref={controls}
         makeDefault
         enabled={view !== 'firstPerson'}
-        enableRotate={!isOrtho(view)}
-        mouseButtons={{ LEFT: cameraMode === 'zoom' ? THREE.MOUSE.DOLLY : cameraMode === 'pan' || isOrtho(view) ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE,
-          MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
+        enableRotate={view !== 'firstPerson'}
+        mouseButtons={{ LEFT: cameraMode === 'zoom' ? THREE.MOUSE.DOLLY : cameraMode === 'pan' || isAxisView(view) ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE,
+          MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN }}
         target={managedCamera ? undefined : cameraTarget}
         minDistance={6.5}
         maxDistance={frameRequest === undefined ? 22 : 120}
-        maxPolarAngle={isOrtho(view) ? Math.PI - 0.001 : Math.PI / 2.03}
+        maxPolarAngle={Math.PI - 0.001}
       />
 
       {rendered && quality === 'detail' && <Environment resolution={64}>
