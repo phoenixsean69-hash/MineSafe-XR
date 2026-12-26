@@ -9,6 +9,8 @@ import { pausedData, mergeData } from './validation'
 import { downloadBackup, downloadSession } from './io'
 import { Badge, Button, Errors, Modal } from './ui'
 import { DrillWorkspace } from './DrillWorkspace'
+import { useDrillDock } from './DrillDock'
+import type { CSSProperties } from 'react'
 import { RunForm, ScenarioSetup } from './ScenarioSetup'
 import { Incidents, Library, Trainees } from './Catalogs'
 import { Debrief, Reports, Settings } from './ReviewReports'
@@ -39,7 +41,8 @@ export default function SystemApp() {
   const [now, setNow] = useState(Date.now())
   const [editorDirty, setEditorDirty] = useState(false)
   const [leaveDialog, setLeaveDialog] = useState(false)
-  const [timelineExpanded, setTimelineExpanded] = useState(false)
+  const dock = useDrillDock()
+  const timelineExpanded = dock.timeline >= 120
   const pendingNavigation = useRef<(() => void) | null>(null)
   const initialized = useRef(false)
   const active = data?.sessions.find(session => session.id === data.activeSessionId) ?? null
@@ -194,7 +197,7 @@ export default function SystemApp() {
   const status = active ? active.earlierRecord !== null ? 'Earlier record' : active.status === 'running' ? 'Running' : active.status === 'paused' ? 'Paused' : active.status === 'complete' ? 'Debrief ready' : 'Ready' : 'Ready'
   const headerScenario = page === 'Scenario Setup' ? selected : active?.scenario ?? selected
   const headerScenarios = data.scenarios.filter(s => s.status !== 'archived' || s.id === headerScenario.id)
-  return <main className={'app-shell system-app' + (page === 'Drill' && timelineExpanded ? ' sys-timeline-expanded' : '')} data-page={page} onClick={event => {
+  return <main className={'app-shell system-app' + (page === 'Drill' && timelineExpanded ? ' sys-timeline-expanded' : '')} data-page={page} style={{ '--dock-timeline': dock.timeline + 'px' } as CSSProperties} onClick={event => {
     if (!(event.target as Element).closest('.main-menu')) setMenu(null)
   }}>
     <header className="app-menu-bar">
@@ -216,7 +219,7 @@ export default function SystemApp() {
       <HeaderUtilities data={data} page={page} timelineExpanded={timelineExpanded}
         onNavigate={navigate} onPreferences={preferences} onScenario={editScenario}
         onSession={session => guard(() => openSession(session))}
-        onTimeline={() => setTimelineExpanded(value => !value)}
+        onTimeline={dock.toggleExpanded}
         onNewScenario={newScenario} onAddTrainee={addParticipant}
         onPrepareDrill={selected.status === 'ready' ? () => prepareDialog(selected) : undefined}
         onHelp={() => setHelp(true)} notify={notify} />
@@ -241,7 +244,7 @@ export default function SystemApp() {
     </div>
     <section id="minesafe-workspace" role="tabpanel" aria-labelledby={'module-' + page.toLowerCase().replace(/ /g, '-')} className={'workspace-content sys-workspace ' + (store.error ? 'has-save-error' : '')}>
       {store.error && <div className="sys-storage-error" role="alert"><span>{store.error}</span><Button icon="download" onClick={() => downloadBackup(data)}>Download backup</Button><Button onClick={store.retry}>Try saving again</Button><Button onClick={() => window.location.reload()}>Reload</Button></div>}
-      {page === 'Drill' && <DrillWorkspace data={data} session={active} scenario={selected} now={now} onPrepare={prepare} onAddTrainee={addParticipant}
+      {page === 'Drill' && <DrillWorkspace dock={dock} data={data} session={active} scenario={selected} now={now} onPrepare={prepare} onAddTrainee={addParticipant}
         onStartPause={startPause} onNext={() => changeActive(s => nextPhase(s))} onEnd={requestEnd}
         onAction={action => changeActive(s => takeAction(s, action))} onMove={node => changeActive(s => moveTrainee(s, node))}
         onObservation={(key, checked) => changeActive(s => recordObservation(s, key, checked))}
@@ -274,7 +277,7 @@ export default function SystemApp() {
       }} notify={notify} />}
     </section>
     {page === 'Drill' && <SystemTimeline session={active} page={page} now={now} onStartPause={startPause} onNext={() => changeActive(s => nextPhase(s))}
-      expanded={timelineExpanded} onToggleExpanded={() => setTimelineExpanded(value => !value)} onEnd={requestEnd} onReview={() => navigate('Debrief')} />}
+      expanded={timelineExpanded} onToggleExpanded={dock.toggleExpanded} dock={dock} onEnd={requestEnd} onReview={() => navigate('Debrief')} />}
     <footer className="status-bar"><div><Icon name="info" />Simulated hazards · Trainee inputs & instructor observations</div><div className="status-right">
       <span className={store.error ? 'value-danger' : ''}>{store.error ? 'Unsaved changes' : store.saving ? 'Saving...' : 'Saved on this device'}</span>
       <span>{status}</span><span className="header-v1-context" title={(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}>{(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).code} · {(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}</span>

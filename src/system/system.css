@@ -510,3 +510,56 @@
         padding-inline: 9px;
     }
 }
+
+/* Drill dock layout V1. Scoped to the training workspace. */
+.app-shell.system-app[data-page="Drill"],
+.app-shell.system-app[data-page="Drill"].sys-timeline-expanded {
+  grid-template-rows: 40px 55px minmax(0,1fr) var(--dock-timeline,76px) 24px;
+}
+.app-shell.system-app[data-page="Drill"] > .sys-timeline { height: 100%; grid-template-rows: 30px minmax(46px,1fr); }
+.app-shell.system-app[data-page="Drill"].sys-timeline-expanded > .sys-timeline { grid-template-rows: 30px 46px minmax(0,1fr); }
+.app-shell.system-app[data-page="Drill"] > .sys-timeline.dock-timeline-collapsed { grid-template-rows: 30px; }
+.system-app[data-page="Drill"] .app-toast { bottom: calc(var(--dock-timeline,76px) + 34px); }
+.sys-drill.dock-workspace { grid-template-columns: 42px var(--dock-left) var(--dock-left-divider) minmax(0,1fr) var(--dock-right-divider) var(--dock-right); grid-template-rows: minmax(0,1fr); overflow: hidden; }
+.sys-drill.dock-workspace > .tool-rail { grid-area: 1 / 1; overflow-y: auto; scrollbar-width: thin; }
+.sys-drill.dock-workspace > .outliner-panel { grid-area: 1 / 2; display: block; }
+.sys-drill.dock-workspace > .viewport-editor { grid-area: 1 / 4; }
+.sys-drill.dock-workspace > .properties-editor { grid-area: 1 / 6; grid-template-columns: 44px minmax(0,1fr); }
+.sys-drill.dock-workspace > .dock-left-handle { grid-area: 1 / 3; }
+.sys-drill.dock-workspace > .dock-right-handle { grid-area: 1 / 5; }
+.sys-drill.dock-workspace [hidden], .sys-timeline [hidden] { display: none !important; }
+.sys-drill.dock-workspace .properties-content { overflow: hidden; min-height: 0; min-width: 0; }
+.dock-inspector-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.sys-drill.dock-workspace .exercise-controls { position: static; margin-top: 0; }
+.app-shell.system-app .sys-drill.dock-workspace .exercise-controls button.sys-button { min-width: 0; flex-shrink: 1; padding-inline: 5px; font-size: 11px; }
+.sys-drill.dock-workspace .viewport-header { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.sys-drill.dock-workspace .viewport-header > div { flex-shrink: 0; }
+.sys-drill.dock-workspace .tool-rail > button { flex-shrink: 0; }
+.sys-drill.dock-workspace .properties-tabs { overflow-y: auto; scrollbar-width: thin; }
+.dock-handle { position: relative; background: #293138; touch-action: none; user-select: none; outline: 0; z-index: 6; }
+.dock-handle-x { cursor: col-resize; border-inline: 1px solid #485159; }
+.dock-handle-y { position: absolute; inset: 0 0 auto; height: 5px; cursor: row-resize; }
+.dock-handle:hover, .dock-handle:focus-visible, .dock-handle:active { background: #4488b8; }
+.dock-section-toggle { width: 100%; display: flex; align-items: center; gap: 6px; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; font: inherit; cursor: pointer; }
+.dock-section-toggle:hover { color: #f1f6fa; }
+.dock-section-toggle svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.dock-section-toggle:focus-visible { outline: 2px solid #8db9dc; outline-offset: 2px; }
+.sys-timeline .timeline-toolbar { padding-top: 4px; min-width: 0; }
+.sys-timeline .sys-timeline-end { min-width: 0; }
+.sys-timeline .timeline-title { min-width: 0; white-space: nowrap; }
+.sys-timeline .event-strip { min-height: 0; overflow: auto; align-content: start; }
+@media (max-width: 959px) {
+  .sys-drill.dock-workspace { grid-template-columns: 42px minmax(0,1fr); grid-template-rows: minmax(300px,1fr); grid-auto-rows: 340px; overflow-y: auto; align-content: start; }
+  .sys-drill.dock-workspace > .tool-rail { grid-area: 1 / 1; }
+  .sys-drill.dock-workspace > .viewport-editor { grid-area: 1 / 2; }
+  .sys-drill.dock-workspace > .outliner-panel, .sys-drill.dock-workspace > .properties-editor { grid-area: auto / 1 / auto / -1; }
+  .sys-drill.dock-workspace > .dock-left-handle, .sys-drill.dock-workspace > .dock-right-handle,
+  .sys-drill.dock-workspace.dock-right-closed > .properties-editor { display: none; }
+  .sys-drill.dock-workspace .outliner-panel { border-top: 1px solid #485159; }
+}
+@media (max-width: 720px) {
+  .app-shell.system-app[data-page="Drill"], .app-shell.system-app[data-page="Drill"].sys-timeline-expanded { grid-template-rows: 72px 55px minmax(0,1fr) var(--dock-timeline,76px) 24px; }
+  .sys-timeline .timeline-title { font-size: 10px; }
+  .sys-timeline .timeline-track { margin-inline: 28px; }
+  .sys-timeline .sys-timeline-end { gap: 2px; }
+}

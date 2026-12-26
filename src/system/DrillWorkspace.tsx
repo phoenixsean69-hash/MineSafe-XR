@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { PanelLeft, PanelRight, Maximize2, Minimize2, RotateCcw, ChevronDown, ChevronRight } from 'lucide-react'
+import { DockHandle, type DrillDock } from './DrillDock'
 import MineScene from '../components/MineScene'
 import Icon from '../components/Icon'
 import type { CameraMode } from '../types'
@@ -9,6 +12,7 @@ import { Badge, Button, Modal, Panel } from './ui'
 import { RunForm } from './ScenarioSetup'
 
 type Props = {
+  dock: DrillDock
   data: TrainingData; session: TrainingSession | null; scenario: Scenario; now: number
   onPrepare: (s: Scenario, p: Participant[], instructor: string, automatic: boolean, start: boolean) => void
   onAddTrainee: () => void; onStartPause: () => void; onNext: () => void; onEnd: () => void
@@ -18,7 +22,7 @@ type Props = {
   onNewDrill: () => void
 }
 export function DrillWorkspace(props: Props) {
-  const { session, data } = props
+  const { session, data, dock } = props
   const prefs = data.preferences
   const scenario = session?.scenario ?? props.scenario
   const [cameraMode, setCameraMode] = useState<CameraMode>('orbit')
@@ -28,7 +32,7 @@ export function DrillWorkspace(props: Props) {
   const [cameraTarget, setCameraTarget] = useState<[number, number, number] | undefined>()
   const [details, setDetails] = useState(false)
   const [follow, setFollow] = useState(false)
-  const [sections, setSections] = useState<Record<string, boolean>>({ conditions: true, decisions: true, move: true, observations: false, aids: false })
+  const [sections, setSections] = useState<Record<string, boolean>>({ tree: true, exercise: true, brief: true, source: true, conditions: true, decisions: true, move: true, observations: false, aids: false })
   const time = session ? activeTime(session, props.now) : 0
   const phase = session ? session.status === 'complete' ? replayState(session, session.elapsedMs).phase : session.phase : 'idle'
   const position = session ? playerPosition(session, props.now) : nodePoint(scenario.startingNode)
@@ -54,6 +58,7 @@ export function DrillWorkspace(props: Props) {
     <button className="property-heading" aria-expanded={sections[key]} onClick={() => toggle(key)}><Icon name={sections[key] ? 'expand_more' : 'chevron_right'} />{title}</button>
     {sections[key] && <div className="sys-inspector-body">{content}</div>}
   </section>
+  const sectionHeading = (key: string, title: string) => <button type="button" className="section-title dock-section-toggle" aria-expanded={sections[key]} onClick={() => toggle(key)}>{sections[key] ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}{title}</button>
   const frame = () => { setCameraTarget(undefined); setFollow(false); setCameraKey(value => value + 1) }
   const selectEntity = (id: string) => {
     setEntity(id)
@@ -63,35 +68,42 @@ export function DrillWorkspace(props: Props) {
     if (id === 'loader') setCameraTarget([2.7, 0.9, 4])
     if (id === 'refuge') setCameraTarget([5.4, 0.9, -5])
   }
-  return <section className="screen-editor-grid sys-drill">
-    <aside className="tool-rail" aria-label="Viewport tools">
+  return <section className={'screen-editor-grid sys-drill dock-workspace' + (!dock.rightOpen ? ' dock-right-closed' : '')}
+    style={{ '--dock-left': dock.left + 'px', '--dock-right': dock.right + 'px', '--dock-left-divider': dock.leftOpen ? '6px' : '0px', '--dock-right-divider': dock.rightOpen ? '6px' : '0px' } as CSSProperties}>
+    <aside className="tool-rail" aria-label="Viewport and dock tools">
+      <Button tone="tool" title={dock.leftOpen ? 'Hide scenario panel' : 'Show scenario panel'} aria-label={dock.leftOpen ? 'Hide scenario panel' : 'Show scenario panel'} aria-expanded={dock.leftOpen} aria-controls="drill-outliner" onClick={dock.toggleLeft}><PanelLeft size={18} aria-hidden="true" /></Button>
+      <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>
+      <Button tone="tool" title={dock.focus ? 'Restore workspace' : 'Focus viewport'} aria-label={dock.focus ? 'Restore workspace' : 'Focus viewport'} aria-pressed={dock.focus} className={dock.focus ? 'selected' : ''} onClick={dock.toggleFocus}>{dock.focus ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}</Button>
+      <Button tone="tool" title="Reset dock layout" aria-label="Reset dock layout" onClick={dock.reset}><RotateCcw size={18} aria-hidden="true" /></Button>
+      <span className="tool-separator" />
       {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) =>
         <Button key={id} tone="tool" icon={icon} title={label} aria-pressed={cameraMode === id} className={cameraMode === id ? 'selected' : ''} onClick={() => setCameraMode(id)} />)}
       <span className="tool-separator" /><Button tone="tool" icon="filter_center_focus" title="Frame scene" onClick={frame} />
       <Button tone="tool" icon="person" title="Follow trainee" aria-pressed={follow} className={follow ? 'selected' : ''} onClick={() => setFollow(!follow)} />
     </aside>
-    <aside className="outliner-panel">
+    <aside className="outliner-panel" id="drill-outliner" hidden={!dock.leftOpen}>
       <header className="editor-header"><span>Scenario</span><div className="sys-actions">
         <Button tone="tool" icon="search" title="Find trainee" onClick={() => selectEntity('trainee')} />
         <Button tone="tool" icon="more_vert" title="Scenario details" onClick={() => setDetails(true)} /></div></header>
       <div className="scenario-name"><div className="scenario-glyph danger"><Icon name={scenario.hazard === 'fire' ? 'local_fire_department' : scenario.hazard === 'rockfall' ? 'landslide' : 'air'} /></div><div><strong>{scenario.title}</strong><span>{scenario.area}</span></div></div>
       <div className="tree-list">
-        <button className="tree-row root" onClick={frame}><Icon name="expand_more" /><Icon name="folder_open" />Training scene</button>
-        {[
+        <button type="button" className="tree-row root" aria-expanded={sections.tree} onClick={() => toggle('tree')}><Icon name={sections.tree ? 'expand_more' : 'chevron_right'} /><Icon name="folder_open" />Training scene</button>
+        {sections.tree && [
           ['trainee', 'person', session?.participants.map(p => p.name).join(', ') || 'Trainee position'],
           ['loader', 'precision_manufacturing', 'Loader bay'], ['route', 'route', 'Route A'],
           ['refuge', 'meeting_room', 'Refuge Chamber 2'], ['fan', 'air', 'Ventilation district'],
         ].map(([id, icon, name]) => <button key={id} className={'tree-row child ' + (entity === id ? 'selected' : '')} onClick={() => selectEntity(id)}><Icon name={icon} /><span>{name}</span></button>)}
       </div>
-      <div className="panel-section compact-facts"><div className="section-title">Exercise</div><dl>
+      <div className="panel-section compact-facts">{sectionHeading('exercise', 'Exercise')}{sections.exercise && <dl>
         <div><dt>Participants</dt><dd>{session?.participants.length ?? 0}</dd></div>
         <div><dt>Instructor</dt><dd>{session?.instructor || 'Not assigned'}</dd></div>
         <div><dt>Active time</dt><dd>{duration(time)}</dd></div>
         <div><dt>Position</dt><dd>{NODES.find(n => n.id === session?.node)?.name ?? 'Work area'}</dd></div>
-      </dl></div>
-      <div className="panel-section brief-section"><div className="section-title">Training brief</div><p>{scenario.brief}</p></div>
-      {scenario.sourceIncident && <div className="panel-section brief-section"><div className="section-title">Source incident</div><p>{scenario.sourceIncident.reference} · {scenario.sourceIncident.title}</p></div>}
+      </dl>}</div>
+      <div className="panel-section brief-section">{sectionHeading('brief', 'Training brief')}{sections.brief && <p>{scenario.brief}</p>}</div>
+      {scenario.sourceIncident && <div className="panel-section brief-section">{sectionHeading('source', 'Source incident')}{sections.source && <p>{scenario.sourceIncident.reference} · {scenario.sourceIncident.title}</p>}</div>}
     </aside>
+    {dock.leftOpen && !dock.compact && <DockHandle className="dock-left-handle" label="Resize scenario panel" axis="x" value={dock.left} min={180} max={dock.leftMax} onChange={dock.resizeLeft} onReset={() => dock.resizeLeft(235)} />}
     <section className="viewport-editor">
       <header className="viewport-header editor-header"><div className="viewport-mode">
         <Button icon="deployed_code" onClick={frame}>Frame scene</Button><span className="divider" />
@@ -113,12 +125,14 @@ export function DrillWorkspace(props: Props) {
         {session?.movement && <div className="sys-movement-banner"><Icon name="walk" />Moving to {NODES.find(n => n.id === session.movement?.to)?.name}{!running && ' · paused'}</div>}
       </div>
     </section>
+    {dock.rightOpen && !dock.compact && <DockHandle className="dock-right-handle" label="Resize inspector" axis="x" sign={-1} value={dock.right} min={310} max={dock.rightMax} onChange={dock.resizeRight} onReset={() => dock.resizeRight(340)} />}
     <aside className="properties-editor">
       <div className="properties-tabs">{[['safety', 'health_and_safety', 'Safety'], ['environment', 'air', 'Environment'], ['routes', 'route', 'Routes'], ['observations', 'fact_check', 'Observations']].map(([id, icon, label]) =>
-        <Button key={id} tone="tool" icon={icon} title={label} className={inspector === id ? 'selected' : ''} onClick={() => setInspector(id)} />)}</div>
-      <div className="properties-content">
+        <Button key={id} tone="tool" icon={icon} title={label} className={inspector === id ? 'selected' : ''} aria-label={label} aria-pressed={inspector === id && dock.rightOpen} onClick={() => { setInspector(id); dock.openRight() }} />)}</div>
+      <div className="properties-content" id="drill-inspector" hidden={!dock.rightOpen}>
         <header className="editor-header properties-titlebar"><span>{inspector === 'safety' ? 'Safety' : inspector === 'environment' ? 'Environment' : inspector === 'routes' ? 'Routes' : 'Observations'}</span>
           <Button tone="tool" icon="more_horiz" title="Drill information" onClick={() => setDetails(true)} /></header>
+        <div className="dock-inspector-scroll">
         {!session ? <div className="sys-inspector-body"><h3>Prepare a drill</h3><p className="sys-muted">{scenario.title}</p><RunForm scenario={scenario} data={data} onPrepare={props.onPrepare} onAddTrainee={props.onAddTrainee} /></div>
           : <>
             {inspector === 'safety' && <>
@@ -155,6 +169,7 @@ export function DrillWorkspace(props: Props) {
                 <span>{label}<small>{duration(session.observations[key])}</small></span></label>)}
               <dl className="sys-key-values"><div><dt>Required actions recorded</dt><dd>{scenario.requiredActions.filter(a => session.decisions[a] !== null).length}/{scenario.requiredActions.length}</dd></div><div><dt>Withdrawn-route attempts</dt><dd>{session.mistakes}</dd></div></dl></div>}
           </>}
+        </div>
         {session && <div className="exercise-controls">
           <Button tone="primary" className="primary-action" icon={running ? 'pause' : 'play_arrow'} onClick={session.status === 'complete' || session.earlierRecord !== null ? props.onNewDrill : props.onStartPause}>{session.status === 'complete' || session.earlierRecord !== null ? 'New drill' : running ? 'Pause drill' : session.status === 'ready' ? 'Start drill' : 'Resume drill'}</Button>
           <Button className="secondary-action" icon="add_alert" disabled={!running || phase === 'reroute'} onClick={props.onNext}>Next event</Button>
