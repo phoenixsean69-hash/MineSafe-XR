@@ -26,3 +26,7 @@ The current scene is a fictional training layout, not a surveyed mine or validat
 Semi-realistic industrial cutaway, with clear route continuity, recognizable equipment, optimized geometry and locally bundled assets. Future camera views: perspective, top, front, side and isometric orthographic; later first-person. Orthographic views will require an actual orthographic projection and camera-controller support, not merely camera rotation.
 
 W02 deliberately preserves visuals, hazards, playback and interaction. W03 will replace geological geometry and address junction openings; W04 onward equipment, characters, lighting and hazard effects. Performance and visual fidelity require local WebGL checks.
+
+## W03 - Geological cutaway
+
+Deterministic faceted rock bands, camera-facing wall cutaway, steel arch geometry and floor at Y=0. Refuge drift extends west to x=-2 to provide route clearance; all training nodes and edges are unchanged. World grid lies below the new foundation. Dimensions and support shapes are visual training geometry, not surveyed or structurally validated. Equipment and hazard assets are unchanged.

@@ -45,19 +45,19 @@ export const TUNNELS: TunnelLayout[] = [
   {
     "id": "refuge-drift",
     "position": [
-      4.2,
+      3.225,
       0,
       -5
     ],
     "scale": [
-      8.5,
+      10.45,
       3.2,
       4
     ],
     "along": "x",
     "opening": {
       "side": 1,
-      "center": -4.2,
+      "center": -3.225,
       "width": 4
     }
   }

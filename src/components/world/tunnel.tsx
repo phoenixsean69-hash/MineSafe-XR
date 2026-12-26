@@ -1,0 +1,86 @@
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import type { ViewStyle } from '../../types'
+import { rockBand, wallSpans, supportStations, showUpperWall } from './geology'
+import type { WallSpan, RockBand, Opening } from './geology'
+
+function RockWall({ span, halfWidth, height, along, band, viewStyle }: {
+  span: WallSpan; halfWidth: number; height: number; along: 'x' | 'z'; band: RockBand; viewStyle: ViewStyle
+}) {
+  const geometry = useMemo(() => {
+    const data = rockBand(span, halfWidth, height, along, band)
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(data.positions, 3))
+    const colors: number[] = []
+    const base = new THREE.Color(viewStyle === 'rendered' ? '#55504a' : '#4e5963')
+    data.shades.forEach(shade => {
+      const c = base.clone().multiplyScalar(shade)
+      for (let i=0;i<3;i++) colors.push(c.r,c.g,c.b)
+    })
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+    geo.computeVertexNormals()
+    geo.computeBoundingBox()
+    return geo
+  }, [span.side, span.start, span.end, halfWidth, height, along, band, viewStyle])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return <mesh geometry={geometry} receiveShadow>
+    <meshStandardMaterial vertexColors roughness={0.98} flatShading side={THREE.DoubleSide} wireframe={viewStyle === 'wireframe'} />
+  </mesh>
+}
+
+function SteelArch({ halfWidth, height, wireframe }: { halfWidth: number; height: number; wireframe: boolean }) {
+  const geometry = useMemo(() => {
+    const w = halfWidth - 0.055, h = height - 0.12, t = 0.13
+    const shape = new THREE.Shape()
+    const points = [[-w,0],[-w,h*0.70],[-w*0.72,h*0.91],[-w*0.35,h],[w*0.35,h],[w*0.72,h*0.91],[w,h*0.70],[w,0],[w-t,0],[w-t,h*0.70-t*0.3],[w*0.72-t*0.2,h*0.91-t],[w*0.35,h-t],[-w*0.35,h-t],[-w*0.72+t*0.2,h*0.91-t],[-w+t,h*0.70-t*0.3],[-w+t,0]]
+    points.forEach(([x,y],i)=>i===0?shape.moveTo(x,y):shape.lineTo(x,y))
+    shape.closePath()
+    const result = new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: false, steps: 1, curveSegments: 1 })
+    result.translate(0,0,-0.08)
+    return result
+  },[halfWidth,height])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return <group>
+    <mesh geometry={geometry} castShadow receiveShadow>
+      <meshStandardMaterial color="#56616a" roughness={0.57} metalness={0.58} wireframe={wireframe} />
+    </mesh>
+    {[-1,1].map(side => <mesh key={side} position={[side*(halfWidth-0.13),0.075,0]} receiveShadow>
+      <boxGeometry args={[0.27,0.15,0.34]} />
+      <meshStandardMaterial color="#6c7070" roughness={0.93} wireframe={wireframe} />
+    </mesh>)}
+  </group>
+}
+
+export function TunnelSection({ position, scale, viewStyle, along = 'x', opening }: {
+  position: [number,number,number]; scale: [number,number,number]; viewStyle: ViewStyle; along?: 'x'|'z'; opening?: Opening
+}) {
+  const length = along === 'x' ? scale[0] : scale[2]
+  const halfWidth = (along === 'x' ? scale[2] : scale[0]) / 2
+  const spans = useMemo(() => wallSpans(length, opening), [length, opening?.side, opening?.center, opening?.width])
+  const stations = useMemo(() => supportStations(length, opening), [length, opening?.side, opening?.center, opening?.width])
+  const west = useRef<THREE.Group>(null), east = useRef<THREE.Group>(null)
+  useFrame(({camera}) => {
+    const dx = camera.position.x-position[0], dz = camera.position.z-position[2]
+    const lateral = along === 'x' ? dz : dx
+    const vertical = camera.position.y-position[1]
+    const horizontal = Math.hypot(dx,dz)
+    if (west.current) west.current.visible = showUpperWall(-1,lateral,vertical,horizontal)
+    if (east.current) east.current.visible = showUpperWall(1,lateral,vertical,horizontal)
+  })
+  const wireframe = viewStyle === 'wireframe'
+  return <group position={position}>
+    {/* Exactly Y=0 at the walking surface; never move the exercise graph. */}
+    <mesh position={[0,-0.34,0]} receiveShadow>
+      <boxGeometry args={[scale[0],0.68,scale[2]]} />
+      <meshStandardMaterial color={viewStyle === 'rendered' ? '#77736c' : '#56636c'} roughness={0.96} wireframe={wireframe}/>
+    </mesh>
+    {spans.map((span,i) => <RockWall key={i} span={span} halfWidth={halfWidth} height={scale[1]} along={along} band="base" viewStyle={viewStyle} />)}
+    {([-1,1] as const).map(side => <group key={side} ref={side === -1 ? west : east}>
+      {spans.filter(span=>span.side===side).map((span,i)=><RockWall key={i} span={span} halfWidth={halfWidth} height={scale[1]} along={along} band="upper" viewStyle={viewStyle} />)}
+    </group>)}
+    {stations.map(s => <group key={s} position={along === 'x' ? [s,0,0] : [0,0,s]} rotation={[0,along === 'x' ? Math.PI/2 : 0,0]}>
+      <SteelArch halfWidth={halfWidth} height={scale[1]} wireframe={wireframe} />
+    </group>)}
+  </group>
+}

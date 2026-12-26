@@ -142,8 +142,8 @@ export function MineWorld({
       {/* The reference grid is not part of the fitted mine geometry. */}
       {showGrid && <group name="Mine reference grid">
         <gridHelper
-          args={[40, 40, '#8d9da9', '#596b79']}
-          position={[0, -0.24, 0]}>
+          args={[40, 40, '#637787', '#44545f']}
+          position={[0, -0.76, 0]}>
           <lineBasicMaterial
             vertexColors
             fog={false}
@@ -153,8 +153,8 @@ export function MineWorld({
           />
         </gridHelper>
         <gridHelper
-          args={[40, 8, '#b4c1cb', '#82939f']}
-          position={[0, -0.235, 0]}>
+          args={[40, 8, '#8d9da9', '#667985']}
+          position={[0, -0.755, 0]}>
           <lineBasicMaterial
             vertexColors
             fog={false}
