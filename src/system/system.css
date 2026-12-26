@@ -686,3 +686,13 @@
 .system-app .scenario-glyph.hazard-identity { width: 34px; height: 34px; flex: 0 0 34px; background: #272f35; }
 .system-app .sys-hazard-icon .scenario-hazard-glyph { width: 27px; height: 27px; }
 .system-app .scenario-glyph.hazard-identity .scenario-hazard-glyph { width: 25px; height: 25px; }
+
+/* Transparent scenario glyph containers */
+.system-app .scenario-glyph,
+.system-app .sys-hazard-icon {
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    flex-shrink: 0;
+}
