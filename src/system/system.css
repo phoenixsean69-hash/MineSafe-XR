@@ -683,7 +683,7 @@
 
 /* MineSafe scenario glyphs — direction C, shared flexible colour tokens. */
 .system-app .scenario-hazard-glyph { display: block; flex: 0 0 auto; max-width: 100%; max-height: 100%; }
-.system-app .scenario-glyph.hazard-identity { width: 34px; height: 34px; flex: 0 0 34px; background: #272f35; }
+.system-app .scenario-glyph.hazard-identity { width: 34px; height: 34px; flex: 0 0 34px; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
 .system-app .sys-hazard-icon .scenario-hazard-glyph { width: 27px; height: 27px; }
 .system-app .scenario-glyph.hazard-identity .scenario-hazard-glyph { width: 25px; height: 25px; }
 
