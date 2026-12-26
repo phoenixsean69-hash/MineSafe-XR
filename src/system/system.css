@@ -750,3 +750,53 @@
 
 /* Drill world-space grid */
 .sys-drill .viewport-stage.drill-world-grid::before { display: none; }
+
+/* Viewport hazard readout */
+
+.sys-drill .viewport-hazard-readout {
+    position: absolute;
+    left: 12px;
+    bottom: 38px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    max-width: calc(100% - 24px);
+    box-sizing: border-box;
+    background: #293138;
+    border: 1px solid #485159;
+    border-radius: 0;
+    box-shadow: none;
+    color: #c2cdd6;
+    pointer-events: none;
+    font-family: inherit;
+}
+
+.viewport-hazard-readout > svg {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    background: transparent;
+}
+
+.viewport-hazard-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.viewport-hazard-text strong {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #f1f6fa;
+}
+
+.viewport-hazard-text span {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #a9b8c3;
+}

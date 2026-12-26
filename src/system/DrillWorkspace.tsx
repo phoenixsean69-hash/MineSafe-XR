@@ -139,7 +139,13 @@ export function DrillWorkspace(props: Props) {
       <Button tone="tool" icon="person" title="Follow trainee" aria-label="Follow trainee" aria-pressed={follow} className={follow ? 'selected' : ''} onClick={() => { setRouteFocus(undefined); setFollow(!follow) }} />
         </div>
         <div className="viewport-overlay top-left"><strong>{scenario.area}</strong><span>Cutaway training view · Simulated hazards</span></div>
-        {prefs.showWarnings && phase !== 'idle' && <div className="simulation-banner"><Icon name="warning" /><div><strong>Simulation active</strong><span>Displayed hazards are training data.</span></div></div>}
+        {prefs.showWarnings && phase !== 'idle' && <div className="viewport-hazard-readout">
+          <ScenarioGlyph hazard={scenario.hazard} size={28} />
+          <div className="viewport-hazard-text">
+            <strong>{HAZARDS[scenario.hazard]}</strong>
+            <span>Simulated hazard</span>
+          </div>
+        </div>}
         <div className="viewport-hint"><span><Icon name="mouse" />{cameraMode === 'orbit' ? 'Orbit' : cameraMode === 'pan' ? 'Pan' : 'Zoom'}</span><span><Icon name="walk" />Choose a waypoint to move</span></div>
         {session?.movement && <div className="sys-movement-banner"><Icon name="walk" />Moving to {NODES.find(n => n.id === session.movement?.to)?.name}{!running && ' · paused'}</div>}
       </div>
