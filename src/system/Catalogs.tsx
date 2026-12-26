@@ -7,6 +7,7 @@ import { validateIncident, validateScenario, validateTrainee } from './validatio
 import { Badge, Button, dateLabel, Empty, Errors, Field, Modal } from './ui'
 import { download } from './io'
 import Icon from '../components/Icon'
+import ScenarioGlyph from '../components/ScenarioGlyph'
 
 type Shared = { data: TrainingData; notify: (message: string) => void }
 function localDate() {
@@ -159,7 +160,7 @@ export function Library({ data, onEdit, onPrepare, onSave, onOpenSession, notify
       <select aria-label="Scenario state filter" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">Available and drafts</option><option value="ready">Ready</option><option value="draft">Drafts</option><option value="archived">Archived</option></select>
       <select aria-label="Scenario hazard filter" value={hazard} onChange={e => setHazard(e.target.value)}><option value="all">All hazards</option>{Object.entries(HAZARDS).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div>
     <div className="sys-library-content">
-      <div className="sys-scenario-list">{records.map(s => <article className="sys-scenario-card" key={s.id}><div className={'sys-hazard-icon ' + s.hazard}><Icon name={s.hazard === 'fire' ? 'local_fire_department' : s.hazard === 'rockfall' ? 'landslide' : 'air'} /></div>
+      <div className="sys-scenario-list">{records.map(s => <article className="sys-scenario-card" key={s.id}><div className={'sys-hazard-icon ' + s.hazard}><ScenarioGlyph hazard={s.hazard} size={27} /></div>
         <div><div className="sys-card-heading"><span>{s.code} · v{s.version}</span><Badge tone={s.status === 'ready' ? 'safe' : 'warning'}>{s.status === 'ready' ? 'Ready' : s.status === 'draft' ? 'Draft' : 'Archived'}</Badge></div>
           <h3>{s.title}</h3><p>{s.brief}</p><div className="sys-muted">{s.area}{s.sourceIncident && ' · Incident ' + s.sourceIncident.reference}</div></div>
         <div className="sys-actions sys-card-actions"><Button icon="copy" onClick={() => clone(s)}>Duplicate</Button>

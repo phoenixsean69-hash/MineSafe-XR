@@ -4,6 +4,7 @@ import { PanelLeft, PanelRight, Maximize2, Minimize2, RotateCcw, ChevronDown, Ch
 import { DockHandle, type DrillDock } from './DrillDock'
 import MineScene from '../components/MineScene'
 import Icon from '../components/Icon'
+import ScenarioGlyph from '../components/ScenarioGlyph'
 import type { CameraMode } from '../types'
 import type { ActionKey, ObservationKey, Participant, Preferences, Scenario, TrainingData, TrainingSession } from './types'
 import { ACTION_NAMES, EDGES, HAZARDS, NODES, OBSERVATION_NAMES } from './types'
@@ -95,7 +96,7 @@ export function DrillWorkspace(props: Props) {
       <header className="editor-header"><span>Scenario</span><div className="sys-actions">
         <Button tone="tool" icon="search" title="Find trainee" onClick={() => selectEntity('trainee')} />
         <Button tone="tool" icon="more_vert" title="Scenario details" onClick={() => setDetails(true)} /></div></header>
-      <div className="scenario-name"><div className="scenario-glyph danger"><Icon name={scenario.hazard === 'fire' ? 'local_fire_department' : scenario.hazard === 'rockfall' ? 'landslide' : 'air'} /></div><div><strong>{scenario.title}</strong><span>{scenario.area}</span></div></div>
+      <div className="scenario-name"><div className="scenario-glyph hazard-identity"><ScenarioGlyph hazard={scenario.hazard} size={25} /></div><div><strong>{scenario.title}</strong><span>{scenario.area}</span></div></div>
       <div className="tree-list">
         <button type="button" className="tree-row root" aria-expanded={sections.tree} onClick={() => toggle('tree')}><Icon name={sections.tree ? 'expand_more' : 'chevron_right'} /><Icon name="folder_open" />Training scene</button>
         {sections.tree && [
