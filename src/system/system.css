@@ -629,3 +629,54 @@
 .route-selection-footer > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .route-selection-footer button { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: #c2cdd6; cursor: pointer; }
 .route-selection-footer button:hover { background: #46647b; }
+
+
+/* Unified outliner headings */
+
+.sys-drill .outliner-panel button.tree-row.root,
+.sys-drill .outliner-panel button.dock-section-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 36px;
+    height: auto;
+    margin: 0;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: normal;
+    text-transform: none;
+    text-align: left;
+    color: #c2cdd6;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.sys-drill .outliner-panel button.tree-row.root:hover,
+.sys-drill .outliner-panel button.dock-section-toggle:hover {
+    background: #35414b;
+    color: #f1f6fa;
+}
+
+.sys-drill .outliner-panel button.tree-row.root svg,
+.sys-drill .outliner-panel button.dock-section-toggle svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    color: #b8c2ca;
+}
+
+.sys-drill .outliner-panel .panel-section,
+.sys-drill .outliner-panel .tree-list {
+    padding: 0;
+}
+
+.sys-drill .outliner-panel .panel-section > dl,
+.sys-drill .outliner-panel .panel-section > p {
+    padding: 4px 12px 12px;
+}

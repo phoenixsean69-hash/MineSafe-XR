@@ -62,7 +62,9 @@ export function DrillWorkspace(props: Props) {
     <button className="property-heading" aria-expanded={sections[key]} onClick={() => toggle(key)}><Icon name={sections[key] ? 'expand_more' : 'chevron_right'} />{title}</button>
     {sections[key] && <div className="sys-inspector-body">{content}</div>}
   </section>
-  const sectionHeading = (key: string, title: string) => <button type="button" className="section-title dock-section-toggle" aria-expanded={sections[key]} onClick={() => toggle(key)}>{sections[key] ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}{title}</button>
+  const sectionHeading = (key: string, title: string) => <button type="button" className="section-title dock-section-toggle" aria-expanded={sections[key]} onClick={() => toggle(key)}>{sections[key] ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
+    <Icon name={key === 'exercise' ? 'fact_check' : key === 'brief' ? 'file' : 'info'} />
+    <span>{title}</span></button>
   const frame = () => { setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setCameraKey(value => value + 1) }
   const locateRoute = (id: string) => {
     const edge = EDGES.find(item => item.id === id)
