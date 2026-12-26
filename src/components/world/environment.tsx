@@ -17,6 +17,7 @@ export function VentDuct({ start, length, axis = 'x' }: { start: [number, number
         <cylinderGeometry args={[0.34, 0.34, length, 18]} />
         <meshStandardMaterial color="#777d80" metalness={0.45} roughness={0.62} />
       </mesh>
+      {Array.from({length:Math.max(1,Math.floor(length/1.2))},(_,i)=>{const offset=-length/2+(i+0.5)*length/Math.max(1,Math.floor(length/1.2));return <mesh key={i} position={axis==='x'?[offset,0,0]:[0,0,offset]} rotation={rotation}><torusGeometry args={[.35,.025,6,16]}/><meshStandardMaterial color="#a5a9a7" roughness={.64}/></mesh>})}
       <mesh position={axis === 'x' ? [length / 2, 0, 0] : [0, 0, length / 2]} rotation={rotation}>
         <torusGeometry args={[0.35, 0.035, 8, 18]} />
         <meshStandardMaterial color="#a1a5a6" metalness={0.6} roughness={0.45} />

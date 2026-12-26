@@ -1,4 +1,5 @@
 import type { CameraMode, DrillPhase, ScenarioKind, ViewStyle } from '../../types'
+import type { MineView } from './viewMath'
 
 export type MineSceneProps = {
   phase: DrillPhase
@@ -15,6 +16,9 @@ export type MineSceneProps = {
   cameraTarget?: [number, number, number]
   frameRequest?: number
   showGrid?: boolean
+  view?: MineView
+  quality?: 'performance' | 'detail'
+  animateHazards?: boolean
   selectedRouteId?: string | null
   routeFocus?: { center: [number, number, number]; length: number }
   routeSegments?: { id: string; from: [number, number, number]; to: [number, number, number]; alternate: boolean; blocked: boolean }[]

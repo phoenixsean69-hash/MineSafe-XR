@@ -52,8 +52,8 @@ function SteelArch({ halfWidth, height, wireframe }: { halfWidth: number; height
   </group>
 }
 
-export function TunnelSection({ position, scale, viewStyle, along = 'x', opening }: {
-  position: [number,number,number]; scale: [number,number,number]; viewStyle: ViewStyle; along?: 'x'|'z'; opening?: Opening
+export function TunnelSection({ position, scale, viewStyle, along = 'x', opening, immersive = false }: {
+  position: [number,number,number]; scale: [number,number,number]; viewStyle: ViewStyle; along?: 'x'|'z'; opening?: Opening; immersive?: boolean
 }) {
   const length = along === 'x' ? scale[0] : scale[2]
   const halfWidth = (along === 'x' ? scale[2] : scale[0]) / 2
@@ -65,8 +65,8 @@ export function TunnelSection({ position, scale, viewStyle, along = 'x', opening
     const lateral = along === 'x' ? dz : dx
     const vertical = camera.position.y-position[1]
     const horizontal = Math.hypot(dx,dz)
-    if (west.current) west.current.visible = showUpperWall(-1,lateral,vertical,horizontal)
-    if (east.current) east.current.visible = showUpperWall(1,lateral,vertical,horizontal)
+    if (west.current) west.current.visible = immersive || showUpperWall(-1,lateral,vertical,horizontal)
+    if (east.current) east.current.visible = immersive || showUpperWall(1,lateral,vertical,horizontal)
   })
   const wireframe = viewStyle === 'wireframe'
   return <group position={position}>
@@ -79,6 +79,7 @@ export function TunnelSection({ position, scale, viewStyle, along = 'x', opening
     {([-1,1] as const).map(side => <group key={side} ref={side === -1 ? west : east}>
       {spans.filter(span=>span.side===side).map((span,i)=><RockWall key={i} span={span} halfWidth={halfWidth} height={scale[1]} along={along} band="upper" viewStyle={viewStyle} />)}
     </group>)}
+    {immersive && <mesh position={[0,scale[1]+0.13,0]} receiveShadow><boxGeometry args={[scale[0],0.26,scale[2]]}/><meshStandardMaterial color="#4b4843" roughness={0.98} wireframe={wireframe}/></mesh>}
     {stations.map(s => <group key={s} position={along === 'x' ? [s,0,0] : [0,0,s]} rotation={[0,along === 'x' ? Math.PI/2 : 0,0]}>
       <SteelArch halfWidth={halfWidth} height={scale[1]} wireframe={wireframe} />
     </group>)}

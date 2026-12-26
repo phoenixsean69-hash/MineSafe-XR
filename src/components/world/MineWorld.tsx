@@ -1,4 +1,4 @@
-import { Environment, Html, Lightformer, Line, OrbitControls, Text } from '@react-three/drei'
+import { Environment, Html, Lightformer, Line, OrbitControls, OrthographicCamera, Text } from '@react-three/drei'
 import * as THREE from 'three'
 import type { MineSceneProps } from './sceneTypes'
 import { LABEL_FONT } from './labelFont'
@@ -8,6 +8,8 @@ import { FireHazard, RockfallHazard, VentilationHazard } from './hazards'
 import { ROUTE_PRIMARY, ROUTE_SAFE, RouteMarkers } from './routes'
 import { TUNNELS } from './layout'
 import { useMineCamera } from './useMineCamera'
+import { isOrtho } from './viewMath'
+import { FirstPerson } from './FirstPerson'
 
 export function MineWorld({
   phase,
@@ -27,23 +29,29 @@ export function MineWorld({
   routeFocus,
   frameRequest,
   showGrid = false,
+  view = 'perspective',
+  quality = 'detail',
+  animateHazards = true,
 }: MineSceneProps) {
   const incidentActive = phase !== 'idle'
   const routeBlocked = phase === 'blocked' || phase === 'reroute' || phase === 'complete'
   const safeRouteVisible = phase === 'reroute' || phase === 'complete'
   const rendered = viewStyle === 'rendered'
   const selectedSegment = routeSegments?.find(segment => segment.id === selectedRouteId)
-  const { controls, model, overviewFog, managedCamera } = useMineCamera(cameraTarget, frameRequest, routeFocus)
+  const { controls, model, overviewFog, managedCamera } = useMineCamera(cameraTarget, frameRequest, routeFocus, view)
 
   return (
     <>
+      {isOrtho(view) && <OrthographicCamera makeDefault near={0.1} far={250} position={[0,25,15]} />}
+      {view === 'firstPerson' && <FirstPerson position={playerPosition} />}
       <color attach="background" args={[rendered ? '#080a0b' : '#0b0d0e']} />
       <fog ref={overviewFog} attach="fog" args={[rendered ? '#080a0b' : '#0b0d0e', 20, 48]} />
       <ambientLight intensity={rendered ? 0.85 : 1.05} />
-      <directionalLight position={[4, 9, 6]} intensity={rendered ? 3.0 : 2.0} castShadow />
+      <directionalLight position={[4, 9, 6]} intensity={rendered ? 2.1 : 1.65} castShadow={quality === 'detail'} />
+      <hemisphereLight args={['#becbd4', '#3b3530', 0.55]} />
 
       <group ref={model}>
-      {TUNNELS.map(({ id, ...tunnel }) => <TunnelSection key={id} {...tunnel} viewStyle={viewStyle} />)}
+      {TUNNELS.map(({ id, ...tunnel }) => <TunnelSection key={id} {...tunnel} viewStyle={viewStyle} immersive={view === 'firstPerson'} />)}
 
       <VentDuct start={[-1.3, 2.55, 3.45]} length={9.8} axis="x" />
       <VentDuct start={[0.65, 2.52, -1]} length={5.6} axis="z" />
@@ -56,8 +64,8 @@ export function MineWorld({
         <meshStandardMaterial color="#3b464e" metalness={0.45} roughness={0.5} />
       </mesh>
 
-      <Worker position={playerPosition} viewStyle={viewStyle} />
-      {playerLabel && showLabels && <Html position={[playerPosition[0], 2.2, playerPosition[2]]} center><span className="sys-world-label">{playerLabel}</span></Html>}
+      {view !== 'firstPerson' && <Worker position={playerPosition} viewStyle={viewStyle} />}
+      {view !== 'firstPerson' && playerLabel && showLabels && <Html position={[playerPosition[0], 2.2, playerPosition[2]]} center><span className="sys-world-label">{playerLabel}</span></Html>}
       {trail.length > 1 && <Line points={trail.map(p => [p[0], p[1] + 0.3, p[2]])} color="#79b8e8" lineWidth={3} />}
       {waypoints.map(point => <group key={point.id} position={point.position}>
         <mesh position={[0, 0.16, 0]} onClick={event => { event.stopPropagation(); onWaypoint?.(point.id) }}>
@@ -68,15 +76,15 @@ export function MineWorld({
           onClick={event => { event.stopPropagation(); onWaypoint?.(point.id) }}>{point.name}</button></Html>}
       </group>)}
       <Loader position={[2.7, 0, 4]} viewStyle={viewStyle} />
-      <Refuge position={[5.4, 1.12, -5]} />
+      <Refuge position={[5.4, 1.12, -5]} viewStyle={viewStyle} />
 
       <Rock position={[-4.9, 0.22, 2.5]} scale={0.55} />
       <Rock position={[-3.8, 0.15, 5.45]} scale={0.42} />
       <Rock position={[1.6, 0.16, -2.5]} scale={0.48} />
 
-      <FireHazard active={scenario === 'fire' && incidentActive} labels={showLabels} />
+      <FireHazard active={scenario === 'fire' && incidentActive} labels={showLabels} animate={animateHazards} />
       <RockfallHazard active={scenario === 'rockfall' && incidentActive} labels={showLabels} />
-      <VentilationHazard active={scenario === 'ventilation' && incidentActive} labels={showLabels} />
+      <VentilationHazard active={scenario === 'ventilation' && incidentActive} labels={showLabels} animate={animateHazards} />
 
       {showRoutes && routeSegments?.filter(segment => !segment.alternate || safeRouteVisible).map(segment => (
         <group key={segment.id}>
@@ -140,7 +148,7 @@ export function MineWorld({
       </group>
 
       {/* The reference grid is not part of the fitted mine geometry. */}
-      {showGrid && <group name="Mine reference grid">
+      {showGrid && view !== 'firstPerson' && <group name="Mine reference grid">
         <gridHelper
           args={[40, 40, '#637787', '#44545f']}
           position={[0, -0.76, 0]}>
@@ -168,15 +176,17 @@ export function MineWorld({
       <OrbitControls
         ref={controls}
         makeDefault
-        mouseButtons={{ LEFT: cameraMode === 'pan' ? THREE.MOUSE.PAN : cameraMode === 'zoom' ? THREE.MOUSE.DOLLY : THREE.MOUSE.ROTATE,
+        enabled={view !== 'firstPerson'}
+        enableRotate={!isOrtho(view)}
+        mouseButtons={{ LEFT: cameraMode === 'zoom' ? THREE.MOUSE.DOLLY : cameraMode === 'pan' || isOrtho(view) ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE,
           MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
         target={managedCamera ? undefined : cameraTarget}
         minDistance={6.5}
         maxDistance={frameRequest === undefined ? 22 : 120}
-        maxPolarAngle={Math.PI / 2.03}
+        maxPolarAngle={isOrtho(view) ? Math.PI - 0.001 : Math.PI / 2.03}
       />
 
-      {rendered && <Environment resolution={64}>
+      {rendered && quality === 'detail' && <Environment resolution={64}>
         <Lightformer intensity={2} position={[0, 8, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[12, 12, 1]} />
         <Lightformer intensity={1} position={[-8, 4, 0]} rotation={[0, Math.PI / 2, 0]} scale={[8, 5, 1]} />
       </Environment>}

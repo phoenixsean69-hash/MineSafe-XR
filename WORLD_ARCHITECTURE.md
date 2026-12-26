@@ -30,3 +30,7 @@ W02 deliberately preserves visuals, hazards, playback and interaction. W03 will 
 ## W03 - Geological cutaway
 
 Deterministic faceted rock bands, camera-facing wall cutaway, steel arch geometry and floor at Y=0. Refuge drift extends west to x=-2 to provide route clearance; all training nodes and edges are unchanged. World grid lies below the new foundation. Dimensions and support shapes are visual training geometry, not surveyed or structurally validated. Equipment and hazard assets are unchanged.
+
+## Integrated world upgrade
+
+Procedural LHD, refuge, animated PPE worker, segmented ventilation, visual fire/smoke, rockfall and fan failure. Perspective, isometric, top, front and side (orthographic except perspective), and trainee eye-level inspection. Movement is still exclusively through the exercise waypoint graph. Performance and Detail profiles control shadows, environment and pixel ratio. Models and effects are fictional visual training representations, not measured geometry or physically validated hazard models. Runtime GPU performance and training integration must be checked on the target workstation.

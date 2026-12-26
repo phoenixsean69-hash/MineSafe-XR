@@ -1,81 +1,30 @@
+import { useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
+import * as THREE from 'three'
 import { LABEL_FONT } from './labelFont'
 import { Rock } from './environment'
-
-export function FireHazard({ active, labels }: { active: boolean; labels: boolean }) {
-  if (!active) return null
-
-  return (
-    <group position={[2.7, 0.45, 4]}>
-      <mesh position={[0, 0.5, 0]}>
-        <coneGeometry args={[0.46, 1.35, 18]} />
-        <meshStandardMaterial color="#f06a32" emissive="#f03a18" emissiveIntensity={2.2} transparent opacity={0.8} />
-      </mesh>
-      <mesh position={[0.08, 0.92, 0]} scale={0.58}>
-        <coneGeometry args={[0.42, 1.2, 18]} />
-        <meshStandardMaterial color="#ffd05d" emissive="#ff9b32" emissiveIntensity={2.5} transparent opacity={0.8} />
-      </mesh>
-
-      {[[-0.4, 1.6, 0.1], [0.2, 1.9, -0.1], [0.55, 2.2, 0.12], [-0.2, 2.45, -0.15]].map((p, i) => (
-        <mesh key={i} position={p as [number, number, number]} scale={0.75 + i * 0.15}>
-          <sphereGeometry args={[0.48, 16, 16]} />
-          <meshStandardMaterial color="#60666a" transparent opacity={0.2 - i * 0.025} />
-        </mesh>
-      ))}
-
-      {labels && (
-        <Text font={LABEL_FONT} position={[0, 2.9, 0]} fontSize={0.28} color="#ff9b7b" anchorX="center">
-          SIMULATED FIRE
-        </Text>
-      )}
-    </group>
-  )
+import { Block, Cylinder } from './assetParts'
+export function FireHazard({active,labels,animate=true}:{active:boolean;labels:boolean;animate?:boolean}) {
+  const flames=useRef<THREE.Group>(null), smoke=useRef<THREE.Group>(null), time=useRef(0)
+  useFrame((_,dt)=>{if(!active)return;if(animate)time.current+=Math.min(dt,.05);const t=time.current;flames.current?.children.forEach((m,i)=>{m.scale.y=.8+.24*Math.sin(t*7+i*1.7);m.rotation.z=.16*Math.sin(t*4+i)});smoke.current?.children.forEach((m,i)=>{const f=(t*.32+i/7)%1;m.position.set(Math.sin(i*2+t*.8)*(.12+f*.35),1.05+f*1.8,Math.cos(i*2+t*.6)*.25);m.scale.setScalar(.35+f*.55);(m as THREE.Mesh<THREE.BufferGeometry,THREE.MeshBasicMaterial>).material.opacity=.24*(1-f)})})
+  if(!active)return null
+  return <group position={[2.7,.45,4]}><group ref={flames}>{Array.from({length:5},(_,i)=><mesh key={i} position={[(i-2)*.13,.35+(i%2)*.12,Math.sin(i)*.16]}><coneGeometry args={[.22,.90+(i%3)*.18,8]}/><meshBasicMaterial color={i%2?'#ffbf53':'#e55c24'} transparent opacity={.86} depthWrite={false}/></mesh>)}</group><group ref={smoke}>{Array.from({length:7},(_,i)=><mesh key={i}><icosahedronGeometry args={[.6,0]}/><meshBasicMaterial color="#60656b" transparent opacity={.12} depthWrite={false}/></mesh>)}</group><pointLight color="#ff8135" intensity={2.5} distance={4}/>{labels&&<Text font={LABEL_FONT} position={[0,2.9,0]} fontSize={.24} color="#f3a18a" anchorX="center">SIMULATED FIRE</Text>}</group>
 }
-
-export function RockfallHazard({ active, labels }: { active: boolean; labels: boolean }) {
-  if (!active) return null
-
-  const positions: [number, number, number][] = [
-    [1.6, 0.35, 4],
-    [2.0, 0.5, 4.15],
-    [2.35, 0.3, 3.8],
-    [2.65, 0.55, 4.05],
-    [1.95, 0.85, 3.95],
-    [2.45, 0.92, 4.18],
-  ]
-
-  return (
-    <group>
-      {positions.map((p, index) => <Rock key={index} position={p} scale={0.9 + (index % 3) * 0.22} color="#4a4a46" />)}
-      {labels && (
-        <Text font={LABEL_FONT} position={[2.2, 1.9, 4]} fontSize={0.28} color="#e7a17f" anchorX="center">
-          SIMULATED ROCKFALL
-        </Text>
-      )}
-    </group>
-  )
+export function RockfallHazard({active,labels}:{active:boolean;labels:boolean}) {
+  if(!active)return null
+  return <group>{Array.from({length:14},(_,i)=><Rock key={i} position={[1.45+(i%5)*.32,.18+Math.floor(i/5)*.23,4+Math.sin(i*2.4)*.56]} scale={.55+(i%4)*.19} color={i%2?'#4b4743':'#625a50'}/>)}{labels&&<Text font={LABEL_FONT} position={[2.2,1.9,4]} fontSize={.24} color="#e7a17f" anchorX="center">SIMULATED ROCKFALL</Text>}</group>
 }
-
-export function VentilationHazard({ active, labels }: { active: boolean; labels: boolean }) {
-  return (
-    <group position={[0, 1.2, -4.8]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.75, 0.75, 0.32, 28]} />
-        <meshStandardMaterial color={active ? '#75433b' : '#4c626a'} metalness={0.45} roughness={0.55} />
-      </mesh>
-
-      {[0, Math.PI / 2, Math.PI, Math.PI * 1.5].map((rotation, index) => (
-        <mesh key={index} rotation={[0, 0, rotation]} position={[0, 0, 0.18]}>
-          <boxGeometry args={[0.12, 0.95, 0.08]} />
-          <meshStandardMaterial color="#7c8589" metalness={0.55} roughness={0.45} />
-        </mesh>
-      ))}
-
-      {labels && (
-        <Text font={LABEL_FONT} position={[0, 1.25, 0]} fontSize={0.25} color={active ? '#e78b75' : '#9dd2d2'} anchorX="center">
-          {active ? 'FAN 03 FAILED' : 'FAN 03'}
-        </Text>
-      )}
-    </group>
-  )
+export function VentilationHazard({active,labels,animate=true}:{active:boolean;labels:boolean;animate?:boolean}) {
+  const rotor=useRef<THREE.Group>(null)
+  useFrame((_,dt)=>{if(rotor.current&&!active&&animate)rotor.current.rotation.z+=Math.min(dt,.05)*9})
+  return <group position={[0,1.2,-4.8]}>
+    <Block p={[0,-.91,0]} s={[1.65,.23,.8]} c="#50595e"/>
+    <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[.68,.10,8,24]}/><meshStandardMaterial color={active?'#97574a':'#b28a3c'} roughness={.72}/></mesh>
+    <Cylinder p={[0,0,-.15]} radius={.65} length={.20} c="#263038" r={[Math.PI/2,0,0]} sides={24}/>
+    <group ref={rotor}>{Array.from({length:7},(_,i)=><group key={i} rotation={[0,0,i*Math.PI*2/7]}><Block p={[.31,0,.02]} s={[.49,.15,.065]} c="#8e979b" r={[0,0,.34]}/></group>)}</group>
+    <Cylinder p={[0,0,.13]} radius={.12} length={.19} c="#636e75" r={[Math.PI/2,0,0]}/>
+    {[-.36,-.18,0,.18,.36].map(y=><Block key={y} p={[0,y,.15]} s={[1.12,.018,.025]} c="#6b7479"/>)}
+    {labels&&<Text font={LABEL_FONT} position={[0,1.25,0]} fontSize={.22} color={active?'#e78b75':'#c2cdd6'} anchorX="center">{active?'FAN 03 FAILED':'FAN 03'}</Text>}
+  </group>
 }

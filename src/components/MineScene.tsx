@@ -16,9 +16,9 @@ export default function MineScene(props: MineSceneProps) {
     <div className="mine-scene" data-scene-ready={ready}>
       {!ready && <div className="scene-loading" role="status">Loading training view...</div>}
     <Canvas
-      shadows
+      shadows={props.quality !== 'performance'}
       camera={INITIAL_CAMERA}
-      dpr={[1, 1.5]}
+      dpr={props.quality === 'performance' ? 1 : [1, 1.5]}
       gl={{ antialias: true }}
       fallback={<div className="scene-loading">The 3D view needs a browser with WebGL enabled.</div>}
     >
