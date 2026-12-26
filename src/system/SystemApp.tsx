@@ -14,6 +14,7 @@ import { Incidents, Library, Trainees } from './Catalogs'
 import { Debrief, Reports, Settings } from './ReviewReports'
 import { SystemTimeline } from './SystemTimeline'
 import { HeaderUtilities } from './HeaderUtilities'
+import { StartupCenter } from './StartupCenter'
 import { Box, SlidersHorizontal, History, BookOpen, TriangleAlert, Users, BarChart3, Settings as SettingsIcon, HardHat, ChevronDown } from 'lucide-react'
 
 const MODULE_GROUPS = [
@@ -25,7 +26,9 @@ const MODULE_GROUPS = [
 export default function SystemApp() {
   const store = useWorkspace()
   const { data, update } = store
-  const [page, setPage] = useState<Page>('Drill')
+  const [page, setPage] = useState<Page>('Scenario Library')
+  const [startupOpen, setStartupOpen] = useState(true)
+  const previousSession = useRef<{ id: string; status: TrainingSession['status'] } | null>(null)
   const [scenarioId, setScenarioId] = useState('builtin-fire')
   const [runScenario, setRunScenario] = useState<Scenario | null>(null)
   const [menu, setMenu] = useState<string | null>(null)
@@ -57,20 +60,24 @@ export default function SystemApp() {
     if (!data || initialized.current) return
     initialized.current = true
     if (active) {
-      setPage(active.status === 'complete' || active.earlierRecord !== null ? 'Debrief' : 'Drill')
       setScenarioId(active.scenario.id)
+      if (active.status === 'running') changeActive(session => pauseTraining(session))
     }
-  }, [data, active, notify])
+  }, [data, active, notify, changeActive])
 
   useEffect(() => {
-    if (active?.status !== 'running') return
+    if (startupOpen || active?.status !== 'running') return
     const timer = window.setInterval(() => {
       const time = Date.now(); setNow(time); changeActive(session => tickTraining(session, time))
     }, 150)
     return () => window.clearInterval(timer)
-  }, [active?.id, active?.status, changeActive])
+  }, [active?.id, active?.status, changeActive, startupOpen])
 
-  useEffect(() => { if (active?.status === 'complete') setPage('Debrief') }, [active?.id, active?.status])
+  useEffect(() => {
+    const previous = previousSession.current
+    previousSession.current = active ? { id: active.id, status: active.status } : null
+    if (active?.status === 'complete' && previous && previous.id === active.id && previous.status !== 'complete') setPage('Debrief')
+  }, [active?.id, active?.status])
   useEffect(() => {
     if (!message) return
     const timer = window.setTimeout(() => setMessage(''), 5000)
@@ -134,6 +141,10 @@ export default function SystemApp() {
   const requestEnd = () => { if (active?.status === 'running') changeActive(s => pauseTraining(s)); setEndDialog(true) }
   const menuActions: Record<string, { label: string; action: () => void; disabled?: boolean }[]> = {
     File: [
+      { label: 'Startup centre', action: () => guard(() => {
+        if (active?.status === 'running') changeActive(session => pauseTraining(session))
+        setMenu(null); setStartupOpen(true)
+      }) },
       { label: 'New drill', action: () => selected && prepareDialog(selected), disabled: !selected || selected.status !== 'ready' },
       { label: 'New scenario', action: newScenario },
       { label: 'Export active drill', action: () => active && downloadSession(active), disabled: !active?.events.length },
@@ -159,6 +170,26 @@ export default function SystemApp() {
 
   if (!data || !selected) return <main className="sys-loading"><span className="sys-loading-brand"><Icon name="shield" />MineSafe XR</span>
     {store.error ? <><Errors messages={[store.error]} /><Button tone="primary" onClick={() => window.location.reload()}>Reload workspace</Button></> : <p>Opening your local training workspace...</p>}</main>
+
+  const startupScenario = selected.status === 'ready' ? selected : data.scenarios.find(s => s.status === 'ready')
+  if (startupOpen) return <StartupCenter data={data} canPrepare={!!startupScenario} storageError={store.error}
+    onClose={() => setStartupOpen(false)}
+    onNewDrill={() => { if (startupScenario) { setStartupOpen(false); prepareDialog(startupScenario) } }}
+    onNewScenario={() => { setStartupOpen(false); newScenario() }}
+    onLibrary={() => { setStartupOpen(false); navigate('Scenario Library') }}
+    onSession={session => {
+      setStartupOpen(false)
+      if (session.status === 'complete' || session.earlierRecord !== null) { openSession(session); return }
+      update(current => ({ ...pausedData(current), activeSessionId: session.id }))
+      setScenarioId(session.scenario.id); commitNavigation('Drill')
+    }}
+    onImport={incoming => {
+      const result = mergeData(data, incoming)
+      update(current => mergeData(current, incoming).data)
+      setStartupOpen(false); commitNavigation('Scenario Library')
+      notify('Backup merged: ' + result.added + ' records added; ' + result.skipped + ' existing records retained.')
+    }}
+    onBackup={() => downloadBackup(data)} />
 
   const status = active ? active.earlierRecord !== null ? 'Earlier record' : active.status === 'running' ? 'Running' : active.status === 'paused' ? 'Paused' : active.status === 'complete' ? 'Debrief ready' : 'Ready' : 'Ready'
   const headerScenario = page === 'Scenario Setup' ? selected : active?.scenario ?? selected

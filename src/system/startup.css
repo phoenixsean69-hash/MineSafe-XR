@@ -1,0 +1,81 @@
+/* MineSafe XR startup centre. The supplied mine illustration is bundled locally. */
+.ms-startup-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #1b1b1b url('../assets/startup-mine.webp') center / cover no-repeat;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #f1f6fa;
+  color-scheme: dark;
+}
+.ms-startup-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(680px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(35 40 44 / 91%);
+  color: #f1f6fa;
+  box-shadow: none;
+  backdrop-filter: blur(4px);
+  overflow: auto;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+.ms-startup-dialog::backdrop { background: rgb(0 0 0 / 12%); }
+.ms-startup-card { padding: 28px 32px 19px; }
+.ms-startup-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.ms-startup-brand { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.ms-startup-brand > svg { width: 36px; height: 36px; color: #e69537; flex: 0 0 auto; stroke-width: 1.8; }
+.ms-startup-brand h1 { font-size: 32px; font-weight: 650; letter-spacing: -.025em; line-height: 1.08; margin: 0; }
+.ms-startup-brand h1 span { color: #e69537; }
+.ms-startup-brand p { color: #b5bbc0; font-size: 13px; line-height: 1.4; margin: 6px 0 0; }
+.ms-startup-meta { display: flex; align-items: center; gap: 16px; color: #b5bbc0; font-size: 12px; white-space: nowrap; }
+.ms-startup-dialog button { appearance: none; border: 0; border-radius: 3px; background: transparent; color: #c2cdd6; cursor: pointer; text-align: left; font: 500 14px 'Segoe UI', system-ui, sans-serif; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 7px 10px; }
+.ms-startup-dialog button:hover:not(:disabled) { background: #35414b; color: #f1f6fa; }
+.ms-startup-dialog button:active:not(:disabled) { background: #2b3a45; }
+.ms-startup-dialog button:focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
+.ms-startup-dialog button:disabled { opacity: .45; cursor: not-allowed; }
+.ms-startup-dialog button > svg { width: 19px; height: 19px; flex: 0 0 auto; stroke-width: 1.8; }
+.ms-startup-dialog .ms-startup-icon { width: 30px; min-height: 30px; padding: 0; justify-content: center; }
+.ms-startup-dialog .ms-startup-primary { background: #46647b; color: #f1f6fa; font-weight: 600; }
+.ms-startup-dialog .ms-startup-primary:hover:not(:disabled) { background: #50728b; }
+.ms-startup-columns { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: start; gap: 26px; min-height: 178px; }
+.ms-startup-actions { display: grid; align-content: start; gap: 5px; padding-top: 28px; }
+.ms-startup-actions button { min-height: 40px; }
+.ms-startup-recent { min-width: 0; border-left: 1px solid rgb(194 205 214 / 20%); padding-left: 25px; }
+.ms-startup-recent h2, .ms-startup-detail h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
+.ms-startup-recent-list { display: grid; gap: 3px; }
+.ms-startup-recent-list button { width: 100%; min-width: 0; padding: 7px 6px; align-items: center; gap: 10px; }
+.ms-startup-recent-list button > span { min-width: 0; display: grid; gap: 3px; }
+.ms-startup-recent-list strong { font-size: 13px; font-weight: 600; color: #f1f6fa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-startup-recent-list small { font-size: 11px; color: #b5bbc0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ms-startup-empty { color: #b5bbc0; font-size: 13px; margin: 16px 0; }
+.ms-startup-footer { border-top: 1px solid rgb(194 205 214 / 24%); margin-top: 22px; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ms-startup-footer > div { display: flex; gap: 8px; }
+.ms-startup-footer button { font-size: 13px; }
+.ms-startup-detail { min-height: 178px; font-size: 14px; line-height: 1.6; }
+.ms-startup-detail p { margin: 8px 0; color: #c2cdd6; overflow-wrap: anywhere; }
+.ms-startup-detail ol { padding-left: 23px; color: #c2cdd6; }
+.ms-startup-detail .ms-startup-back { margin: 0 0 12px; padding-left: 0; }
+.ms-startup-detail .ms-startup-confirm { margin: 12px 0 8px; }
+.ms-startup-filename { font-size: 12px; }
+.ms-startup-error { color: #f0b5a4 !important; background: #633c33; border-radius: 3px; padding: 9px 12px; margin: 0 0 12px; font-size: 12px; overflow-wrap: anywhere; }
+.ms-startup-error button { font-size: 12px; }
+@media (max-width: 560px) {
+  .ms-startup-card { padding: 20px; }
+  .ms-startup-header { margin-bottom: 16px; }
+  .ms-startup-brand h1 { font-size: 25px; }
+  .ms-startup-brand > svg { width: 28px; height: 28px; }
+  .ms-startup-brand { gap: 8px; }
+  .ms-startup-meta { gap: 5px; }
+  .ms-startup-columns { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .ms-startup-actions { padding-top: 0; }
+  .ms-startup-recent { border-left: 0; padding-left: 0; }
+  .ms-startup-footer > div { gap: 0; }
+  .ms-startup-footer button { padding-inline: 6px; }
+}
