@@ -968,3 +968,78 @@
 /* World inspection views */
 .app-shell.system-app .sys-drill .viewport-header select.world-view-select { width: auto; min-width: 82px; max-width: 132px; height: 26px; padding: 2px 5px; color: #c2cdd6; background: #293138; border: 1px solid #485159; border-radius: 0; font: inherit; font-size: 11px; }
 .app-shell.system-app .sys-drill .viewport-header select.world-view-select:focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
+
+
+/* Scenario Setup workspace V1 */
+.system-app .setup-workspace-v1 {
+  grid-template-columns: 42px var(--setup-left) var(--setup-left-divider) minmax(0,1fr) var(--setup-right-divider) var(--setup-right);
+  grid-template-rows: minmax(0,1fr); overflow: hidden; min-width: 0;
+  background: #293138;
+}
+.setup-workspace-v1 [hidden] { display: none !important; }
+.setup-workspace-v1 > .setup-layout-tools { grid-area: 1 / 1; padding: 6px 4px; gap: 5px; overflow-y: auto; background: #272f35; border-right: 1px solid #485159; }
+.setup-workspace-v1 > .sys-editor-tree { grid-area: 1 / 2; display: block; min-width: 0; background: #333c43; border: 0; }
+.setup-workspace-v1 > .setup-left-handle { grid-area: 1 / 3; }
+.setup-workspace-v1 > .sys-preview { grid-area: 1 / 4; grid-template-rows: 32px minmax(0,1fr) auto; overflow: hidden; background: #101112; }
+.setup-workspace-v1 > .setup-right-handle { grid-area: 1 / 5; }
+.setup-workspace-v1 > .sys-editor-properties { grid-area: 1 / 6; display: grid; grid-template-rows: 32px minmax(0,1fr) auto; background: #333c43; border: 0; }
+.setup-workspace-v1 .editor-header { height: 32px; min-height: 32px; background: #293138; border-bottom: 1px solid #485159; font-size: 12px; gap: 6px; }
+.setup-workspace-v1 .setup-status { font-size: 11px; color: #b5c4cf; text-transform: none; white-space: nowrap; }
+.setup-workspace-v1 .setup-status.is-dirty { color: #e69537; }
+.setup-workspace-v1 .setup-scenario-identity { display: flex; align-items: flex-start; gap: 10px; padding: 12px; background: #3b454d; border-bottom: 1px solid #485159; }
+.setup-scenario-identity > svg { flex: 0 0 30px; background: transparent; }
+.setup-scenario-identity > div { min-width: 0; }
+.setup-scenario-identity > div > span { color: #9ebdd3; font-size: 11px; }
+.system-app .setup-scenario-identity h2 { margin: 3px 0; font-size: 14px; font-weight: 600; color: #f1f6fa; }
+.setup-workspace-v1 .setup-nav-heading { padding: 8px 12px; font-size: 12px; font-weight: 500; color: #c2cdd6; border-bottom: 1px solid #485159; background: #293138; }
+.setup-workspace-v1 .sys-section-nav { padding: 0; }
+.setup-workspace-v1 .sys-section-nav button { min-height: 32px; padding: 7px 12px; font-size: 12px; border-radius: 0; }
+.setup-workspace-v1 .sys-section-nav button.selected { background: #46647b; color: #f1f6fa; }
+.setup-workspace-v1 .sys-section-nav button:focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
+.setup-workspace-v1 .sys-source-note { padding: 12px; border-top: 1px solid #485159; }
+.setup-workspace-v1 .sys-source-note .section-title { font-family: inherit; font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: normal; color: #c2cdd6; }
+.setup-workspace-v1 .sys-source-note p { font-size: 11px; line-height: 1.55; }
+.setup-workspace-v1 .setup-viewport-header { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; justify-content: space-between; }
+.setup-view-tools { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+.setup-tool-divider { display: block; width: 1px; height: 18px; margin: 0 3px; background: #485159; flex: 0 0 auto; }
+.system-app .setup-view-tools select { width: auto; max-width: 130px; height: 26px; padding: 2px 5px; border: 1px solid #485159; border-radius: 2px; font-size: 11px; background: #293138; color: #d6e0e8; }
+.app-shell.system-app .setup-workspace-v1 button.sys-tool { border: 1px solid transparent; background: transparent; border-radius: 2px; box-shadow: none; color: #a9b8c3; }
+.app-shell.system-app .setup-workspace-v1 button.sys-tool[aria-pressed="true"] { color: #8db9dc; }
+.app-shell.system-app .setup-workspace-v1 .setup-render-modes button.sys-tool[aria-pressed="true"] { border-color: #647d90; background: #35414b; color: #f1f6fa; }
+.app-shell.system-app .setup-workspace-v1 button.sys-tool:hover:not(:disabled) { background: #35414b; color: #f1f6fa; }
+.app-shell.system-app .setup-workspace-v1 button.sys-tool:focus-visible:not(:disabled) { outline: 2px solid #8db9dc; outline-offset: -2px; }
+.setup-workspace-v1 .setup-camera-tools { position: absolute; top: 12px; right: 12px; z-index: 12; width: 40px; height: auto; max-height: calc(100% - 24px); overflow-y: auto; padding: 4px; gap: 4px; background: #272f35; border: 1px solid #485159; }
+.setup-camera-tools .setup-tool-divider { width: 24px; height: 1px; margin: 2px auto; }
+.setup-workspace-v1 .sys-preview-phases { position: static; display: flex; align-items: center; flex-wrap: wrap; gap: 3px; padding: 4px 8px; background: #293138; border-top: 1px solid #485159; z-index: auto; }
+.setup-workspace-v1 .sys-preview-phases > span, .setup-workspace-v1 .sys-preview-phases > small { font-size: 11px; color: #a9b8c3; padding: 0 5px; }
+.setup-workspace-v1 .sys-preview-phases > small { margin-left: auto; }
+.setup-workspace-v1 .sys-preview-phases > button { border: 1px solid transparent; padding: 4px 8px; color: #c2cdd6; background: transparent; border-radius: 2px; font: 500 11px/1.4 'IBM Plex Sans', sans-serif; cursor: pointer; }
+.setup-workspace-v1 .sys-preview-phases > button.selected { background: #35414b; border-color: #647d90; color: #f1f6fa; }
+.setup-workspace-v1 .sys-preview-phases > button:hover { background: #3b4852; }
+.setup-workspace-v1 .sys-preview-phases > button:focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
+.setup-workspace-v1 .setup-properties-caption { color: #a9b8c3; font-size: 11px; }
+.setup-workspace-v1 .sys-editor-form { padding: 0; scrollbar-width: thin; }
+.setup-workspace-v1 .record-section { border-bottom: 1px solid #485159; }
+.setup-workspace-v1 .record-section-heading { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #293138; color: #f1f6fa; font-size: 12px; font-weight: 500; padding: 8px 12px; border: 0; border-radius: 0; text-align: left; cursor: pointer; }
+.setup-workspace-v1 .record-section-heading:hover { background: #35414b; }
+.setup-workspace-v1 .record-section-heading:focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
+.setup-workspace-v1 .record-section-heading svg { flex-shrink: 0; }
+.setup-workspace-v1 .record-section-body { padding: 12px; }
+.setup-workspace-v1 .record-section-body > :last-child { margin-bottom: 0; }
+.setup-workspace-v1 .sys-field { gap: 5px; margin-bottom: 11px; font-size: 12px; }
+.setup-workspace-v1 .sys-inline-fields { grid-template-columns: repeat(auto-fit,minmax(125px,1fr)); gap: 8px; }
+.system-app .setup-workspace-v1 .sys-editor-form :is(input:not([type=checkbox]),select,textarea) { background: #253039; border: 1px solid #485159; border-radius: 2px; font-size: 12px; }
+.system-app .setup-workspace-v1 .sys-editor-form :is(input:not([type=checkbox]),select) { height: 32px; }
+.setup-workspace-v1 .sys-editor-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding: 8px; background: #293138; border-top: 1px solid #485159; }
+.app-shell.system-app .setup-workspace-v1 .sys-editor-footer button.sys-button { padding: 6px 9px; min-height: 30px; background: #35414b; border-radius: 2px; box-shadow: none; white-space: normal; }
+.app-shell.system-app .setup-workspace-v1 .sys-editor-footer button.sys-primary { background: #46647b; color: #f1f6fa; }
+.app-shell.system-app .setup-workspace-v1 .sys-editor-footer button.sys-button:hover:not(:disabled) { background: #495a67; }
+.app-shell.system-app .setup-workspace-v1 .sys-editor-footer button.sys-button:focus-visible:not(:disabled) { outline: 2px solid #8db9dc; outline-offset: -2px; }
+@media (max-width: 959px) {
+  .system-app .setup-workspace-v1.setup-compact { display: grid; grid-template-columns: 42px minmax(0,1fr); grid-template-rows: minmax(320px,1fr); grid-auto-rows: auto; overflow-y: auto; align-content: start; }
+  .setup-workspace-v1.setup-compact > .setup-layout-tools { grid-area: 1 / 1; }
+  .setup-workspace-v1.setup-compact > .sys-preview { grid-area: 1 / 2; height: auto; }
+  .setup-workspace-v1.setup-compact > .sys-editor-tree, .setup-workspace-v1.setup-compact > .sys-editor-properties { grid-area: auto / 1 / auto / -1; height: auto; }
+  .setup-workspace-v1.setup-compact > .sys-editor-properties { min-height: 340px; grid-template-rows: 32px minmax(220px,auto) auto; }
+  .setup-workspace-v1.setup-compact .sys-editor-form { max-height: 540px; }
+}

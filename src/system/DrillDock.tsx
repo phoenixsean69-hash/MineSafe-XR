@@ -5,9 +5,9 @@ export const DEFAULT_DOCK: DockLayout = { left: 235, right: 340, leftOpen: true,
 const KEY = 'minesafe.drill.dock.v1'
 const clamp = (n: number, min: number, max: number) => Math.round(Math.min(Math.max(n, min), Math.max(min, max)))
 const finite = (n: unknown, fallback: number) => typeof n === 'number' && Number.isFinite(n) ? n : fallback
-function loadLayout(): DockLayout {
+function loadLayout(storageKey: string): DockLayout {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) || '{}')
+    const raw = JSON.parse(localStorage.getItem(storageKey) || '{}')
     return { left: clamp(finite(raw.left, 235), 180, 480), right: clamp(finite(raw.right, 340), 310, 580),
       leftOpen: raw.leftOpen !== false, rightOpen: raw.rightOpen !== false,
       timeline: raw.timeline === 32 ? 32 : clamp(finite(raw.timeline, 76), 76, 320),
@@ -32,8 +32,8 @@ export function fitDock(layout: DockLayout, width: number, height: number, focus
     rightMax: Math.max(310, Math.min(580, budget - left)), timeline, timelineMax }
 }
 
-export function useDrillDock() {
-  const [layout, setLayout] = useState(loadLayout)
+export function useDrillDock(storageKey = KEY) {
+  const [layout, setLayout] = useState(() => loadLayout(storageKey))
   const [focus, setFocus] = useState(false)
   const [size, setSize] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }))
   useEffect(() => {
@@ -41,7 +41,7 @@ export function useDrillDock() {
     window.addEventListener('resize', resize)
     return () => window.removeEventListener('resize', resize)
   }, [])
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(layout)) } catch { /* Layout remains usable without storage. */ } }, [layout])
+  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(layout)) } catch { /* Layout remains usable without storage. */ } }, [layout, storageKey])
   const fitted = fitDock(layout, size.width, size.height, focus)
   const update = (patch: Partial<DockLayout>) => setLayout(current => ({ ...current, ...patch }))
   const toggleLeft = () => { if (focus) { setFocus(false); update({ leftOpen: true }) } else setLayout(s => ({ ...s, leftOpen: !s.leftOpen })) }

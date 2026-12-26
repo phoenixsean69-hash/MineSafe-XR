@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { PanelLeft, PanelRight, Maximize2, Minimize2, RotateCcw } from 'lucide-react'
+import { DockHandle, useDrillDock } from './DrillDock'
+import ScenarioGlyph from '../components/ScenarioGlyph'
+import { VIEW_OPTIONS, isOrtho, type MineView } from '../components/world/viewMath'
 import MineScene from '../components/MineScene'
-import Icon from '../components/Icon'
-import type { DrillPhase, ScenarioKind } from '../types'
+import type { CameraMode, DrillPhase, ScenarioKind, ViewStyle } from '../types'
 import type { Participant, Scenario, TrainingData } from './types'
 import { ACTION_NAMES, EDGES, HAZARDS, NODES } from './types'
 import { copy, makeScenario, scenarioErrors, sceneRoutes, uid } from './model'
-import { Badge, Button, Errors, Field, Panel } from './ui'
+import { Button, Errors, Field, RecordSection } from './ui'
 
 type RunProps = {
   scenario: Scenario; data: TrainingData; onPrepare: (scenario: Scenario, participants: Participant[], instructor: string, automatic: boolean, start: boolean) => void
@@ -51,6 +55,16 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const [errors, setErrors] = useState<string[]>([])
   const [dirty, setDirty] = useState(false)
   const [showRoutes, setShowRoutes] = useState(true)
+  const [showLabels, setShowLabels] = useState(data.preferences.showLabels)
+  const [showGrid, setShowGrid] = useState(data.preferences.showGrid)
+  const [viewStyle, setViewStyle] = useState<ViewStyle>(data.preferences.viewStyle)
+  const [view, setView] = useState<MineView>('perspective')
+  const [quality, setQuality] = useState<'performance' | 'detail'>('performance')
+  const [cameraMode, setCameraMode] = useState<CameraMode>('orbit')
+  const [frameRequest, setFrameRequest] = useState(0)
+  const dock = useDrillDock('minesafe.setup.dock.v1')
+  const changeView = (next: MineView) => { setView(next); setCameraMode(isOrtho(next) ? 'pan' : 'orbit'); setFrameRequest(v => v + 1) }
+  const frame = () => { if (view === 'firstPerson') changeView('perspective'); else setFrameRequest(v => v + 1) }
   useEffect(() => { onDirty(dirty) }, [dirty, onDirty])
   useEffect(() => {
     if (!dirty) return
@@ -72,76 +86,112 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     onSave(next); onSelect(next.id); setDraft(next); setDirty(false); notify(status === 'ready' ? 'Scenario saved and ready for training' : 'Scenario draft saved')
   }
   const saved = data.scenarios.find(s => s.id === draft.id) ?? scenario
-  return <div className="sys-editor-layout">
-    <aside className="sys-editor-tree">
-      <div className="editor-header"><span>Scenario setup</span><Badge tone={dirty ? 'warning' : ''}>{dirty ? 'Unsaved' : saved.status}</Badge></div>
-      <div className="sys-scenario-summary"><span>{draft.code} · v{draft.version}</span><h2>{draft.title}</h2><p>{draft.area}</p></div>
-      <nav className="sys-section-nav">{[
-        ['brief', 'file', 'Training brief'], ['hazard', 'warning', 'Hazards & timing'], ['routes', 'route', 'Routes & movement'],
-        ['assessment', 'fact_check', 'Assessment'], ['run', 'group', 'Assign & run'],
-      ].map(([id, icon, label]) => <button key={id} className={section === id ? 'selected' : ''} onClick={() => setSection(id)}><Icon name={icon} />{label}</button>)}</nav>
+  return <div className={'sys-editor-layout setup-workspace-v1' + (dock.compact ? ' setup-compact' : '')}
+    style={{ '--setup-left': (dock.leftOpen ? dock.left : 0) + 'px', '--setup-right': (dock.rightOpen ? dock.right : 0) + 'px', '--setup-left-divider': dock.leftOpen ? '6px' : '0px', '--setup-right-divider': dock.rightOpen ? '6px' : '0px' } as CSSProperties}>
+    <aside className="tool-rail setup-layout-tools" aria-label="Setup layout controls">
+      <Button tone="tool" title={dock.leftOpen ? 'Hide setup navigation' : 'Show setup navigation'} aria-label={dock.leftOpen ? 'Hide setup navigation' : 'Show setup navigation'} aria-expanded={dock.leftOpen} aria-controls="setup-navigation" onClick={dock.toggleLeft}><PanelLeft size={18} aria-hidden="true" /></Button>
+      <Button tone="tool" title={dock.rightOpen ? 'Hide properties' : 'Show properties'} aria-label={dock.rightOpen ? 'Hide properties' : 'Show properties'} aria-expanded={dock.rightOpen} aria-controls="setup-properties" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>
+      <Button tone="tool" title={dock.focus ? 'Restore workspace' : 'Focus viewport'} aria-label={dock.focus ? 'Restore workspace' : 'Focus viewport'} aria-pressed={dock.focus} onClick={dock.toggleFocus}>{dock.focus ? <Minimize2 size={18} aria-hidden="true" /> : <Maximize2 size={18} aria-hidden="true" />}</Button>
+      <Button tone="tool" title="Reset setup layout" aria-label="Reset setup layout" onClick={dock.reset}><RotateCcw size={18} aria-hidden="true" /></Button>
+    </aside>
+    <aside className="sys-editor-tree" id="setup-navigation" hidden={!dock.leftOpen}>
+      <div className="editor-header"><span>Scenario setup</span><span className={'setup-status' + (dirty ? ' is-dirty' : '')} role="status">{dirty ? 'Unsaved' : saved.status === 'ready' ? 'Ready' : saved.status === 'archived' ? 'Archived' : 'Draft'}</span></div>
+      <div className="sys-scenario-summary setup-scenario-identity"><ScenarioGlyph hazard={draft.hazard} size={30} /><div><span>{draft.code} · v{draft.version}</span><h2>{draft.title}</h2><p>{draft.area}</p></div></div>
+      <nav className="sys-section-nav" aria-label="Scenario configuration"><div className="setup-nav-heading">Configuration</div>{[
+        ['brief', 'Training brief'], ['hazard', 'Hazards & timing'], ['routes', 'Routes & movement'],
+        ['assessment', 'Assessment'], ['run', 'Assign & run'],
+      ].map(([id, label]) => <button type="button" key={id} aria-current={section === id ? 'true' : undefined} className={section === id ? 'selected' : ''} onClick={() => { setSection(id); if (!dock.rightOpen) dock.openRight() }}>{label}</button>)}</nav>
       {draft.sourceIncident && <div className="sys-source-note"><span className="section-title">Source incident</span><strong>{draft.sourceIncident.reference}</strong><p>{draft.sourceIncident.title}</p><small>{draft.sourceIncident.occurredOn}</small></div>}
       <div className="sys-source-note"><span className="section-title">Scenario snapshot</span><p>Each drill keeps the version used when it was prepared. Editing this scenario will not change saved results.</p></div>
     </aside>
+    {dock.leftOpen && !dock.compact && <DockHandle className="setup-left-handle" label="Resize setup navigation" axis="x" value={dock.left} min={180} max={dock.leftMax} onChange={dock.resizeLeft} onReset={() => dock.resizeLeft(235)} />}
     <section className="sys-preview">
-      <header className="editor-header"><span>Training layout preview</span><div className="sys-actions">
-        <Button tone="tool" icon="route" title="Toggle preview route guidance" className={showRoutes ? 'selected' : ''} onClick={() => setShowRoutes(!showRoutes)} />
-        <Badge>Preview only</Badge></div></header>
+      <header className="editor-header setup-viewport-header">
+        <div className="setup-view-tools" role="group" aria-label="Preview view controls">
+          <select aria-label="Camera view" title="Camera view" value={view} onChange={e => changeView(e.target.value as MineView)}>{VIEW_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+          <select aria-label="Rendering quality" title="Rendering quality" value={quality} onChange={e => setQuality(e.target.value as 'performance' | 'detail')}><option value="performance">Performance</option><option value="detail">Detail</option></select>
+          <span className="setup-tool-divider" />
+          <Button tone="tool" icon="layers" title="Toggle labels" aria-label="Toggle labels" aria-pressed={showLabels} onClick={() => setShowLabels(v => !v)} />
+          <Button tone="tool" icon="route" title="Toggle route guidance" aria-label="Toggle route guidance" aria-pressed={showRoutes} onClick={() => setShowRoutes(v => !v)} />
+          <Button tone="tool" icon="grid_4x4" title="Toggle grid" aria-label="Toggle grid" aria-pressed={showGrid} onClick={() => setShowGrid(v => !v)} />
+        </div>
+        <div className="setup-view-tools setup-render-modes" role="group" aria-label="Rendering mode">{(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'} title={style} aria-label={style} aria-pressed={viewStyle === style} onClick={() => setViewStyle(style)} />)}</div>
+      </header>
       <div className="viewport-stage">
-        <MineScene phase={phase} scenario={draft.hazard} viewStyle={data.preferences.viewStyle} showRoutes={showRoutes} showLabels={data.preferences.showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} />
-        <div className="viewport-overlay top-left"><strong>{draft.area}</strong><span>Shared underground training layout</span></div>
-        <div className="sys-preview-phases">{([['idle', 'Baseline'], ['alarm', 'Hazard'], ['blocked', 'Route loss'], ['reroute', 'Alternate']] as [DrillPhase, string][]).map(([value, label]) =>
-          <Button key={value} className={phase === value ? 'selected' : ''} onClick={() => setPhase(value)}>{label}</Button>)}</div>
+        <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} />
+        <div className="tool-rail setup-camera-tools" role="group" aria-label="Camera controls">
+          {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) => <Button key={id} tone="tool" icon={icon} title={label} aria-label={label} disabled={view === 'firstPerson' || (isOrtho(view) && id === 'orbit')} aria-pressed={cameraMode === id} onClick={() => setCameraMode(id)} />)}
+          <span className="setup-tool-divider" /><Button tone="tool" icon="filter_center_focus" title="Frame scene" aria-label="Frame scene" onClick={frame} />
+        </div>
+        <div className="viewport-overlay top-left"><strong>{draft.area}</strong><span>{VIEW_OPTIONS.find(option => option.value === view)?.label} · Scenario preview</span></div>
       </div>
+      <div className="sys-preview-phases" role="group" aria-label="Preview exercise phase"><span>Preview phase</span>{([['idle', 'Baseline'], ['alarm', 'Hazard'], ['blocked', 'Route loss'], ['reroute', 'Alternate']] as [DrillPhase, string][]).map(([value, label]) => <button type="button" key={value} aria-pressed={phase === value} className={phase === value ? 'selected' : ''} onClick={() => setPhase(value)}>{label}</button>)}<small>Preview only</small></div>
     </section>
-    <aside className="sys-editor-properties">
-      <header className="editor-header"><span>{section === 'brief' ? 'Training brief' : section === 'hazard' ? 'Hazards & timing' : section === 'routes' ? 'Routes & movement' : section === 'assessment' ? 'Assessment' : 'Assign & run'}</span><Icon name="tune" /></header>
+    {dock.rightOpen && !dock.compact && <DockHandle className="setup-right-handle" label="Resize setup properties" axis="x" sign={-1} value={dock.right} min={310} max={dock.rightMax} onChange={dock.resizeRight} onReset={() => dock.resizeRight(340)} />}
+    <aside className="sys-editor-properties" id="setup-properties" hidden={!dock.rightOpen}>
+      <header className="editor-header"><span>{section === 'brief' ? 'Training brief' : section === 'hazard' ? 'Hazards & timing' : section === 'routes' ? 'Routes & movement' : section === 'assessment' ? 'Assessment' : 'Assign & run'}</span><span className="setup-properties-caption">Properties</span></header>
       <div className="sys-editor-form">
         {section === 'brief' && <>
+          <RecordSection title="General information">
           <div className="sys-inline-fields"><Field label="Scenario code"><input maxLength={180} value={draft.code} onChange={e => patch({ code: e.target.value })} /></Field>
             <Field label="Hazard type"><select value={draft.hazard} onChange={e => patch({ hazard: e.target.value as ScenarioKind })}>{Object.entries(HAZARDS).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></Field></div>
           <Field label="Scenario title"><input maxLength={180} value={draft.title} onChange={e => patch({ title: e.target.value })} /></Field>
           <Field label="Mine area"><input maxLength={180} value={draft.area} onChange={e => patch({ area: e.target.value })} /></Field>
+          </RecordSection>
+          <RecordSection title="Training content">
           <Field label="Training brief"><textarea rows={5} maxLength={20000} value={draft.brief} onChange={e => patch({ brief: e.target.value })} /></Field>
           <Field label="Learning objectives"><textarea rows={3} maxLength={20000} value={draft.objectives} onChange={e => patch({ objectives: e.target.value })} /></Field>
+          </RecordSection>
+          <RecordSection title="Instructor notes" defaultOpen={false}>
           <Field label="Instructor notes"><textarea rows={4} maxLength={20000} value={draft.instructorNotes} onChange={e => patch({ instructorNotes: e.target.value })} /></Field>
+          </RecordSection>
         </>}
         {section === 'hazard' && <>
+          <RecordSection title="Event timing">
           <p className="sys-muted">The hazard starts with the drill. These times control route withdrawal and the alternate-route introduction when timed events are enabled.</p>
           <Field label="Withdraw primary route after (seconds)"><input type="number" min={1} max={600} value={draft.routeLossSeconds} onChange={e => patch({ routeLossSeconds: Number(e.target.value) })} /></Field>
           <Field label="Introduce alternate route after (seconds)"><input type="number" min={1} max={900} value={draft.alternateSeconds} onChange={e => patch({ alternateSeconds: Number(e.target.value) })} /></Field>
           <Field label="Drill time limit (seconds)"><input type="number" min={15} max={3600} value={draft.timeLimitSeconds} onChange={e => patch({ timeLimitSeconds: Number(e.target.value) })} /></Field>
-          <div className="sys-form-section"><h3>Simulated conditions</h3>
+          </RecordSection>
+          <RecordSection title="Simulated conditions">
             <Field label="Baseline airflow (m/s)"><input type="number" min={0} max={20} step={0.1} value={draft.normalAirflow} onChange={e => patch({ normalAirflow: Number(e.target.value) })} /></Field>
             <Field label="Hazard airflow (m/s)"><input type="number" min={0} max={20} step={0.1} value={draft.hazardAirflow} onChange={e => patch({ hazardAirflow: Number(e.target.value) })} /></Field>
             <Field label="Hazard visibility (%)"><input type="number" min={0} max={100} value={draft.hazardVisibility} onChange={e => patch({ hazardVisibility: Number(e.target.value) })} /></Field>
-          </div>
+          </RecordSection>
         </>}
         {section === 'routes' && <>
+          <RecordSection title="Trainee movement">
           <Field label="Starting waypoint"><select value={draft.startingNode} onChange={e => patch({ startingNode: e.target.value })}>{NODES.filter(n => n.id !== 'refuge').map(n => <option key={n.id} value={n.id}>{n.name}</option>)}</select></Field>
           <Field label="Refuge destination"><input value="Refuge Chamber 2" readOnly /></Field>
           <Field label="Movement speed (scene m/s)"><input type="number" min={0.5} max={4} step={0.5} value={draft.speed} onChange={e => patch({ speed: Number(e.target.value) })} /></Field>
-          <h3>Route sections withdrawn during the hazard</h3>
+          </RecordSection>
+          <RecordSection title="Route withdrawal">
           {EDGES.filter(e => e.route === 'primary').map(edge => <label className="sys-check" key={edge.id}><input type="checkbox" checked={draft.blockedEdges.includes(edge.id)}
             onChange={e => patch({ blockedEdges: e.target.checked ? [...draft.blockedEdges, edge.id] : draft.blockedEdges.filter(id => id !== edge.id) })} />
             {NODES.find(n => n.id === edge.from)?.name} → {NODES.find(n => n.id === edge.to)?.name}</label>)}
           <p className="sys-muted">The connected refuge route remains open. Waypoint controls move the trainee through this layout and record attempted withdrawn-route entries.</p>
+          </RecordSection>
         </>}
         {section === 'assessment' && <>
-          <h3>Required trainee actions</h3>
+          <RecordSection title="Required trainee actions">
           {Object.entries(ACTION_NAMES).map(([key, label]) => <label className="sys-check" key={key}><input type="checkbox" checked={draft.requiredActions.includes(key as keyof typeof ACTION_NAMES)}
             disabled={key === 'acknowledge' || key === 'refuge'} onChange={e => patch({ requiredActions: e.target.checked ? [...draft.requiredActions, key as keyof typeof ACTION_NAMES] : draft.requiredActions.filter(action => action !== key) })} />{label}</label>)}
+          </RecordSection>
+          <RecordSection title="Scoring">
           <Field label="Penalty per withdrawn-route attempt (points)"><input type="number" min={0} max={30} value={draft.mistakePenalty} onChange={e => patch({ mistakePenalty: Number(e.target.value) })} /></Field>
           <p className="sys-muted">The drill score measures these recorded actions and route attempts. Instructor observation checkboxes are kept separately and do not award points.</p>
+          </RecordSection>
         </>}
         {section === 'run' && <>
           {dirty && <div className="sys-inline-note">Save your changes before assigning this version.</div>}
+          <RecordSection title="Drill assignment">
           <h3>{saved.title}</h3><p className="sys-muted">{saved.code} · v{saved.version} · {saved.status}</p>
           {!dirty && <RunForm key={saved.id + '-' + saved.version} scenario={saved} data={data} onPrepare={onPrepare} onAddTrainee={onAddTrainee} startImmediately />}
+          </RecordSection>
         </>}
         <Errors messages={errors} />
       </div>
-      <footer className="sys-editor-footer"><Button icon="save" onClick={() => save('draft')}>Save draft</Button><Button tone="primary" icon="check" onClick={() => save('ready')}>{scenario.builtIn ? 'Save custom version' : 'Save as ready'}</Button></footer>
+      <footer className="sys-editor-footer"><Button onClick={() => save('draft')}>Save draft</Button><Button tone="primary" onClick={() => save('ready')}>{scenario.builtIn ? 'Save custom version' : 'Save as ready'}</Button></footer>
     </aside>
   </div>
 }
