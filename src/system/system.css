@@ -1503,3 +1503,11 @@
 .debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-bottom .mxr-wb-values>div{max-width:355px;}
 .debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-dock-content{container-type:inline-size;}
 @container (max-width:240px){.debrief-workspace-v1 .mxr-dock-v2 :is(.mxr-wb-values,.review-plan-properties)>div{grid-template-columns:minmax(0,1fr);gap:3px;}}
+
+/* M14E: optional bottom dock; floating control never occupies a grid track. */
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-plan{position:relative;}
+.app-shell.system-app .debrief-workspace-v1 .mxr-wb-plan>button.mxr-floating-bottom-toggle{position:absolute;bottom:34px;right:10px;z-index:5;display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;background:#293138;color:#b5c4cf;border:1px solid #485159;border-radius:0;box-shadow:none;cursor:pointer;}
+.app-shell.system-app .debrief-workspace-v1 .mxr-wb-plan>button.mxr-floating-bottom-toggle:hover,.app-shell.system-app .debrief-workspace-v1 .mxr-wb-plan>button.mxr-floating-bottom-toggle[aria-expanded=true]{background:#46647b;color:#f1f6fa;}
+.app-shell.system-app .debrief-workspace-v1 .mxr-wb-plan>button.mxr-floating-bottom-toggle:focus-visible{outline:2px solid #8db9dc;outline-offset:-2px;}
+.system-app .debrief-workspace-v1 .mxr-wb-bottom .mxr-bottom-panel-select{width:auto;max-width:min(180px,40%);height:24px;min-height:0;padding:1px 5px;font-size:11px;line-height:normal;}
+.app-shell.system-app .debrief-workspace-v1 .mxr-wb-layout>button:disabled{opacity:.4;cursor:default;}
