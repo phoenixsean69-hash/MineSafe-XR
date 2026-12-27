@@ -7,6 +7,7 @@ export function ObjectProperties({object,project,onApply,onDelete}:Props){
   const [error,setError]=useState('')
   const [name,setName]=useState(object.category==='edge'?'':object.value.name)
   const [position,setPosition]=useState(object.category==='edge'?['0','0','0']:object.value.position.map(numberText))
+  const [openingWidth,setOpeningWidth]=useState(object.category==='node'?numberText(object.value.openingWidth??1.5):'1.5')
   const [from,setFrom]=useState(object.category==='edge'?object.value.from:'')
   const [to,setTo]=useState(object.category==='edge'?object.value.to:'')
   const [route,setRoute]=useState<Connection['route']>(object.category==='edge'?object.value.route:'primary')
@@ -21,7 +22,7 @@ export function ObjectProperties({object,project,onApply,onDelete}:Props){
     if(object.category==='edge')next={category:'edge',value:{...object.value,from,to,route}}
     else {
       const pos=position.map((v,i)=>readNumber(v,object.value.position[i])) as Vec3
-      if(object.category==='node'){pos[1]=object.value.position[1];next={category:'node',value:{...object.value,name:name.trim(),position:pos}}}
+      if(object.category==='node'){pos[1]=object.value.position[1];next={category:'node',value:{...object.value,name:name.trim(),position:pos,...(object.value.openingWidth===undefined?{}:{openingWidth:readNumber(openingWidth,object.value.openingWidth)})}}}
       else if(object.category==='hazard')next={category:'hazard',value:{...object.value,name:name.trim(),position:pos,kind:hazardKind}}
       else {const oldYaw=object.value.yaw??0,deg=readNumber(rotation,oldYaw*180/Math.PI),yaw=rotation===numberText(oldYaw*180/Math.PI)?oldYaw:Math.atan2(Math.sin(deg*Math.PI/180),Math.cos(deg*Math.PI/180));const oldScale=object.value.scale??[1,1,1],nextScale=scale.map((v,i)=>readNumber(v,oldScale[i])) as Vec3;if(nextScale.some(v=>v<.1||v>10))throw Error('Scale must be between 0.1 and 10.');next={category:'equipment',value:{...object.value,name:name.trim(),position:pos,yaw,scale:nextScale,...(object.value.kind==='duct'?{axis,length:readNumber(length,object.value.length),focusSize:readNumber(length,object.value.length)}:{})}}}
     }
@@ -36,6 +37,7 @@ export function ObjectProperties({object,project,onApply,onDelete}:Props){
     </>:<>
       <label>Name<input value={name} required maxLength={180} onChange={e=>setName(e.target.value)}/></label>
       <div className="mine-plan-field-pair">{[0,2].map(i=><label key={i}>{i===0?'X':'Z'} ({unit})<input type="number" step="any" required value={position[i]} onChange={e=>setPosition(old=>old.map((v,j)=>i===j?e.target.value:v))}/></label>)}</div>
+      {object.category==='node'&&object.value.openingWidth!==undefined&&<><label>Opening width ({unit})<input type="number" min="0.6" max="6" step="any" required value={openingWidth} onChange={e=>setOpeningWidth(e.target.value)}/></label><p className="sys-muted">Full-height wall opening. Moving the waypoint onto the floor or deleting it restores the wall.</p></>}
       {object.category!=='node'&&<label>Y elevation ({unit})<input type="number" step="any" required value={position[1]} onChange={e=>setPosition(old=>old.map((v,i)=>i===1?e.target.value:v))}/></label>}
       {object.category==='equipment'&&<><label>Rotation Y (degrees)<input type="number" step="any" required value={rotation} onChange={e=>setRotation(e.target.value)}/></label><div className="mine-plan-field-pair">{scale.map((v,i)=><label key={i}>Scale {['X','Y','Z'][i]}<input type="number" required min="0.1" max="10" step="any" value={v} onChange={e=>setScale(old=>old.map((n,j)=>i===j?e.target.value:n))}/></label>)}</div></>}
       {object.category==='equipment'&&object.value.kind==='duct'&&<div className="mine-plan-field-pair"><label>Axis<select value={axis} onChange={e=>setAxis(e.target.value as 'x'|'z')}><option value="x">X</option><option value="z">Z</option></select></label><label>Length ({unit})<input type="number" required min="0.1" max="160" step="any" value={length} onChange={e=>setLength(e.target.value)}/></label></div>}
@@ -45,3 +47,4 @@ export function ObjectProperties({object,project,onApply,onDelete}:Props){
     <div className="mine-plan-tools"><button type="submit">Apply properties</button><button type="button" onClick={onDelete}>Delete object</button></div>
   </form>
 }
+/* M11 wall waypoints and infrastructure */

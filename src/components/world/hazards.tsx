@@ -28,6 +28,7 @@ export function VentilationHazard({active,labels,animate=true}:{active:boolean;l
   const guard=()=>batch([-.40,-.20,0,.20,.40].flatMap(y=>{const half=Math.sqrt(.64*.64-y*y);return [placedBox([half*2,.017,.024],[0,y,.265]),placedBox([.017,half*2,.024],[y,0,.265])]}))
   return <group position={[0,1.2,-4.8]}>
     <Block p={[0,-.91,0]} s={[1.65,.23,.8]} c="#737d83" surface="weathered" bevel={.025}/>
+    {[-.57,.57].map(x=><Block key={x} p={[x,-1.1125,0]} s={[.25,.175,.70]} c="#596168" surface="weathered" bevel={.009}/>)}
     <GeneratedMesh shapeKey={'fan-shell'+q} make={housing} color={paint} surface="paint" side={THREE.DoubleSide}/>
     <Cylinder p={[0,0,-.18]} radius={.235} length={.30} c="#59636a" surface="steel" r={[Math.PI/2,0,0]} sides={seg}/>
     <group ref={rotor}><GeneratedMesh shapeKey="fan-airfoil" make={impeller} color="#a7afb4" surface="steel"/><GeneratedMesh shapeKey={'fan-hub'+q} make={()=>lathe([[0,-.05],[.16,-.05],[.19,0],[.17,.10],[.11,.16],[0,.17]],seg).rotateX(Math.PI/2)} color="#7c878d" surface="steel"/></group>
@@ -36,3 +37,4 @@ export function VentilationHazard({active,labels,animate=true}:{active:boolean;l
     {labels&&<Text font={LABEL_FONT} position={[0,1.25,0]} fontSize={.22} color={active?'#e78b75':'#c2cdd6'} anchorX="center">{active?'FAN 03 FAILED':'FAN 03'}</Text>}
   </group>
 }
+/* M11 wall waypoints and infrastructure */

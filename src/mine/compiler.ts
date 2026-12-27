@@ -162,7 +162,67 @@ function mergeEdges(edges:Boundary[]):Boundary[]{
   return result
 }
 /** Sweep union: tessellate the floor once and emit only exterior edges (including holes). */
-export function joinGeometry(project:MineProject,footprints=mineFootprints(project)):JoinedGeometry{
+// M11: openings are attached to waypoints in world coordinates, not to a wall mesh index.
+// Walk only the same continuous wall; stop at corners, ambiguous junctions and existing portals.
+const portalDot=(a:Boundary,b:Boundary)=>dot(sub(a.b,a.a),sub(b.b,b.a))/(mag(sub(a.b,a.a))*mag(sub(b.b,b.a)))
+function portalNearest(walls:readonly Boundary[],point:PlanXY,tolerance:number){
+  let best:{edge:number;t:number;point:PlanXY;distance:number}|undefined
+  for(let i=0;i<walls.length;i++){
+    const e=walls[i],d=sub(e.b,e.a),ll=dot(d,d);if(ll<EPS*EPS)continue
+    const t=Math.max(0,Math.min(1,dot(sub(point,e.a),d)/ll)),p=lerp(e.a,e.b,t),distance=mag(sub(p,point))
+    if(distance<=tolerance&&(!best||distance<best.distance))best={edge:i,t,point:p,distance}
+  }
+  return best
+}
+function portalIntervals(walls:readonly Boundary[],edge:number,t:number,width:number):Map<number,[number,number][]>|undefined{
+  const cuts=new Map<number,[number,number][]>()
+  for(const direction of [-1,1] as const){
+    let i=edge,u=t,remaining=width/2
+    const seen=new Set<number>()
+    while(remaining>EPS){
+      if(seen.has(i))return;seen.add(i)
+      const e=walls[i],l=mag(sub(e.b,e.a));if(l<EPS)return
+      const take=Math.min(remaining,l*(direction===1?1-u:u)),v=u+direction*take/l
+      if(take>EPS){const ranges=cuts.get(i)??[];ranges.push([Math.min(u,v),Math.max(u,v)]);cuts.set(i,ranges)}
+      remaining-=take;if(remaining<=EPS)break
+      const endpoint=direction===1?e.b:e.a
+      const next=walls.map((w,j)=>({w,j})).filter(({w,j})=>j!==i&&mag(sub(direction===1?w.a:w.b,endpoint))<EPS)
+      if(next.length!==1||portalDot(e,next[0].w)<.75)return
+      i=next[0].j;u=direction===1?0:1
+    }
+  }
+  // A tiny closed wall loop must not be cut twice from opposite directions.
+  for(const ranges of cuts.values())if(ranges.length>1&&ranges[0][0]<ranges[1][1]-EPS&&ranges[1][0]<ranges[0][1]-EPS)return
+  return cuts
+}
+export function wallWaypointAnchor(project:MineProject,point:PlanXY,width=1.5,tolerance=.45):PlanXY|undefined{
+  if(!Number.isFinite(width)||width<.6||width>6)throw Error('Opening width must be between 0.6 and 6 units.')
+  if(!project.tunnels.length)return
+  const walls=joinGeometry(project,mineFootprints(project),false).walls,hit=portalNearest(walls,point,tolerance)
+  if(!hit)return
+  if(!portalIntervals(walls,hit.edge,hit.t,width))throw Error('Opening does not fit on this wall. Move away from a corner or portal, or reduce the width.')
+  return hit.point
+}
+function cutWaypointOpenings(project:MineProject,walls:Boundary[]):Boundary[]{
+  const cuts=new Map<number,[number,number][]>()
+  for(const n of project.waypoints){
+    if(n.openingWidth===undefined)continue
+    const hit=portalNearest(walls,xy(n.position),1e-4)
+    if(!hit)continue // Joining another tunnel may remove the original wall entirely.
+    const opening=portalIntervals(walls,hit.edge,hit.t,n.openingWidth)
+    if(!opening)continue // A geometry edit can shorten the wall; never cut a different wall.
+    for(const [i,ranges] of opening)cuts.set(i,[...(cuts.get(i)??[]),...ranges])
+  }
+  return walls.flatMap((edge,i)=>{
+    const ranges=cuts.get(i);if(!ranges)return [edge]
+    let start=0;const pieces:Boundary[]=[]
+    for(const [a,b] of ranges.sort((x,y)=>x[0]-y[0])){if(a>start+EPS)pieces.push({a:lerp(edge.a,edge.b,start),b:lerp(edge.a,edge.b,a),height:edge.height});start=Math.max(start,b)}
+    if(start<1-EPS)pieces.push({a:lerp(edge.a,edge.b,start),b:edge.b,height:edge.height})
+    return pieces
+  })
+}
+
+export function joinGeometry(project:MineProject,footprints=mineFootprints(project),withWaypoints=true):JoinedGeometry{
   const polyEdges=footprints.map(edgesOf),all=polyEdges.flat(),xs=all.map(e=>e.a[0]);
   for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const x=edgeCrossX(all[i],all[j]);if(x!==null)xs.push(x)}
   xs.sort((a,b)=>a-b);const events=xs.filter((x,i)=>i===0||x-xs[i-1]>EPS);check(events.length<=4096,'Too many overlapping junctions for preview.')
@@ -188,6 +248,8 @@ export function joinGeometry(project:MineProject,footprints=mineFootprints(proje
     }
     cuts=cuts.filter(([a,b])=>b>a+EPS).sort((a,b)=>a[0]-b[0]);let start=0;const pieces:Boundary[]=[];for(const [a,b] of cuts){if(a>start+EPS)pieces.push({a:lerp(edge.a,edge.b,start),b:lerp(edge.a,edge.b,a),height:edge.height});start=Math.max(start,b)}if(start<1-EPS)pieces.push({a:lerp(edge.a,edge.b,start),b:edge.b,height:edge.height});return pieces
   })
-  check(floor.length>0&&walls.length<=4096,'Joined floor or wall geometry exceeds preview limits.')
-  return {footprints,floor,boundary:merged,walls}
+  const finalWalls=withWaypoints?cutWaypointOpenings(project,walls):walls
+  check(floor.length>0&&finalWalls.length<=4096,'Joined floor or wall geometry exceeds preview limits.')
+  return {footprints,floor,boundary:merged,walls:finalWalls}
 }
+/* M11 wall waypoints and infrastructure */

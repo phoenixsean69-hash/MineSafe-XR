@@ -3,9 +3,9 @@ export type Vec3 = [number, number, number]
 export type MineLevel = { id: string; name: string; elevation: number }
 export type Tunnel = { id: string; name: string; levelId: string; from: Vec3; to: Vec3; width: number; height: number; profile: 'arched' | 'rectangular'; control?: Vec3; opening?: { side: -1 | 1; center: number; width: number } }
 export type Shaft = { id: string; name: string; fromLevelId: string; toLevelId: string; from: Vec3; to: Vec3; diameter: number }
-export type Waypoint = { id: string; name: string; levelId: string; position: Vec3 }
+export type Waypoint = { id: string; name: string; levelId: string; position: Vec3; openingWidth?: number }
 export type Connection = { id: string; from: string; to: string; route: 'approach' | 'primary' | 'alternate' }
-export type Equipment = { id: string; name: string; levelId: string; kind: 'loader' | 'fan' | 'refuge' | 'duct' | 'lamp'; position: Vec3; focusSize: number; axis?: 'x' | 'z'; length?: number; yaw?: number; scale?: Vec3 }
+export type Equipment = { id: string; name: string; levelId: string; kind: 'loader' | 'fan' | 'refuge' | 'duct' | 'lamp' | 'extinguisher' | 'pump' | 'electrical' | 'phone' | 'barricade' | 'sign'; position: Vec3; focusSize: number; axis?: 'x' | 'z'; length?: number; yaw?: number; scale?: Vec3 }
 export type HazardPlacement = { id: string; name: string; levelId: string; kind: 'fire' | 'rockfall' | 'ventilation'; position: Vec3; focusSize: number }
 export type SectionAction = 'acknowledge' | 'report' | 'reject' | 'refuge'
 export type SectionTraining = {
@@ -75,7 +75,7 @@ export function validateMineProject(value: unknown): MineProject {
     requireValue(Math.abs(from[1]-a.elevation)<EPS && Math.abs(to[1]-b.elevation)<EPS, 'Shaft elevations do not match levels')
     return {...named(r), fromLevelId:a.id, toLevelId:b.id, from, to, diameter:num(r.diameter,'shaft diameter',0.1,1000)}
   }), 'shaft')
-  const waypoints = unique(rows(p.waypoints,'waypoints').map(r => ({...named(r),levelId:level(r.levelId).id,position:vector(r.position,'waypoint position')})), 'waypoint')
+  const waypoints = unique(rows(p.waypoints,'waypoints').map(r => ({...named(r),levelId:level(r.levelId).id,position:vector(r.position,'waypoint position'),...(r.openingWidth===undefined?{}:{openingWidth:num(r.openingWidth,'wall opening width',.6,6)})})), 'waypoint')
   const nodeIds = new Set(waypoints.map(n=>n.id)), pairs = new Set<string>()
   const connections = unique(rows(p.connections,'connections').map(r => {
     const from=str(r.from,'route start'),to=str(r.to,'route end')
@@ -85,7 +85,7 @@ export function validateMineProject(value: unknown): MineProject {
     return {id:str(r.id,'connection ID'),from,to,route:choice(r.route,['approach','primary','alternate'] as const,'route type')}
   }), 'connection')
   const equipment = unique(rows(p.equipment,'equipment').map(r => {
-    const kind=choice(r.kind,['loader','fan','refuge','duct','lamp'] as const,'equipment kind')
+    const kind=choice(r.kind,['loader','fan','refuge','duct','lamp','extinguisher','pump','electrical','phone','barricade','sign'] as const,'equipment kind')
     const extra=kind==='duct'?{axis:choice(r.axis,['x','z'] as const,'duct axis'),length:num(r.length,'duct length',0.1,1000)}:{}
     const transform = {...(r.yaw===undefined?{}:{yaw:num(r.yaw,'equipment yaw',-Math.PI,Math.PI)}),...(r.scale===undefined?{}:{scale:vector(r.scale,'equipment scale').map(v=>num(v,'equipment scale',.1,10)) as Vec3})}
     return {...named(r),levelId:level(r.levelId).id,kind,position:vector(r.position,'equipment position'),focusSize:num(r.focusSize,'focus size',0.1,1000),...extra,...transform}
@@ -117,3 +117,4 @@ export function reachableWaypoints(project: MineProject, start: string, closed: 
   return seen
 }
 /* M08 context-aware configuration installed */
+/* M11 wall waypoints and infrastructure */

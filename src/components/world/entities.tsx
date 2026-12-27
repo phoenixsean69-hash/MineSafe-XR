@@ -86,6 +86,7 @@ export function Refuge({position,viewStyle='solid',label='REFUGE 2'}:{position:V
   const w=viewStyle==='wireframe'
   return <group position={position}>
     <Block p={[0,-.87,0]} s={[2.25,.20,1.43]} c="#303940" surface="weathered" bevel={.015} w={w}/>
+    {[-.47,.47].map(z=><Block key={z} p={[0,-1.045,z]} s={[2.10,.15,.23]} c="#596168" surface="weathered" bevel={.009} w={w}/>)}
     <GeneratedMesh shapeKey="refuge-shell" make={()=>loft([chamferRing(-1.06,-.88,.87,.59,.08),chamferRing(-.98,-.965,.965,.66,.09),chamferRing(.98,-.965,.965,.66,.09),chamferRing(1.06,-.88,.87,.59,.08)])} color="#b1b6b6" surface="paint" wireframe={w}/>
     <Block p={[0,.99,0]} s={[1.96,.14,1.21]} c="#81898e" surface="steel" bevel={.015} w={w}/>
     {[-.96,.96].map(x=><Block key={x} p={[x,0,.69]} s={[.10,1.90,.09]} c="#5b666e" surface="steel" bevel={.015} w={w}/>)}
@@ -108,3 +109,4 @@ export function Refuge({position,viewStyle='solid',label='REFUGE 2'}:{position:V
     <Block p={[0,-.86,.90]} s={[1.0,.12,.38]} c="#858e91" surface="tread" bevel={.015} w={w}/>
   </group>
 }
+/* M11 wall waypoints and infrastructure */

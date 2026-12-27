@@ -1,10 +1,10 @@
 import type { Connection, Equipment, HazardPlacement, MineProject, Vec3, Waypoint } from './project'
-import { mineFootprints, pointOnJoinedFloor, routeOnJoinedFloors } from './compiler'
+import { mineFootprints, pointOnJoinedFloor, routeOnJoinedFloors, wallWaypointAnchor } from './compiler'
 export type PlaceKind = Equipment['kind'] | HazardPlacement['kind'] | 'waypoint' | 'connection'
 export type PointKind = Exclude<PlaceKind,'connection'>
 export type SceneObject = {category:'equipment';value:Equipment} | {category:'node';value:Waypoint} | {category:'hazard';value:HazardPlacement} | {category:'edge';value:Connection}
 export const PLACE_OPTIONS: readonly {kind:PlaceKind;label:string;group:string}[] = [
-  {kind:'loader',label:'LHD loader',group:'Equipment'}, {kind:'fan',label:'Ventilation fan',group:'Equipment'}, {kind:'refuge',label:'Refuge chamber',group:'Equipment'}, {kind:'duct',label:'Ventilation duct',group:'Equipment'}, {kind:'lamp',label:'Mine lamp',group:'Lighting'}, {kind:'waypoint',label:'Waypoint',group:'Navigation'}, {kind:'connection',label:'Route connection',group:'Navigation'}, {kind:'fire',label:'Fire placement',group:'Hazards'}, {kind:'rockfall',label:'Fall of ground',group:'Hazards'}, {kind:'ventilation',label:'Ventilation loss',group:'Hazards'},
+  {kind:'loader',label:'LHD loader',group:'Equipment'}, {kind:'fan',label:'Ventilation fan',group:'Equipment'}, {kind:'refuge',label:'Refuge chamber',group:'Equipment'}, {kind:'duct',label:'Ventilation duct',group:'Equipment'}, {kind:'lamp',label:'Mine lamp',group:'Lighting'}, {kind:'extinguisher',label:'Fire extinguisher',group:'Equipment'}, {kind:'pump',label:'Dewatering pump',group:'Equipment'}, {kind:'electrical',label:'Electrical cabinet',group:'Equipment'}, {kind:'phone',label:'Emergency telephone',group:'Equipment'}, {kind:'barricade',label:'Safety barricade',group:'Equipment'}, {kind:'sign',label:'Refuge route sign',group:'Equipment'}, {kind:'waypoint',label:'Waypoint / wall opening',group:'Navigation'}, {kind:'connection',label:'Route connection',group:'Navigation'}, {kind:'fire',label:'Fire placement',group:'Hazards'}, {kind:'rockfall',label:'Fall of ground',group:'Hazards'}, {kind:'ventilation',label:'Ventilation loss',group:'Hazards'},
 ]
 const labelFor=(kind:PlaceKind)=>PLACE_OPTIONS.find(o=>o.kind===kind)?.label??kind
 export function numberText(n:number):string {return String(Number(n.toFixed(3)))}
@@ -38,13 +38,15 @@ function checkRoute(p:MineProject,e:Connection) {
   if(!routeOnJoinedFloors(mineFootprints(p),xy(a.position),xy(b.position)))throw Error('Route leaves the tunnel floor. Add intermediate waypoints around bends.')
 }
 export function addPointObject(p:MineProject,kind:PointKind,id:string,point:[number,number]):string {
-  const level=p.levels[0], matches=mineFootprints(p).filter(f=>pointOnJoinedFloor([f],point))
+  const level=p.levels[0], anchor=kind==='waypoint'?wallWaypointAnchor(p,point):undefined
+  if(anchor)point=anchor
+  const matches=mineFootprints(p).filter(f=>pointOnJoinedFloor([f],point))
   if(!matches.length)throw Error('Click inside a tunnel floor to place the object.')
   const h=Math.max(...matches.map(f=>f.height)),name=labelFor(kind)
   const at=(offset:number):Vec3=>[point[0],level.elevation+Math.min(offset,h),point[1]]
   if(kind==='waypoint'){
     if(p.waypoints.length>=200)throw Error('Maximum 200 waypoints.')
-    p.waypoints.push({id,name:'Waypoint '+(p.waypoints.length+1),levelId:level.id,position:at(0)});return 'node:'+id
+    p.waypoints.push({id,name:(anchor?'Opening ':'Waypoint ')+(p.waypoints.length+1),levelId:level.id,position:at(0),...(anchor?{openingWidth:1.5}:{})});return 'node:'+id
   }
   if(kind==='fire'||kind==='rockfall'||kind==='ventilation'){
     if(p.hazards.length>=32)throw Error('Maximum 32 hazard placements.')
@@ -52,7 +54,7 @@ export function addPointObject(p:MineProject,kind:PointKind,id:string,point:[num
   }
   if(p.equipment.length>=64)throw Error('Maximum 64 equipment and lighting objects.')
   const offset=kind==='lamp'?h-.25:kind==='duct'?h-.65:kind==='refuge'?1.12:kind==='fan'?1.2:0
-  const e:Equipment={id,name,kind,levelId:level.id,position:at(Math.max(0,offset)),focusSize:kind==='loader'?4:kind==='refuge'?3:kind==='lamp'?1:2}
+  const e:Equipment={id,name,kind,levelId:level.id,position:at(Math.max(0,offset)),focusSize:kind==='loader'?4:kind==='refuge'?3:kind==='lamp'||kind==='extinguisher'?1:kind==='barricade'?2:2}
   if(kind==='duct'){e.axis='x';e.length=2;e.focusSize=2}
   p.equipment.push(e);return 'equipment:'+id
 }
@@ -66,6 +68,17 @@ export function updateObject(p:MineProject,obj:SceneObject):void {
     checkRoute(p,value);const i=p.connections.findIndex(e=>e.id===value.id);if(i<0)throw Error('Route not found.');p.connections[i]=value;return
   }
   if(!value.name.trim())throw Error('Enter an object name.')
+  if(category==='node'){
+    const old=p.waypoints.find(n=>n.id===value.id)
+    if(!old)throw Error('Waypoint not found.')
+    const moved=old===value||value.position.some((v,i)=>Math.abs(v-old.position[i])>1e-6)
+    if(moved||value.openingWidth!==old.openingWidth){
+      const width=value.openingWidth??1.5,anchor=wallWaypointAnchor(p,xy(value.position),width)
+      if(anchor){value.position=[anchor[0],value.position[1],anchor[1]];value.openingWidth=width}
+      else if(moved)delete value.openingWidth
+      else if(value.openingWidth!==undefined)throw Error('Move this opening onto a valid wall before resizing it.')
+    }
+  }
   checkPoint(p,value.position,value.levelId,category==='node')
   if(category==='equipment'){
     if(value.kind==='duct'&&(!Number.isFinite(value.length)||value.length!<.1||value.length!>160))throw Error('Duct length must be between 0.1 and 160 units.')
@@ -89,3 +102,4 @@ export function removeObject(p:MineProject,id:string,cascade=false):void {
     p.waypoints=p.waypoints.filter(e=>e.id!==obj.value.id)
   }
 }
+/* M11 wall waypoints and infrastructure */

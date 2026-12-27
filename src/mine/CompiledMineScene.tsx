@@ -7,6 +7,7 @@ import * as THREE from 'three'
 import type { CameraMode, ViewStyle } from '../types'
 import { VentDuct, Lamp } from '../components/world/environment'
 import { Loader, Refuge } from '../components/world/entities'
+import { Infrastructure } from '../components/world/Infrastructure'
 import { VentilationHazard } from '../components/world/hazards'
 import { useMineCamera } from '../components/world/useMineCamera'
 import { isAxisView, isOrtho, type MineView } from '../components/world/viewMath'
@@ -55,9 +56,10 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
         {e.kind==='lamp'&&<Lamp position={[0,0,0]}/>}
         {e.kind==='duct'&&<VentDuct start={[0,0,0]} length={e.length!} axis={e.axis}/>}
         {e.kind==='fan'&&<group position={[0,-1.2,4.8]}><VentilationHazard active={false} labels={false} animate={false}/></group>}
+        {e.kind!=='loader'&&e.kind!=='refuge'&&e.kind!=='lamp'&&e.kind!=='duct'&&e.kind!=='fan'&&<Infrastructure kind={e.kind}/>}
         </SelectionEdges></SceneGizmo>)}
       {mine.project.waypoints.map(n=><SceneGizmo key={'node:'+n.id} target={{id:'node:'+n.id,kind:'point',position:n.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('node:'+n.id)} flat><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('node:'+n.id):undefined}>
-        <mesh position={[0,.15,0]}><cylinderGeometry args={[.13,.13,.12,12]}/><meshBasicMaterial color="#8db9dc" wireframe={wireframe}/></mesh>
+        <mesh position={[0,.15,0]}><cylinderGeometry args={[.13,.13,.12,16]}/><meshBasicMaterial color={n.openingWidth===undefined?"#8db9dc":"#b8ac86"} wireframe={wireframe}/></mesh>
         {showLabels&&<Html position={[0,.5,0]} center><span className="sys-world-label">{n.name}</span></Html>}
       </SelectionEdges></SceneGizmo>)}
       {mine.routes.filter(e=>showRoutes||e.id===selectedRouteId).map(e=><Line key={e.id} points={[e.from,e.to].map(p=>[p[0],p[1]+.27,p[2]] as Vec3)} color={e.id===selectedRouteId?SELECTION_ORANGE:e.route==='alternate'?'#8db9dc':'#d4b75f'} lineWidth={e.id===selectedRouteId?5:2} onClick={onObjectSelect?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();onObjectSelect('edge:'+e.id)}:undefined}/>)}
@@ -84,3 +86,4 @@ export function CompiledMineScene(props:Props){
   const gizmo=props.gizmo?{...props.gizmo,onBusy:(value:boolean)=>{busy.current=value;if(!value)lastEnd.current=performance.now();props.gizmo?.onBusy(value)}}:undefined
   return <div className="mine-scene"><Canvas onPointerMissed={event=>{if(event.button===0)pick?.(null)}} camera={initialCamera} shadows={props.quality==='detail'} dpr={props.quality==='performance'?1:[1,1.5]} gl={{antialias:true}} fallback={<div className="scene-loading">The 3D preview requires WebGL.</div>}><Suspense fallback={null}><MineGeometry {...props} onObjectSelect={pick} gizmo={gizmo}/></Suspense></Canvas></div>
 }
+/* M11 wall waypoints and infrastructure */
