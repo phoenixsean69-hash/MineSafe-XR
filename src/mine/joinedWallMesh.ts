@@ -49,6 +49,16 @@ function field(x:number,z:number,y:number) {
   const layer=(k:number)=>lerp(lerp(hash(a,b,k),hash(a+1,b,k),u),lerp(hash(a,b+1,k),hash(a+1,b+1,k),u),v)
   return lerp(layer(c),layer(c+1),w)
 }
+// M09B: low-resolution geometry sample of the supplied Rock Face 03 height map.
+// Averaged from the original 16-bit map; periodic bilinear lookup, no network or GPU readback.
+const rockHeightAlphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_'
+const rockHeightGrid = "acrsnihjdcgaWZbkpnkonqreYVZcmoopbeejggaUWbXZbaYUgqmieLGGFMKCAAJZgZhkhiiggkhbbcXblmlmpstmZaYYdgehffhkiceiikhgecbbjnjebMHELPOINLOefacdcjmklpmaaXLNWbhjlppiXUVadbbcffjnoowxqruttrhaXcldbMJMNOLMKIKedXacYhpponjZWOFDGFPUXZaSUWababdfghmqtvz-xvz_xujaXcjfYLIMHLLQJJDMUXWXZcmppngYWQLHCFOMNOMMVZbdggghoqtttwy___--xvoghebYSIHDEIMTTPNJHYidbgkgsvmdSSUOHLVKNPOQVWceklmquuttv_______zwlqmkbVOHGACJMMMTPNHSljilhTcplfUKOQNPRJPTRVYVZdnoouxvuz_________ynsnmbVLHEEBHNWQMMLSbqlimmhZigfYTQNSVWSUUSYWVabdqswxvv______----zpnimdTKHDFDFPYYSQKbnqqpqqqjjjfdbXVVXVVWWUYYYbdbhu_-yx-_____z-zyzukgedUNFCDEDJZfcYVhptzysrgjkjirhdaebVYZaaXXZccgfn-___________zzz-pkcbaZICBDEDQehcfksu__wwneggn_rfiicaflhfbWWbehmnsz______________uphgecRB89BDHbddipwwy_xwwjghnzrkoobZcfjnjfbcglspnu______________-viigccZ8228IWVYcmwzxwyuoifikuqnnkbXZchnkjgcenvwurwx____________-trjmehgJ014C1ERdgqw-tuvrkkpnrroohaWZcggfggednw___vsyz__________vqporeibC002B00DYafowyxvpkoqorquwngcfjadceggcjry___zvx__________vqruunjgS000B006QXcptvxsrmqstrswztpsz_rfehfehosx_____xz_____zz__uutqnqjgU4006006NVdnrrqvxqpqmkqtzzvy___vrokijxsu-____-xz-zzyy-__qostpoljU7000008GTVfnmorosmichot___z____yrjhmyxqwy___zxzyuttv___uquuuqkhX70000698LUdfhlknnmYYfpv________slpqruvutwz_xrrwvqmorv___vrorpfZWG410099AIVagmmkiklkcjty___y____pmsssruxtvzzullprojhkt__zrmkliYVWH330088AANYhlmlnlosnpt-_ril___zqxusrpuwvrtunghjmnkjfqvwtmjhhbKGC100009A86JZjkoqsssusou_xhgh-_yutxyzstxxxspniecejjfdfonpniiggbG7101000DB8AEVjqrx-zwvyuwyffffxxvsry__vvy__voieaZXadbYgqolheeeebR9003000D7DAFYhqsvx-z___tjbbchuxrrr-__y____ukcbXVSRWWXbhkhcbcbcaXK202000B68JFbptwvwz____-eXXZgrsops-__-____lgbXWSRORVYXadccaaaZWSK500003E43BIhsvxz_____-ugWWVaqnosx--y____xedZXTRNLLQUSUXVXXWUUQNIE90003B60LPmstxyyuopricXQNXtnltzy-ysu___mZVVVOMKJKJMPTUUWYWRONMLE90000579PUbedkieZTSQQSROJb_sjrtrvrimsuxaTVUUOHHHHIINRWZYYVSOMMME4000047NMWYeZbcaOKMMNORRNi_vqqolsphjkoqRNNQQFCBEDEIMPXYUQOOONLKJ300000ALXVfcSOMGDEQYRORTVnyvuvnmqojjlniRQUQPLG6BDGJMOQTUQMLMMJFB3002402NRQWMLGD96BMRPOTUemusrqqmrrkklmbXUSONKQHCEFJNNNLOPMKKJGD70000000GPOPMGCCBBGOQPOQSjnqqooolvpmnmlZZYRLIINOGGHMMLLJKLKLLJED50000000HLNQPG88CGOPOOOPSfmnoqqolsqooogVWWTNIGIHFHIMLLMMLKLMLIFB3000000CJIOPOMGCDEKLKLOPTalqospqqtzupsfWXWSMGEDBHFIKLNMMKJJJOLHD5000000BJIKPRVPLJKMKLONNOWkrwvsvwx_qhcVVRUSMFB88JLEHLNMLJJJILMJF9000000BIHKNVYWQNPQTVQNKLUlu__u_socNRVWWQPSMFA96EJCDILNNLIHIJIJF40000008HIHMSUUSNPSaYROIIcot__ulaTROQVVVYPOPKE78DFGCCEIJMJIHHFEC40000006HFFIMPRURSVaYWSNLaqutplfWSQPORVTNLRUOG76ACFI879AFIFFECB900000003FFDEKNRXbUQXYXQPQSbehfebUMLMMMPRMGMTRMF99AFGFCEFEFGEDA9B00000000E89FLNQVaWNRUROPRUUVVXZVSMKLNLPPLHNROOPHD9EFFC9BAAB8A97C00000000A55GLMINSWIMMJLOSUVUTVWTSSJJONPMKILMLLLJHFEHGFA789A4697G00000002A12BMNJFKQLKLJKMPVUSVYXTTSONOPSPLGHHKJHGHFEIJHE868512339000028036238LOKJKOMSQPPMLPRSTVdcXWVOPQTROFBEKJGGFFGHJJHF76112004300005262BGJQNLONQXieSPLJKKMRUbgeeeWPQQPPNIFFHFEFHMOOIMTD8100102000000066UPVYRQPTQXigQNGHJJLOVcgfgfcQMMONOMQJFHGHJOUTLQTQD52125000000007KZPQONMQXTPTOHILFIOOMZhhfdeaKKNNOPOQTJJIIIJPQMSVSKA4240010050208VbVKSYZOWWNNSUNDHKSVTXeaddZTKGLLNQQTWTOJHIILONVXRLL772011100000AZYWUTXYXSaTRWZaLGQTXZdgVWVVUPGDFPTRRPPRQGILLOQSSRONF102430340005QPdbVQPRTTRQTQSVQRTUWfaOXUacaUOFMQGJIFGMOIKLMONPPMKI90001103100ANVmmhWOQQNNQVPOQOLROMLLQWafgeaUMMTHHOFBAIMKLGKJMRQMNM4013230005HPVkntZWRQPSRWWRSOOPGADLQVVZcbZYWROEDHHFAFGFMKHJMTNMOPB00111222BLPReoylZXaZYTSVVUUWTQPHIKPUTYaZZXRLD9HOLKMJEDFJFJIHGJND00032766EIKSbfkijlkZZSRUUVUWZVOHJDAIPPPMTTNKD7CPNPROIBBIHEEDCCD5000364BDENGUWUSbhlgXUMMPVWXVZddWRYXXUGB9XbXPGCAHLPUSKDEJJMMHC700006A86849GJRUPJPbjfYWPJMTVXYcinmabehiSOJITQSUTKJIKQSJFIOOMMI900039C99979AAFbWPHNZjmcOPMMQVZahnnkjhjqojYYZMGLUZTQKIOMKGMVOKLJC0067BC889879BJeaNHJRfieWKOPSXWahookmoptrmfaWSRPTehbcWXSQRKIIGFGGHB97ACDB766ADThcNHIRdgeZVPQTWWYdmqnlnrsrmicYYYaeejhifWSVZWQGHJKKJG777DGB9469HZgfQCHVikefdXSVVUWYhponknqpkhdffcfgikkkhdYZaYXVTQOLKK8CCFD6E9EHIPOVLFGXjhhjgcVVSTYWZlmljikhgfiljjjikklmjggdYXaZYUQLJIAEFBC3AADNUORLHJRbggkiggbRSVWUTaffgfeehmospnkknloomouneddbaZTPKGCEIIE17IALZXQShZghghhgllcPTZaYRUaabbbbkljllmkloiffkrtuojdabWVUOOKMOIA70CBDTWRYmkjhflkqplbTXdjmhWbbfaXbihihggbffVQKQZknjfcbbTWYYfWJIKH85CB7JVUbmqplmnhkjdWWbjomjfgnpbWWbfkmnfNSdgZaUSUaYXXWUQYnhidNMLKHBBH6AR"
+function rockHeight(u:number,v:number) {
+  const x=(u-Math.floor(u))*64,y=(v-Math.floor(v))*64
+  const a=Math.floor(x),b=Math.floor(y),s=x-a,t=y-b
+  const at=(i:number,j:number)=>rockHeightAlphabet.indexOf(rockHeightGrid[((j+64)%64)*64+(i+64)%64])/63
+  return lerp(lerp(at(a,b),at(a+1,b),s),lerp(at(a,b+1),at(a+1,b+1),s),t)
+}
 type Station = {x:number;z:number;dx:number;dz:number;top:number;u:number}
 
 /** Visual-only rock shell. Floor footprints, navigation and dimensions are unchanged.
@@ -60,10 +70,10 @@ export function buildJoinedWallMesh(walls:readonly Boundary[],elevation:number,q
   const positions:number[]=[],uvs:number[]=[],base:number[]=[],upper:number[]=[],cutCap:number[]=[],topCap:number[]=[]
   const rails:WallRails[]=walls.map(()=>({base:[],upper:[]}))
   const seamPairs:[number,number][]=[]
-  const baseRows=quality==='detail'?4:3,upperRows=quality==='detail'?14:8,rows=baseRows+upperRows
+  const baseRows=quality==='detail'?6:4,upperRows=quality==='detail'?26:15,rows=baseRows+upperRows
   const totalLength=walls.reduce((sum,e)=>sum+length(e),0)
   // Bound the visual sampling density for large plans without losing corners.
-  const step=Math.max(quality==='detail'?.28:.46,totalLength/(quality==='detail'?4500:2800))
+  const step=Math.max(quality==='detail'?.12:.24,totalLength/(quality==='detail'?4400:1900))
   let stations=0,endCaps=0
   const vertex=(p:Vec3,u:number,v:number)=>{const i=positions.length/3;positions.push(...p);uvs.push(u,v);return i}
   const point=(i:number):Vec3=>[positions[3*i],positions[3*i+1],positions[3*i+2]]
@@ -96,9 +106,15 @@ export function buildJoinedWallMesh(walls:readonly Boundary[],elevation:number,q
     const ring=(s:Station,outer:boolean)=>Array.from({length:rows+1},(_,j)=>{
       const frac=j<=baseRows?0:(j-baseRows)/upperRows
       const h=j<baseRows?lerp(BOTTOM,0,j/(baseRows-1)):j===baseRows?CUT:lerp(CUT,s.top,frac)
-      const broad=field(s.x*1.2,s.z*1.2,h*1.4),fine=field(s.x*3.5,s.z*3.5,h*3.5)
+      // Low frequencies form ledges; the height map and ridged noise break up the faces.
+      const broad=field(s.x*.85,s.z*.85,h*.92),medium=field(s.x*2.0,s.z*2.0,h*2.35)
+      const fine=field(s.x*4.0,s.z*4.0,h*4.2)
+      const ridge=1-Math.abs(2*medium-1)
+      const ax=Math.abs(s.dx),az=Math.abs(s.dz),blend=ax/(ax+az||1)
+      const tex=lerp(rockHeight(s.x/2,-(h+elevation)/2),rockHeight(s.z/2,-(h+elevation)/2),blend)
       const mask=smooth(Math.abs(h)/.3)*smooth((h-BOTTOM)/.28)
-      const relief=(.045+.10*broad+.055*fine)*mask
+      // Recess into the surrounding rock only: keep the designed floor envelope clear.
+      const relief=(.012+.50*(.42*broad*broad+.28*tex*tex+.22*ridge*ridge+.08*fine))*mask
       const thickness=.28+.06*broad
       const lateral=outer?thickness+relief:relief
       const y=elevation+h+frac*frac*.07*(field(s.x*2,s.z*2,h)-.5)

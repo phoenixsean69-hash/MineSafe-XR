@@ -1,0 +1,5 @@
+Rocks Ground 02, Poly Haven (CC0): https://polyhaven.com/a/rocks_ground_02
+Derived from user-supplied ZIP colour and roughness maps, resized to 512px JPEG.
+Rock Face 03, Poly Haven (CC0): https://polyhaven.com/a/rock_face_03
+Height sample derived from the supplied 16-bit PNG.
+License: https://polyhaven.com/license

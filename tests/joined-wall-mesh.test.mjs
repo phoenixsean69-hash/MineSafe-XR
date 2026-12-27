@@ -29,3 +29,19 @@ test('manual openings and disconnected islands are not bridged',()=>{const p=min
 test('selected outlines clip the actual surface rails and wall picking maps to the boundary',()=>{const e=edge([0,0],[10,0]),m=buildJoinedWallMesh([e],0);const lines=joinedWallSelection(m.rails[0].upper,[[.2,.7]]);assert.equal(lines.length,4);for(const l of lines){close(l[0][0],2);close(l.at(-1)[0],7)}assert.deepEqual(nearestWallPoint([e],[5,-.4]),[5,0])})
 test('mesh quality is deterministic, detail adds samples, and indexing reuses vertices',()=>{const w=[edge([0,0],[30,0])],a=buildJoinedWallMesh(w,0),b=buildJoinedWallMesh(w,0),c=buildJoinedWallMesh(w,0,'detail');assert.deepEqual(a.positions,b.positions);assert.deepEqual(a.upper,b.upper);assert.ok(c.stations>a.stations);assert.ok((a.base.length+a.upper.length)>a.positions.length/3*3);verify(c)})
 test('large supported layouts stay within a bounded vertex budget',()=>{const p=mine(Array.from({length:12},(_,i)=>[[0,i*9],[50,i*9]])),g=compileMine(p).joined;const m=buildJoinedWallMesh(g.walls,0);verify(m);assert.ok(m.positions.length/3<100000,`vertices: ${m.positions.length/3}`)})
+
+test('M09B interior relief has physical depth without entering the designed floor',()=>{
+ const m=buildJoinedWallMesh([edge([0,0],[12,0])],0,'detail');verify(m)
+ // Straight boundary outward direction is -Z. Inner surface has outward recesses.
+ const ids=new Set(m.upper);const relief=[]
+ for(const i of ids){const x=m.positions[3*i],y=m.positions[3*i+1],z=m.positions[3*i+2],nz=m.normals[3*i+2];assert.ok(z<=1e-6,'Wall crosses the floor boundary');if(x>2&&x<10&&y>1&&y<3&&nz>.45)relief.push(-z)}
+ assert.ok(relief.length>100);const variation=Math.max(...relief)-Math.min(...relief);assert.ok(variation>.20,`Relief variation ${variation}`)
+})
+test('M09B detail increases horizontal and vertical tessellation on a small section',()=>{
+ const w=[edge([0,0],[12,0])],a=buildJoinedWallMesh(w,0),b=buildJoinedWallMesh(w,0,'detail');
+ assert.ok(a.stations>=50);assert.ok(b.stations>=100);assert.ok(b.upper.length>a.upper.length*2);verify(a);verify(b)
+})
+test('M09B height map and relief stay deterministic on a curved connected boundary',()=>{
+ const w=compileMine(mine([[[0,0],[20,0],[10,4]]])).joined.walls;
+ const a=buildJoinedWallMesh(w,0,'detail'),b=buildJoinedWallMesh(w,0,'detail');assert.deepEqual(a.positions,b.positions);assert.deepEqual(a.normals,b.normals);verify(a)
+})

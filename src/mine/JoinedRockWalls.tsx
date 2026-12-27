@@ -3,7 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { Line } from '@react-three/drei'
 import * as THREE from 'three'
 import type { ViewStyle } from '../types'
-import { MineSurfaceMaterial } from '../components/world/surfaceMaterials'
+import { ProceduralRockMaterial } from './ProceduralRockMaterial'
 import { SELECTION_ORANGE } from '../components/world/SelectionEdges'
 import { selectionClick } from './selectionMath'
 import type { Boundary, PlanXY } from './compiler'
@@ -42,7 +42,7 @@ export function JoinedRockWalls({walls,elevation,quality,viewStyle,wallMode,sele
   }
   const wireframe=viewStyle==='wireframe'
   const surface=(index:number)=><mesh key={index} geometry={geometries[index]} receiveShadow>
-    {viewStyle==='rendered'?<MineSurfaceMaterial surface="rock"/>:<meshStandardMaterial color="#4e5963" roughness={.98} wireframe={wireframe} side={THREE.DoubleSide}/>}
+    {viewStyle==='rendered'?<ProceduralRockMaterial/>:<meshStandardMaterial color="#4e5963" roughness={.98} wireframe={wireframe} side={THREE.DoubleSide}/>}
   </mesh>
   if(!data.positions.length)return null
   return <group onClick={onPick?pick:undefined}>
