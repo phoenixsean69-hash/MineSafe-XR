@@ -1433,3 +1433,28 @@
 .debrief-workspace-v1 .mxr-wb-replay>.editor-header{min-height:32px;}
 
 .debrief-workspace-v1 .mxr-wb-error{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;}
+
+/* M14B compact Debrief toolbar */
+.system-app .sys-debrief.mxr-debrief-compact{grid-template-rows:minmax(0,1fr);}
+.debrief-workspace-v1 .debrief-plan-section{grid-template-rows:34px minmax(0,1fr);}
+.debrief-workspace-v1 .debrief-plan-section>.editor-header.mxr-compact-toolbar{height:34px;min-height:34px;}
+.debrief-workspace-v1 .mxr-compact-toolbar{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-width:0;padding:2px 7px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;background:#293138;border-bottom:1px solid #485159;}
+.debrief-workspace-v1 .mxr-wb-header.mxr-compact-toolbar{height:34px;min-height:34px;}
+.debrief-workspace-v1 .mxr-wb-tools{min-width:max-content;gap:6px;}
+.debrief-workspace-v1 .mxr-wb-tools .debrief-replay-time{margin-right:0;}
+.debrief-workspace-v1 .mxr-compact-title{flex:0 1 auto;min-width:75px;max-width:190px;overflow:hidden;text-overflow:ellipsis;color:#d6e0e8;font-size:12px;font-weight:500;}
+.debrief-workspace-v1 .mxr-toolbar-spacer{flex:1 0 4px;}
+.debrief-workspace-v1 .mxr-plan-tool-host{display:flex;align-items:center;flex:0 0 auto;min-width:0;}
+.debrief-workspace-v1 .mxr-plan-tool-host[hidden]{display:none!important;}
+.debrief-workspace-v1 .mxr-compact-record-actions{display:flex;align-items:center;gap:2px;flex:0 0 auto;}
+.system-app .debrief-workspace-v1 .mxr-compact-toolbar .debrief-section-selector select{width:clamp(145px,15vw,215px);height:26px;min-height:0;}
+.debrief-workspace-v1 .mxr-plan-tools{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
+.debrief-workspace-v1 .mxr-plan-tool-group{display:flex;align-items:center;gap:2px;padding-inline-start:4px;border-inline-start:1px solid #485159;}
+.app-shell.system-app .debrief-workspace-v1 :is(.mxr-plan-tool-group>button,button.mxr-compact-icon){display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:27px;min-height:0;padding:0;border:1px solid transparent;border-radius:0;box-shadow:none;background:transparent;color:#aebfc9;cursor:pointer;}
+.app-shell.system-app .debrief-workspace-v1 :is(.mxr-plan-tool-group>button,button.mxr-compact-icon):hover{background:#35414b;color:#f1f6fa;}
+.app-shell.system-app .debrief-workspace-v1 :is(.mxr-plan-tool-group>button,button.mxr-compact-icon)[aria-pressed=true]{background:#46647b;color:#f1f6fa;border-color:#66879d;}
+.app-shell.system-app .debrief-workspace-v1 :is(.mxr-plan-tool-group>button,button.mxr-compact-icon):focus-visible{outline:2px solid #8db9dc;outline-offset:-2px;}
+.debrief-workspace-v1 .review-plan.review-plan-external-toolbar{grid-template-rows:minmax(0,1fr) auto;}
+.debrief-workspace-v1 .review-plan.review-plan-analysis.review-plan-external-toolbar{grid-template-rows:minmax(0,1fr) auto auto;}
+.debrief-workspace-v1 .mxr-wb-layout .mxr-wb-select select{height:25px;min-height:0;max-width:150px;}
+.debrief-workspace-v1 .mxr-wb-error>.editor-header{overflow-x:auto;white-space:nowrap;}

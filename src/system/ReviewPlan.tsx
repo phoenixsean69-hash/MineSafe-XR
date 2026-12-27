@@ -3,12 +3,13 @@ import { footprintPath, planPath, pointOnJoinedFloor, tunnelLength, tunnelPath, 
 import { wheelFactor, zoomPlan } from '../mine/planZoom'
 import { displayLength, nicePlanStep, planDistance, reviewPlanBounds } from './planMath'
 import type { Point } from './types'
-import { Button } from './ui'
+import { createPortal } from 'react-dom'
+import { Ruler, Grid2X2, Route, Tag, List, EyeOff, Scan, MoveHorizontal } from 'lucide-react'
 import { HEAT_MODES, HEAT_COLORS, heatCells, heatValue, heatColor, type HeatMode, type ReplayTrack } from './replayAnalysis'
 
 export type ReviewTrace = { position:Point; trail:Point[]; label?:string; routes: {id:string; blocked:boolean; alternate:boolean}[]; activeHazard?:string; track?:ReplayTrack; time?:number }
-type Props={mine:CompiledMine; trace?:ReviewTrace; selected?:string|null; onSelect?:(id:string)=>void; source:string}
-export function ReviewPlan({mine,trace,selected,onSelect,source}:Props){
+type Props={mine:CompiledMine; trace?:ReviewTrace; selected?:string|null; onSelect?:(id:string)=>void; source:string; toolbarHost?:HTMLElement|null}
+export function ReviewPlan({mine,trace,selected,onSelect,source,toolbarHost}:Props){
   const fit=useMemo(()=>reviewPlanBounds(mine),[mine])
   const [box,setBox]=useState(fit),[size,setSize]=useState([800,500]),[grid,setGrid]=useState(false),[labels,setLabels]=useState<'essential'|'all'|'off'>('essential'),[routes,setRoutes]=useState(true),[dimensions,setDimensions]=useState(false)
   const [heatMode,setHeatMode]=useState<HeatMode|'off'>(trace?.track?.available?'time':'off'),[heatScope,setHeatScope]=useState<'full'|'cursor'>('full'),[resolution,setResolution]=useState(1)
@@ -37,7 +38,7 @@ export function ReviewPlan({mine,trace,selected,onSelect,source}:Props){
   type MapLabel = {id:string; p:PlanXY; text:string; color?:string; priority:number}
   const candidates:MapLabel[]=[]
   const addLabel=(id:string,p:PlanXY,text:string,essential=false,color?:string)=>{
-    if(selected===id || (labels==='all') || (labels==='essential'&&essential))
+    if(labels!=='off' && (selected===id || labels==='all' || (labels==='essential'&&essential)))
       candidates.push({id,p,text,color,priority:selected===id?0:essential?1:2})
   }
   for(const e of mine.project.equipment)addLabel('equipment:'+e.id,[e.position[0],e.position[2]],e.name,e.kind==='refuge','#b8c9c1')
@@ -57,16 +58,26 @@ export function ReviewPlan({mine,trace,selected,onSelect,source}:Props){
     return []
   })
   const toggleMeasure=()=>{setMeasure(v=>!v);setA(null);setB(null)}
-  return <div className={'review-plan'+(track?.available&&heat&&heatMode!=='off'?' review-plan-analysis':'')}>
-    <div className="review-plan-toolbar"><span>{trace?'Evacuation analysis':'Section plan'}</span><div className="review-plan-actions">
+  const planTools = <div className="review-plan-actions mxr-plan-tools" role="group" aria-label="Plan controls">
       {trace&&<><label className="review-heat-control">Layer <select aria-label="Analysis layer" value={heatMode} disabled={!track?.available} onChange={e=>setHeatMode(e.target.value as HeatMode|'off')}><option value="off">Plan only</option>{HEAT_MODES.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       {heatMode!=='off'&&track?.available&&<><select aria-label="Heatmap time range" value={heatScope} onChange={e=>setHeatScope(e.target.value as 'full'|'cursor')}><option value="full">Entire record</option><option value="cursor">Up to cursor</option></select><select aria-label="Heatmap grid cell size" value={resolution} onChange={e=>setResolution(Number(e.target.value))}>{[.5,1,2,4].map(n=><option key={n} value={n}>{n} {units==='m'?'m':'su'} grid</option>)}</select></>}</>}
-      <Button aria-pressed={measure} title="Measure between two points" onClick={toggleMeasure}>Measure</Button>
-      <select aria-label="Plan display options" value="" onChange={e=>{switch(e.target.value){case 'dimensions':setDimensions(v=>!v);break;case 'grid':setGrid(v=>!v);break;case 'routes':setRoutes(v=>!v);break;case 'essential':setLabels('essential');break;case 'all':setLabels('all');break;case 'off':setLabels('off');break}}}>
-        <option value="" disabled>Display</option><option value="dimensions">{dimensions?'Hide':'Show'} dimensions</option><option value="grid">{grid?'Hide':'Show'} grid</option><option value="routes">{routes?'Hide':'Show'} routes</option><option value="essential">Essential labels{labels==='essential'?' (active)':''}</option><option value="all">All labels{labels==='all'?' (active)':''}</option><option value="off">No labels{labels==='off'?' (active)':''}</option>
-      </select>
-      <Button tone="tool" icon="filter_center_focus" title="Fit plan" aria-label="Fit plan" onClick={()=>setBox(fit)}/>
-    </div></div>
+      <div className="mxr-plan-tool-group" role="group" aria-label="Measurements and display">
+        <button type="button" title="Measure between two points" aria-label="Measure between two points" aria-pressed={measure} onClick={toggleMeasure}><MoveHorizontal size={17} aria-hidden="true"/></button>
+        <button type="button" title="Dimensions" aria-label="Dimensions" aria-pressed={dimensions} onClick={()=>setDimensions(v=>!v)}><Ruler size={17} aria-hidden="true"/></button>
+        <button type="button" title="Grid" aria-label="Grid" aria-pressed={grid} onClick={()=>setGrid(v=>!v)}><Grid2X2 size={17} aria-hidden="true"/></button>
+        <button type="button" title="Routes" aria-label="Routes" aria-pressed={routes} onClick={()=>setRoutes(v=>!v)}><Route size={17} aria-hidden="true"/></button>
+      </div>
+      <div className="mxr-plan-tool-group" role="group" aria-label="Label visibility">
+        <button type="button" title="Essential labels" aria-label="Essential labels" aria-pressed={labels==='essential'} onClick={()=>setLabels('essential')}><Tag size={17} aria-hidden="true"/></button>
+        <button type="button" title="All labels" aria-label="All labels" aria-pressed={labels==='all'} onClick={()=>setLabels('all')}><List size={17} aria-hidden="true"/></button>
+        <button type="button" title="No labels" aria-label="No labels" aria-pressed={labels==='off'} onClick={()=>setLabels('off')}><EyeOff size={17} aria-hidden="true"/></button>
+      </div>
+      <div className="mxr-plan-tool-group" role="group" aria-label="View framing">
+        <button type="button" title="Fit plan" aria-label="Fit plan" onClick={()=>setBox(fit)}><Scan size={17} aria-hidden="true"/></button>
+      </div>
+    </div>
+  return <div className={'review-plan'+(track?.available&&heat&&heatMode!=='off'?' review-plan-analysis':'')+(toolbarHost!==undefined?' review-plan-external-toolbar':'')}>
+    {toolbarHost===undefined?<div className="review-plan-toolbar"><span>{trace?'Evacuation analysis':'Section plan'}</span>{planTools}</div>:toolbarHost?createPortal(planTools,toolbarHost):null}
     <div className="review-plan-drawing">
       <svg ref={svg} className={measure?'review-plan-measuring':''} viewBox={box.join(' ')} aria-label="Measured mine plan, XZ coordinates" role="img" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={()=>{drag.current=null}} onLostPointerCapture={()=>{drag.current=null}}>
         <defs><pattern id={pattern} width={step} height={step} patternUnits="userSpaceOnUse"><path d={`M${step} 0H0V${step}`} fill="none" stroke="#35424b" strokeWidth=".6" vectorEffect="non-scaling-stroke"/></pattern><clipPath id={heatClip}><path d={mine.joined.footprints.map(footprintPath).join(' ')} clipRule="nonzero"/></clipPath></defs>
