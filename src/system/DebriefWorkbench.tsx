@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ACTION_NAMES, type TrainingSession } from './types'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { TrainingSession } from './types'
 import { duration } from './model'
 import type { ReplayTrack } from './replayAnalysis'
-import { summarizeTrack, cursorAt } from './workbenchMath'
+import { ChronologyPanel, ResponsePanel, MovementPanel, RecordSummaryPanel, EvidenceUnavailable } from './DebriefEvidencePanels'
 import { Button, Modal } from './ui'
 import { Maximize2, Minimize2, X, GripVertical, PanelLeft, PanelRight, PanelBottom } from 'lucide-react'
 import { DockSplitter } from './DockSplitter'
@@ -40,10 +40,6 @@ export function DebriefWorkbench({session,track,time,units,onInspect,selector,in
   useEffect(()=>{
     try{localStorage.setItem(session?key:key+'.inspection',JSON.stringify({...layout,bottom:analysisKind}))}catch{/* storage optional */}
   },[layout,analysisKind,session!==null])
-  const elapsed=session?.elapsedMs??0
-  const whole=useMemo(()=>summarizeTrack(track,elapsed),[track,elapsed])
-  const now=useMemo(()=>summarizeTrack(track,time),[track,time])
-  const unit=units==='m'?'m':'su'
   const selectedEvent=[...(session?.events??[])].reverse().find(e=>e.atMs<=time)?.id
   const visibleEvents=(session?.events??[]).filter(e=>filter==='all'||e.kind===filter)
   const lastSide=useRef<PanelKind>(initialLayout.side==='none'?'properties':initialLayout.side)
@@ -53,20 +49,15 @@ export function DebriefWorkbench({session,track,time,units,onInspect,selector,in
   const controls=<div className="mxr-wb-tools">{selector}<span className="debrief-replay-time">{session?timeLabel(time):'No record'}</span><div className="mxr-toolbar-spacer"/><div className="mxr-plan-tool-host" ref={setToolbarHost} hidden={focus!==null&&focus!=='plan'}/><button type="button" title={focus==='plan'?'Restore workspace':'Maximize plan'} aria-label={focus==='plan'?'Restore workspace':'Maximize plan'} aria-pressed={focus==='plan'} onClick={()=>setFocus(f=>f==='plan'?null:'plan')}>{focus==='plan'?<Minimize2 size={15}/>:<Maximize2 size={15}/>}</button><Button tone="tool" icon="tune" title={inspectorOpen?'Hide review panel':'Show review panel'} aria-label={inspectorOpen?'Hide review panel':'Show review panel'} aria-expanded={inspectorOpen} aria-controls={session?'review-inspector':undefined} disabled={!session} onClick={onToggleInspector}/></div>
   function content(kind:PanelKind){
     if(kind==='none')return null
-    if(kind==='properties')return properties??<p className="mxr-wb-note">Section geometry unavailable.</p>
+    if(kind==='properties')return properties??<EvidenceUnavailable title="Section geometry unavailable" detail="No compiled geometry is attached to this selection."/>
     if(!session){
-      if(kind==='summary')return sectionSummary??<p className="mxr-wb-note">Section geometry unavailable.</p>
-      return <div className="mxr-wb-empty"><strong>No recorded simulation</strong><p>This saved section is available for geometry inspection. Recorded {kind==='movement'?'movement':kind==='response'?'response decisions':'events'} require a drill recorded against this section.</p></div>
+      if(kind==='summary')return sectionSummary??<EvidenceUnavailable title="Section geometry unavailable" detail="No compiled geometry is attached to this selection."/>
+      return <EvidenceUnavailable title="No recorded simulation" detail="This section is available for geometry inspection. Chronology, response and movement analysis require a drill record attached to this section."/>
     }
-    if(kind==='events') return <><div className="mxr-wb-subbar"><span>{visibleEvents.length} recorded events</span><select aria-label="Chronology event filter" value={filter} onChange={e=>setFilter(e.target.value)}>{['all','phase','decision','movement','control','observation'].map(k=><option key={k} value={k}>{k==='all'?'All events':k}</option>)}</select></div><div className="mxr-wb-event-list">{visibleEvents.map(e=><button type="button" key={e.id} aria-current={selectedEvent===e.id?'step':undefined} onClick={()=>onInspect(e.atMs)}><time>{timeLabel(e.atMs)}</time><span><strong>{e.title}</strong><small>{e.detail}</small><small>{e.actor}</small></span></button>)}{!visibleEvents.length&&<p>No recorded events match this filter.</p>}</div></>
-    if(kind==='response') return <><p className="mxr-wb-note">Configured required actions and recorded decision times. A missing entry is not proof of failure.</p><dl className="mxr-wb-values">{session.scenario.requiredActions.map(a=><div key={a}><dt>{ACTION_NAMES[a]}</dt><dd>{session.decisions[a]===null?'Not recorded':timeLabel(session.decisions[a]!)}</dd></div>)}</dl><div className="mxr-wb-detail"><strong>Scenario objectives</strong><p>{session.scenario.objectives||'No objectives recorded.'}</p></div></>
-    if(kind==='summary') return <><dl className="mxr-wb-values"><div><dt>Outcome</dt><dd>{session.outcome}</dd></div><div><dt>Active time</dt><dd>{duration(session.elapsedMs)}</dd></div><div><dt>Withdrawn-route attempts</dt><dd>{session.mistakes}</dd></div><div><dt>Movement evidence</dt><dd>{track?.available?'Reconstructed':'Unavailable'}</dd></div><div><dt>Travel to cursor</dt><dd>{now?now.distance.toFixed(2)+' '+unit:'Unavailable'}</dd></div><div><dt>Stationary to cursor</dt><dd>{now?(now.stationary/1000).toFixed(2)+' s':'Unavailable'}</dd></div><div><dt>Layout evidence</dt><dd>{session.layoutSnapshot?'Recorded snapshot':'Reconstructed / no snapshot'}</dd></div></dl><p className="mxr-wb-note">{units==='m'?'Model dimensions; not independently surveyed.':'Scene units; not survey measurements.'}</p></>
-    if(kind==='movement') {
-      if(!whole||!now||!track?.available)return <div className="mxr-wb-empty"><strong>Movement history unavailable</strong><p>{track?.reason||'No valid movement reconstruction.'}</p><span>No speed or distance graph can be calculated for this record.</span></div>
-      const total=Math.max(1,session.elapsedMs),max=Math.max(1e-9,graph==='speed'?whole.peakSpeed:whole.distance),x=(ms:number)=>55+Math.max(0,Math.min(total,ms))/total*545,y=(v:number)=>108-v/max*91
-      let accumulated=0
-      return <><div className="mxr-wb-subbar"><span>{graph==='speed'?unit+'/s':unit} · horizontal reconstructed movement</span><select aria-label="Movement graph" value={graph} onChange={e=>setGraph(e.target.value as 'speed'|'distance')}><option value="speed">Speed</option><option value="distance">Distance</option></select></div><div className="mxr-wb-chart"><svg viewBox="0 0 620 135" role="img" aria-label={'Reconstructed '+graph+' against active time'} preserveAspectRatio="xMidYMid meet">{[0,.25,.5,.75,1].map(f=><g key={f}><path d={'M55 '+y(max*f)+'H600'} stroke="#3d4951" strokeWidth=".7"/><text x="48" y={y(max*f)+3} textAnchor="end">{(max*f).toFixed(2)}</text></g>)}<path d="M55 17V108H600" fill="none" stroke="#899ba6"/>{track.spans.map((s,i)=>{const d=Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1]),v=d*1000/(s.end-s.start),a=accumulated;accumulated+=d;return <path key={i} d={'M'+x(s.start)+' '+y(graph==='speed'?v:a)+'L'+x(s.end)+' '+y(graph==='speed'?v:accumulated)} stroke="#9bbfda" strokeWidth="1.6" fill="none"/>})}<path d={'M'+x(time)+' 17V108'} stroke="#e6b36b" strokeWidth="1.4"/>{[0,.25,.5,.75,1].map(f=><text key={f} x={x(total*f)} y="125" textAnchor="middle">{(total*f/1000).toFixed(1)}s</text>)}</svg></div><div className="mxr-wb-subbar"><span>Travel {now.distance.toFixed(2)} {unit} · Stationary {(now.stationary/1000).toFixed(1)} s</span><input aria-label="Inspect graph time" type="range" min={0} max={session.elapsedMs} value={cursorAt(time,session.elapsedMs)} onChange={e=>onInspect(Number(e.target.value))}/></div></>
-    }
+    if(kind==='events')return <ChronologyPanel session={session} time={time} events={visibleEvents} filter={filter} onFilter={setFilter} selectedEvent={selectedEvent} onInspect={onInspect}/>
+    if(kind==='response')return <ResponsePanel session={session} time={time} onInspect={onInspect}/>
+    if(kind==='movement')return <MovementPanel session={session} track={track} time={time} units={units} graph={graph} onGraph={setGraph} onInspect={onInspect}/>
+    if(kind==='summary')return <RecordSummaryPanel session={session} track={track} units={units}/>
     return null
   }
   const sideOpen=layout.side!=='none'
