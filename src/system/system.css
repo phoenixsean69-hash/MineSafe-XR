@@ -1112,3 +1112,18 @@
 .app-shell.system-app[data-page="Drill"].shaft-inspection-active{grid-template-rows:40px 55px minmax(0,1fr) 24px}
 @media(max-width:720px){.app-shell.system-app[data-page="Drill"].shaft-inspection-active{grid-template-rows:72px 55px minmax(0,1fr) 24px}.system-app .shaft-inspection{grid-template-columns:minmax(0,1fr)}.system-app .shaft-inspection-tree{display:none}}
 .system-app .shaft-inspection.shaft-empty .shaft-stage{grid-column:1/-1}
+
+/* Plan toolbar V2: compact controls, functional group separators, no decorative accents. */
+.system-app .mine-plan > .plan-toolbar-v2{display:flex;align-items:center;flex-wrap:nowrap;flex:0 0 auto;gap:0;min-width:0;min-height:36px;padding:4px 8px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;background:#293138;border-bottom:1px solid #485159;box-sizing:border-box}
+.system-app .plan-toolbar-v2 .plan-tool-group{display:flex;align-items:center;gap:3px;flex:0 0 auto;min-width:0}
+.system-app .plan-toolbar-v2 .plan-tool-group + .plan-tool-group{border-left:1px solid #485159;padding-left:9px;margin-left:9px}
+.system-app .plan-toolbar-v2 .plan-tool-command{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:28px;min-width:28px;height:28px;min-height:0;flex:0 0 auto;padding:0;border:1px solid transparent;border-radius:0;background:transparent;color:#c2cdd6;box-shadow:none;font:500 12px/1.2 'IBM Plex Sans',sans-serif;white-space:nowrap}
+.system-app .plan-toolbar-v2 .plan-tool-command svg{flex:0 0 18px;width:18px;height:18px}
+.system-app .plan-toolbar-v2 .plan-tool-command.plan-tool-labelled{width:auto;padding:0 7px}
+.system-app .plan-toolbar-v2 .plan-tool-command[aria-pressed=true]{background:#46647b;border-color:#647d90;color:#f1f6fa}
+.system-app .plan-toolbar-v2 .plan-tool-command:hover:not(:disabled):not([aria-pressed=true]){background:#35414b;color:#f1f6fa}
+.system-app .plan-toolbar-v2 .plan-tool-command:disabled{opacity:.35;cursor:not-allowed}
+.system-app .plan-toolbar-v2 .plan-tool-command:focus-visible,.system-app .plan-toolbar-v2 select:focus-visible{outline:2px solid #8db9dc;outline-offset:-2px}
+.system-app .plan-toolbar-v2 .plan-snap-group{margin-left:auto;padding-left:9px}
+.system-app .plan-toolbar-v2 .plan-snap-group label{display:flex;align-items:center;gap:7px;margin:0;font-size:12px;white-space:nowrap;color:#c2cdd6}
+.system-app .plan-toolbar-v2 .plan-snap-group select{width:76px;min-width:76px;height:28px;min-height:0;padding:2px 6px;font:500 12px/1.2 'IBM Plex Sans',sans-serif;border:1px solid #485159;border-radius:0;background:#35414b;color:#d6e0e8;box-shadow:none}

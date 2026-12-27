@@ -6,7 +6,9 @@ import type { MineProject, Tunnel } from './project'
 import { planBounds, snapPoint, type PlanPoint } from './editor'
 import { curveControl, footprintPath, mineFootprints, planPath, snapToNetwork, tunnelBend, tunnelLength } from './compiler'
 
-type Tool='select'|'draw'|'curve'|'move'|'pan'
+import { PlanToolbar, type PlanTool } from './PlanToolbar'
+
+type Tool=PlanTool
 type Props={project:MineProject;selected:string|null;onSelect:(id:string|null)=>void;onDraw:(a:PlanPoint,b:PlanPoint,bend?:PlanPoint)=>boolean;onMove:(id:string,dx:number,dz:number)=>boolean;onUndo:()=>void;onRedo:()=>void;canUndo:boolean;canRedo:boolean}
 export function MinePlan({project,selected,onSelect,onDraw,onMove,onUndo,onRedo,canUndo,canRedo}:Props){
   const [tool,setTool]=useState<Tool>('select'),[snap,setSnap]=useState(1),[start,setStart]=useState<PlanPoint|null>(null),[cursor,setCursor]=useState<PlanPoint|null>(null),[end,setEnd]=useState<PlanPoint|null>(null)
@@ -43,7 +45,7 @@ export function MinePlan({project,selected,onSelect,onDraw,onMove,onUndo,onRedo,
   }
   const grid=Math.max(snap,Math.ceil(Math.max(bounds[2],bounds[3])/100/snap)*snap)
   return <div className="mine-plan" onKeyDown={e=>{if(e.key==='Escape'){choose('select');onSelect(null)}}}>
-    <div className="mine-plan-tools" role="group" aria-label="Plan tools">{(['select','draw','curve','move','pan'] as const).map(t=><button key={t} type="button" title={t==='pan'?'Pan (left drag in Pan mode)':t==='select'?'Select / cancel drawing (Escape)':t==='draw'?'Draw tunnel (two clicks)':t==='curve'?'Draw curve (three clicks)':'Move selected tunnel (click new centre)'} aria-pressed={tool===t} disabled={t==='move'&&!active} onClick={()=>choose(t)}>{t==='draw'?'Draw tunnel':t==='curve'?'Draw curve':t[0].toUpperCase()+t.slice(1)}</button>)}<span className="setup-tool-divider"/><button title="Undo (Ctrl + Z)" type="button" disabled={!canUndo} onClick={()=>{setStart(null);setEnd(null);onUndo()}}>Undo</button><button title="Redo (Ctrl + Shift + Z)" type="button" disabled={!canRedo} onClick={()=>{setStart(null);setEnd(null);onRedo()}}>Redo</button><button title="Zoom in (scroll up / Numpad + / Alt + =)" type="button" onClick={()=>zoom(.8)}>Zoom +</button><button title="Zoom out (scroll down / Numpad - / Alt + -)" type="button" onClick={()=>zoom(1.25)}>Zoom −</button><button title="Fit plan (Home)" type="button" onClick={()=>setBounds(planBounds(project))}>Fit plan</button><label>Snap <select value={snap} onChange={e=>{setSnap(Number(e.target.value));setStart(null);setEnd(null)}}>{[.25,.5,1,2,5].map(n=><option key={n} value={n}>{n} {unit}</option>)}</select></label></div>
+    <PlanToolbar tool={tool} canMove={!!active} canUndo={canUndo} canRedo={canRedo} snap={snap} unit={unit} onTool={choose} onUndo={()=>{setStart(null);setEnd(null);onUndo()}} onRedo={()=>{setStart(null);setEnd(null);onRedo()}} onZoom={zoom} onFit={()=>setBounds(planBounds(project))} onSnap={n=>{setSnap(n);setStart(null);setEnd(null)}} focusPlan={()=>svg.current?.focus({preventScroll:true})} wheelZoom={true} />
     <svg ref={svg} className={'mine-plan-canvas tool-'+tool} viewBox={bounds.join(' ')} tabIndex={0} aria-label="Top plan: draw a straight tunnel in two clicks, or a curve in three clicks" onKeyDown={planKey} onPointerDownCapture={e=>e.currentTarget.focus({preventScroll:true})} onPointerDown={click} onPointerMove={motion} onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}} onLostPointerCapture={()=>{drag.current=null}} onPointerLeave={()=>setCursor(null)}>
       <defs><pattern id={gridId} width={grid} height={grid} patternUnits="userSpaceOnUse"><path d={`M${grid} 0H0V${grid}`} stroke="#34434e" strokeWidth=".7" vectorEffect="non-scaling-stroke" fill="none"/></pattern></defs><rect x={bounds[0]} y={bounds[1]} width={bounds[2]} height={bounds[3]} fill={`url(#${gridId})`}/>
       {/* One combined fill: no internal seams or square-ended gaps. */}

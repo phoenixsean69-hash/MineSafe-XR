@@ -19,6 +19,7 @@ import { SystemTimeline } from './SystemTimeline'
 import TimelineGlyph from './TimelineGlyph'
 import { HeaderUtilities } from './HeaderUtilities'
 import { StartupCenter } from './StartupCenter'
+import { initialStartupOpen, persistStartupDismissal } from './startupPreference'
 import { Box, SlidersHorizontal, History, BookOpen, TriangleAlert, Users, BarChart3, Settings as SettingsIcon, HardHat, ChevronDown } from 'lucide-react'
 
 const MODULE_GROUPS = [
@@ -32,7 +33,8 @@ export default function SystemApp() {
   const { data, update } = store
   const [page, setPage] = useState<Page>('Scenario Library')
   const [sectionId,setSectionId]=useState('')
-  const [startupOpen, setStartupOpen] = useState(true)
+  const [startupOpen, setStartupOpen] = useState(initialStartupOpen)
+  const closeStartup = () => { persistStartupDismissal(); setStartupOpen(false) }
   const previousSession = useRef<{ id: string; status: TrainingSession['status'] } | null>(null)
   const [scenarioId, setScenarioId] = useState('builtin-fire')
   const [runScenario, setRunScenario] = useState<Scenario | null>(null)
@@ -182,12 +184,12 @@ export default function SystemApp() {
 
   const startupScenario = selected.status === 'ready' ? selected : data.scenarios.find(s => s.status === 'ready')
   if (startupOpen) return <StartupCenter data={data} canPrepare={!!startupScenario} storageError={store.error}
-    onClose={() => setStartupOpen(false)}
-    onNewDrill={() => { if (startupScenario) { setStartupOpen(false); prepareDialog(startupScenario) } }}
-    onNewScenario={() => { setStartupOpen(false); newScenario() }}
-    onLibrary={() => { setStartupOpen(false); navigate('Scenario Library') }}
+    onClose={() => closeStartup()}
+    onNewDrill={() => { if (startupScenario) { closeStartup(); prepareDialog(startupScenario) } }}
+    onNewScenario={() => { closeStartup(); newScenario() }}
+    onLibrary={() => { closeStartup(); navigate('Scenario Library') }}
     onSession={session => {
-      setStartupOpen(false)
+      closeStartup()
       if (session.status === 'complete' || session.earlierRecord !== null) { openSession(session); return }
       update(current => ({ ...pausedData(current), activeSessionId: session.id }))
       setScenarioId(session.scenario.id); commitNavigation('Drill')
@@ -195,7 +197,7 @@ export default function SystemApp() {
     onImport={incoming => {
       const result = mergeData(data, incoming)
       update(current => mergeData(current, incoming).data)
-      setStartupOpen(false); commitNavigation('Scenario Library')
+      closeStartup(); commitNavigation('Scenario Library')
       notify('Backup merged: ' + result.added + ' records added; ' + result.skipped + ' existing records retained.')
     }}
     onBackup={() => downloadBackup(data)} />
