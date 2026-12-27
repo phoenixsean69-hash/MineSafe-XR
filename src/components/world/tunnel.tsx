@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { MineSurfaceMaterial, ProjectedBoxGeometry } from './surfaceMaterials'
 import type { ViewStyle } from '../../types'
 import { rockBand, wallSpans, supportStations, showUpperWall } from './geology'
 import type { WallSpan, RockBand, Opening } from './geology'
@@ -19,13 +20,14 @@ export function RockWall({ span, halfWidth, height, along, band, viewStyle }: {
       for (let i=0;i<3;i++) colors.push(c.r,c.g,c.b)
     })
     geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-    geo.computeVertexNormals()
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(data.normals, 3))
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(data.uvs, 2))
     geo.computeBoundingBox()
     return geo
   }, [span.side, span.start, span.end, halfWidth, height, along, band, viewStyle])
   useEffect(() => () => geometry.dispose(), [geometry])
   return <mesh geometry={geometry} receiveShadow>
-    <meshStandardMaterial vertexColors roughness={0.98} flatShading side={THREE.DoubleSide} wireframe={viewStyle === 'wireframe'} />
+    {viewStyle === 'rendered' ? <MineSurfaceMaterial surface="rock" /> : <meshStandardMaterial vertexColors roughness={0.98} side={THREE.DoubleSide} wireframe={viewStyle === 'wireframe'} />}
   </mesh>
 }
 
@@ -74,14 +76,14 @@ export function TunnelSection({ position, scale, viewStyle, along = 'x', opening
   return <group position={position} rotation={[0,yaw,0]}>
     {/* Exactly Y=0 at the walking surface; never move the exercise graph. */}
     <mesh position={[0,-0.34,0]} receiveShadow>
-      <boxGeometry args={[scale[0],0.68,scale[2]]} />
-      <meshStandardMaterial color={viewStyle === 'rendered' ? '#77736c' : '#56636c'} roughness={0.96} wireframe={wireframe}/>
+      <ProjectedBoxGeometry size={[scale[0],0.68,scale[2]]} />
+      {viewStyle === 'rendered' ? <MineSurfaceMaterial surface="gravel" /> : <meshStandardMaterial color="#56636c" roughness={0.96} wireframe={wireframe}/>}
     </mesh>
     {spans.map((span,i) => <RockWall key={i} span={span} halfWidth={halfWidth} height={scale[1]} along={along} band="base" viewStyle={viewStyle} />)}
     {([-1,1] as const).map(side => <group key={side} ref={side === -1 ? west : east}>
       {spans.filter(span=>span.side===side).map((span,i)=><RockWall key={i} span={span} halfWidth={halfWidth} height={scale[1]} along={along} band="upper" viewStyle={viewStyle} />)}
     </group>)}
-    {immersive && <mesh position={[0,scale[1]+0.13,0]} receiveShadow><boxGeometry args={[scale[0],0.26,scale[2]]}/><meshStandardMaterial color="#4b4843" roughness={0.98} wireframe={wireframe}/></mesh>}
+    {immersive && <mesh position={[0,scale[1]+0.13,0]} receiveShadow><ProjectedBoxGeometry size={[scale[0],0.26,scale[2]]}/>{viewStyle === 'rendered' ? <MineSurfaceMaterial surface="rock" /> : <meshStandardMaterial color="#4b4843" roughness={0.98} wireframe={wireframe}/>}</mesh>}
     {stations.map(s => <group key={s} position={along === 'x' ? [s,0,0] : [0,0,s]} rotation={[0,along === 'x' ? Math.PI/2 : 0,0]}>
       <SteelArch halfWidth={halfWidth} height={scale[1]} wireframe={wireframe} profile={profile} />
     </group>)}

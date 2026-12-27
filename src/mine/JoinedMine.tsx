@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import { MineSurfaceMaterial, applyProjectedUVs } from '../components/world/surfaceMaterials'
 import type { ViewStyle } from '../types'
 import { RockWall, SteelArch } from '../components/world/tunnel'
 import { tunnelPath, mineFootprints, pointOnJoinedFloor, type Boundary, type CompiledMine, type PlanXY } from './compiler'
@@ -38,12 +39,12 @@ export function JoinedMine({mine,viewStyle,wallMode='full',selectedTunnelId,onPi
   }
   const floor=useMemo(()=>{
     const g=new THREE.BufferGeometry(),positions=[...mine.joined.floor];for(const e of mine.joined.boundary){const a=[e.a[0],y,e.a[1]],b=[e.b[0],y,e.b[1]],c=[e.b[0],y-.68,e.b[1]],d=[e.a[0],y-.68,e.a[1]];positions.push(...a,...c,...b,...a,...d,...c)}
-    g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();g.computeBoundingBox();return g
+    g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();applyProjectedUVs(g, 2);g.computeBoundingBox();return g
   },[mine.joined,y])
   useEffect(()=>()=>floor.dispose(),[floor])
   const wall=(e:typeof walls[number],band:'base'|'upper',i:number)=><group key={i} position={e.position} rotation={[0,e.yaw,0]} onClick={onPick?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();const dx=e.b[0]-e.a[0],dz=e.b[1]-e.a[1],t=Math.max(0,Math.min(1,((event.point.x-e.a[0])*dx+(event.point.z-e.a[1])*dz)/(e.length*e.length)));pickAt([e.a[0]+t*dx,e.a[1]+t*dz])}:undefined}><RockWall span={{side:-1,start:-e.length/2,end:e.length/2}} halfWidth={0} height={e.height} along="x" band={band} viewStyle={viewStyle}/>{selectionRanges[i].length>0&&<WallSelection length={e.length} height={e.height} band={band} ranges={selectionRanges[i]}/>}</group>
   return <group>
-    <mesh geometry={floor} receiveShadow onClick={onPick?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();pickAt([event.point.x,event.point.z])}:undefined}><meshStandardMaterial color={viewStyle==='rendered'?'#77736c':'#56636c'} roughness={.96} wireframe={wireframe} side={THREE.DoubleSide}/></mesh>
+    <mesh geometry={floor} receiveShadow onClick={onPick?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();pickAt([event.point.x,event.point.z])}:undefined}>{viewStyle === 'rendered' ? <MineSurfaceMaterial surface="gravel" /> : <meshStandardMaterial color="#56636c" roughness={.96} wireframe={wireframe} side={THREE.DoubleSide}/>}</mesh>
     {walls.map((e,i)=>wall(e,'base',i))}
     <group visible={wallMode === 'full'}>{walls.map((e,i)=>wall(e,'upper',i))}</group>
     {arches.map(s=><group key={s.id} position={s.position} rotation={[0,s.yaw,0]}><SelectionEdges active={s.t.id===selectedTunnelId} revision={viewStyle} onPick={onPick?()=>onPick(s.t.id):undefined}><SteelArch halfWidth={s.t.width/2} height={s.t.height} profile={s.t.profile} wireframe={wireframe}/></SelectionEdges></group>)}

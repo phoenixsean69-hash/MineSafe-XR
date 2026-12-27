@@ -1,0 +1,6 @@
+Original archive: gravel_ground_01_1k.blend.zip
+Material: gravel_ground_01
+Provider: Poly Haven
+Source listing: https://polyhaven.com/a/gravel_ground_01
+Poly Haven publishes assets under CC0; retain source record.
+Prepared from user-supplied textures. EXR normal/roughness/metal maps converted to linear 8-bit PNG; height maps retained in original format. DirectX normals omitted.
