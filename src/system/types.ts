@@ -1,4 +1,5 @@
 import type { DrillPhase, ScenarioKind } from '../types'
+import type { MineProject } from '../mine/project'
 
 export type Page = 'Drill' | 'Scenario Setup' | 'Debrief' | 'Scenario Library' | 'Incidents' | 'Trainees' | 'Reports' | 'Settings'
 export type Point = [number, number, number]
@@ -43,6 +44,7 @@ export type TrainingSession = {
   observations: Record<ObservationKey, number | null>; mistakes: number
   outcome: 'In progress' | 'Refuge reached' | 'Ended early' | 'Time limit reached' | 'Earlier drill'
   notes: string; events: TrainingEvent[]; earlierRecord: unknown | null
+  layoutSnapshot?: MineProject
 }
 export type Preferences = {
   instructor: string; organisation: string; autoEvents: boolean; showRoutes: boolean

@@ -1,4 +1,6 @@
 import { canInspectSections } from './sectionAccess'
+import { baselineMine } from '../mine/baseline'
+import { resolveReplayLayout } from './replayLayout'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import type { Page, Participant, Preferences, Scenario, TrainingData, TrainingSession } from './types'
@@ -115,6 +117,9 @@ export default function SystemApp() {
   const prepareDialog = (scenario: Scenario) => guard(() => { if(sectionInspection){notify('Return to the training section to prepare an assessed drill.');return} if (active?.status === 'running') changeActive(s => pauseTraining(s)); setRunScenario(scenario) })
   const prepare = (scenario: Scenario, participants: Participant[], instructor: string, automatic: boolean, start: boolean) => {
     let session = newTraining(scenario, participants, instructor, automatic)
+    // Capture the actual shared training layout, not the selected inspection section.
+    try { const layoutSnapshot=baselineMine(); resolveReplayLayout({layoutSnapshot}); session={...session,layoutSnapshot} }
+    catch(e) { notify(e instanceof Error?e.message:String(e)); return }
     if (start) session = startTraining(session)
     if (start && session.status !== 'running') { notify('Check the scenario, instructor and participant details.'); return }
     update(current => {

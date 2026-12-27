@@ -1324,3 +1324,11 @@
   .debrief-workspace-v1 .sys-replay-controls { gap:3px; padding-inline:4px; }
   .debrief-workspace-v1 .sys-review-heading { gap:6px; padding-inline:8px; }
 }
+
+/* M12 unified Debrief viewport */
+.debrief-workspace-v1 .debrief-viewport-tools { overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; justify-content:space-between; }
+.debrief-workspace-v1 .debrief-viewport-tools > span { flex:0 0 auto; }
+.system-app .debrief-workspace-v1 .setup-view-tools select { width:auto; max-width:124px; height:26px; padding:2px 5px; border:1px solid #485159; border-radius:0; font-size:11px; background:#293138; color:#d6e0e8; }
+.app-shell.system-app .debrief-workspace-v1 button.sys-tool[aria-pressed=true] { color:#8db9dc; background:#35414b; }
+.debrief-workspace-v1 .viewport-overlay.top-left > span { display:block; color:#a9b8c3; font-size:11px; margin-top:3px; }
+.debrief-workspace-v1 .viewport-camera-tools { z-index:3; }

@@ -1,10 +1,10 @@
 import { ShortcutSettings } from './ShortcutSettings'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import MineScene from '../components/MineScene'
+import { ReplayViewport } from './ReplayViewport'
 import Icon from '../components/Icon'
 import type { Preferences, TrainingData, TrainingSession } from './types'
 import { ACTION_NAMES, OBSERVATION_NAMES } from './types'
-import { drillScore, duration, nodePoint, replayState, sceneRoutes } from './model'
+import { drillScore, duration } from './model'
 import { download, downloadBackup, downloadSession, sessionsCsv } from './io'
 import { mergeData, parseBackup } from './validation'
 import { Badge, Button, dateLabel, Empty, Errors, Field, Modal, Panel } from './ui'
@@ -18,7 +18,6 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp }: { sess
   const [filter, setFilter] = useState('all')
   const [panel, setPanel] = useState('results')
   const [inspectorOpen, setInspectorOpen] = useState(true)
-  const [cameraKey, setCameraKey] = useState(0)
   const last = useRef(0)
   useEffect(() => { setTime(session?.elapsedMs ?? -1); setNotes(session?.notes ?? ''); setPlaying(false); setPanel('results') }, [session?.id])
   useEffect(() => {
@@ -32,14 +31,12 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp }: { sess
   }, [playing, speed, session?.id])
   useEffect(() => { if (session && time >= session.elapsedMs) setPlaying(false) }, [time, session?.elapsedMs])
   if (!session) return <Empty icon="fact_check" title="No drill selected">Run a drill or open a saved drill from the Scenario Library to inspect its timeline and results.</Empty>
-  const view = replayState(session, time)
   const score = drillScore(session)
   const events = session.events.filter(e => filter === 'all' || e.kind === filter)
   const currentEvent = [...events].reverse().find(event => event.atMs <= time)?.id
   const inspect = (at: number) => { setTime(at); setPlaying(false) }
   const previous = [...session.events].reverse().find(event => event.atMs < time)
   const next = session.events.find(event => event.atMs > time)
-  const path = [nodePoint(session.scenario.startingNode), ...session.events.filter(e => e.kind === 'movement' && e.success && e.node && e.atMs <= time).map(e => nodePoint(e.node!))]
   const people = session.participants.map(p => p.name).join(', ')
   const tabs = [['results', 'Results'], ['events', 'Events'], ['notes', 'Notes']]
   return <div className={'sys-debrief debrief-workspace-v1' + (inspectorOpen ? '' : ' sys-review-focused')}>
@@ -53,18 +50,7 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp }: { sess
     </header>
     <div className="sys-review-body">
       <section className="sys-replay-scene" aria-label="Drill replay">
-        <header className="editor-header"><span>Replay</span><div className="sys-actions">
-          <span className="debrief-replay-time">{time < 0 ? 'Baseline' : duration(time)}</span>
-          <Button tone="tool" icon="filter_center_focus" title="Frame replay scene" aria-label="Frame replay scene" onClick={() => setCameraKey(value => value + 1)} />
-          <Button tone="tool" icon="tune" aria-label={inspectorOpen ? 'Hide review panel' : 'Show review panel'} title={inspectorOpen ? 'Hide review panel' : 'Show review panel'} aria-expanded={inspectorOpen}
-            aria-controls="review-inspector" onClick={() => setInspectorOpen(!inspectorOpen)} />
-        </div></header>
-        <div className={'viewport-stage ' + (data.preferences.showGrid ? '' : 'grid-hidden')}>
-          <MineScene key={cameraKey} phase={view.phase} scenario={session.scenario.hazard} viewStyle={data.preferences.viewStyle}
-            showRoutes={data.preferences.showRoutes} showLabels={data.preferences.showLabels} playerPosition={view.position}
-            playerLabel={session.participants[0]?.name} trail={path} routeSegments={sceneRoutes(session.scenario, view.phase)} cameraTarget={[0, 0, 1]} />
-          <div className="viewport-overlay top-left"><strong>{session.scenario.area}</strong></div>
-        </div>
+        <ReplayViewport key={session.id} session={session} time={time} preferences={data.preferences} inspectorOpen={inspectorOpen} onToggleInspector={()=>setInspectorOpen(v=>!v)}/>
         <div className="sys-replay-controls" aria-label="Replay controls">
           <div className="sys-replay-transport">
             <Button tone="tool" icon="first_page" title="Inspect baseline" onClick={() => inspect(-1)} />

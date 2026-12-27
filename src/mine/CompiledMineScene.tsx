@@ -4,11 +4,11 @@ import { Canvas, useThree } from '@react-three/fiber'
 import { Html, Line, OrbitControls, OrthographicCamera } from '@react-three/drei'
 import { Suspense, useRef, useMemo } from 'react'
 import * as THREE from 'three'
-import type { CameraMode, ViewStyle } from '../types'
+import type { CameraMode, ViewStyle, DrillPhase, ScenarioKind } from '../types'
 import { VentDuct, Lamp } from '../components/world/environment'
-import { Loader, Refuge } from '../components/world/entities'
+import { Loader, Refuge, Worker } from '../components/world/entities'
 import { Infrastructure } from '../components/world/Infrastructure'
-import { VentilationHazard } from '../components/world/hazards'
+import { VentilationHazard, FireHazard, RockfallHazard } from '../components/world/hazards'
 import { useMineCamera } from '../components/world/useMineCamera'
 import { isAxisView, isOrtho, type MineView } from '../components/world/viewMath'
 import type { Vec3 } from './project'
@@ -20,12 +20,17 @@ import { SelectionEdges, SELECTION_ORANGE } from '../components/world/SelectionE
 import { TunnelSelection } from './TunnelSelection'
 import { selectionClick } from './selectionMath'
 
-type Props = { mine: CompiledMine; wallMode?: WallMode; view: MineView; quality: 'performance'|'detail'; cameraMode: CameraMode; frameRequest: number; viewStyle: ViewStyle; showGrid: boolean; showRoutes: boolean; showLabels: boolean; selectedRouteId?: string; selectedObjectId?: string; onObjectSelect?: (id:string|null)=>void; routeFocus?: {center:Vec3;length:number}; gizmo?: GizmoConfig }
+type ReplayOverlay = { position:Vec3; trail:Vec3[]; playerLabel?:string; phase:DrillPhase; hazard:ScenarioKind; routes:{id:string;blocked:boolean;alternate:boolean}[] }
+type Props = { mine: CompiledMine; replay?:ReplayOverlay; wallMode?: WallMode; view: MineView; quality: 'performance'|'detail'; cameraMode: CameraMode; frameRequest: number; viewStyle: ViewStyle; showGrid: boolean; showRoutes: boolean; showLabels: boolean; selectedRouteId?: string; selectedObjectId?: string; onObjectSelect?: (id:string|null)=>void; routeFocus?: {center:Vec3;length:number}; gizmo?: GizmoConfig }
 const target:Vec3=[0,0.9,1]
 const initialCamera = {position:[-11,11.2,14.6] as Vec3,fov:47,far:5000}
-function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,selectedObjectId,onObjectSelect,routeFocus,gizmo}:Props){
+function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,selectedObjectId,onObjectSelect,routeFocus,gizmo,replay}:Props){
   const {controls,model,overviewFog}=useMineCamera(target,frameRequest,routeFocus,view)
   const wireframe=viewStyle==='wireframe'
+  const incidentActive=!!replay&&replay.phase!=='idle'
+  const replayHazard=replay?mine.project.hazards.find(h=>h.kind===replay.hazard):undefined
+  const alternateVisible=replay?.phase==='reroute'||replay?.phase==='complete'
+  const routeState=new Map<string,ReplayOverlay['routes'][number]>(replay?.routes.map(r=>[r.id,r])??[])
   // M07B stable transform release
   const camera=useThree(state=>state.camera)
   const pose=useRef<{camera:THREE.PerspectiveCamera|THREE.OrthographicCamera;position:THREE.Vector3;quaternion:THREE.Quaternion;target:THREE.Vector3;zoom:number}|null>(null)
@@ -52,21 +57,28 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
       {tunnelGizmo&&<TunnelGhost key={tunnelGizmo.target.id} mine={mine} config={tunnelGizmo}/>}
       {mine.project.equipment.map(e=><SceneGizmo key={'equipment:'+e.id} target={{id:'equipment:'+e.id,kind:'equipment',position:e.position,yaw:e.yaw??0,scale:e.scale??[1,1,1],length:e.focusSize}} config={activeGizmo('equipment:'+e.id)}><SelectionEdges key={e.id} active={selectedObjectId==='equipment:'+e.id} revision={viewStyle+':'+e.kind+':'+(e.length??'')+':'+(e.axis??'')} onPick={onObjectSelect?()=>onObjectSelect('equipment:'+e.id):undefined}>
         {e.kind==='loader'&&<Loader position={[0,0,0]} viewStyle={viewStyle}/>}
-        {e.kind==='refuge'&&<Refuge position={[0,0,0]} viewStyle={viewStyle} label="REFUGE"/>}
+        {e.kind==='refuge'&&<Refuge position={[0,0,0]} viewStyle={viewStyle} label={replay?"REFUGE 2":"REFUGE"}/>}
         {e.kind==='lamp'&&<Lamp position={[0,0,0]}/>}
         {e.kind==='duct'&&<VentDuct start={[0,0,0]} length={e.length!} axis={e.axis}/>}
-        {e.kind==='fan'&&<group position={[0,-1.2,4.8]}><VentilationHazard active={false} labels={false} animate={false}/></group>}
+        {e.kind==='fan'&&<group position={[0,-1.2,4.8]}><VentilationHazard active={incidentActive&&replay?.hazard==='ventilation'} labels={!!replay&&showLabels} animate={false}/></group>}
         {e.kind!=='loader'&&e.kind!=='refuge'&&e.kind!=='lamp'&&e.kind!=='duct'&&e.kind!=='fan'&&<Infrastructure kind={e.kind}/>}
         </SelectionEdges></SceneGizmo>)}
-      {mine.project.waypoints.map(n=><SceneGizmo key={'node:'+n.id} target={{id:'node:'+n.id,kind:'point',position:n.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('node:'+n.id)} flat><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('node:'+n.id):undefined}>
+      {!replay&&mine.project.waypoints.map(n=><SceneGizmo key={'node:'+n.id} target={{id:'node:'+n.id,kind:'point',position:n.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('node:'+n.id)} flat><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('node:'+n.id):undefined}>
         <mesh position={[0,.15,0]}><cylinderGeometry args={[.13,.13,.12,16]}/><meshBasicMaterial color={n.openingWidth===undefined?"#8db9dc":"#b8ac86"} wireframe={wireframe}/></mesh>
         {showLabels&&<Html position={[0,.5,0]} center><span className="sys-world-label">{n.name}</span></Html>}
       </SelectionEdges></SceneGizmo>)}
-      {mine.routes.filter(e=>showRoutes||e.id===selectedRouteId).map(e=><Line key={e.id} points={[e.from,e.to].map(p=>[p[0],p[1]+.27,p[2]] as Vec3)} color={e.id===selectedRouteId?SELECTION_ORANGE:e.route==='alternate'?'#8db9dc':'#d4b75f'} lineWidth={e.id===selectedRouteId?5:2} onClick={onObjectSelect?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();onObjectSelect('edge:'+e.id)}:undefined}/>)}
-      {mine.project.hazards.map(h=><SceneGizmo key={'hazard:'+h.id} target={{id:'hazard:'+h.id,kind:'point',position:h.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('hazard:'+h.id)}><SelectionEdges key={h.id} active={selectedObjectId==='hazard:'+h.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('hazard:'+h.id):undefined}>
+      {mine.routes.filter(e=>(showRoutes||e.id===selectedRouteId)&&(!replay||e.route!=='alternate'||alternateVisible)).map(e=><Line key={e.id} points={[e.from,e.to].map(p=>[p[0],p[1]+.27,p[2]] as Vec3)} color={e.id===selectedRouteId?SELECTION_ORANGE:routeState.get(e.id)?.blocked?'#bc5b4a':e.route==='alternate'?(replay?'#62c99c':'#8db9dc'):'#d4b75f'} dashed={!!routeState.get(e.id)?.blocked} dashScale={.7} lineWidth={e.id===selectedRouteId?5:2} onClick={onObjectSelect?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();onObjectSelect('edge:'+e.id)}:undefined}/>)}
+      {!replay&&mine.project.hazards.map(h=><SceneGizmo key={'hazard:'+h.id} target={{id:'hazard:'+h.id,kind:'point',position:h.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('hazard:'+h.id)}><SelectionEdges key={h.id} active={selectedObjectId==='hazard:'+h.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('hazard:'+h.id):undefined}>
         <mesh><octahedronGeometry args={[.23]}/><meshBasicMaterial color="#e69537" wireframe/></mesh>
         {showLabels&&<Html position={[0,.55,0]} center><span className="sys-world-label">{h.name} (placement)</span></Html>}
       </SelectionEdges></SceneGizmo>)}
+      {replay&&<>
+        <Worker position={replay.position} viewStyle={viewStyle}/>
+        {showLabels&&replay.playerLabel&&<Html position={[replay.position[0],replay.position[1]+2.2,replay.position[2]]} center><span className="sys-world-label">{replay.playerLabel}</span></Html>}
+        {showRoutes&&replay.trail.length>1&&<Line points={replay.trail.map(p=>[p[0],p[1]+.30,p[2]] as Vec3)} color="#79b8e8" lineWidth={3}/>}
+        {incidentActive&&replayHazard?.kind==='fire'&&<group position={[replayHazard.position[0]-2.7,replayHazard.position[1]-1.2,replayHazard.position[2]-4]}><FireHazard active labels={showLabels} animate={false}/></group>}
+        {incidentActive&&replayHazard?.kind==='rockfall'&&<group position={[replayHazard.position[0]-2.2,replayHazard.position[1]-.9,replayHazard.position[2]-4]}><RockfallHazard active labels={showLabels}/></group>}
+      </>}
     </group></EquipmentFinish>
     {showGrid&&<gridHelper args={[mine.grid.size,mine.grid.divisions,'#637787','#44545f']} position={mine.grid.center}><lineBasicMaterial vertexColors fog={false} toneMapped={false} depthWrite={false}/></gridHelper>}
     <OrbitControls ref={controls} makeDefault enableDamping={!gizmo} enableRotate={view !== 'firstPerson'} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isAxisView(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}} minDistance={6.5} maxDistance={3000} maxPolarAngle={Math.PI-.001}/>
