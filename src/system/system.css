@@ -1471,3 +1471,35 @@
 .debrief-workspace-v1 .mxr-wb-layout>*{flex-shrink:0;}
 .debrief-workspace-v1 .mxr-inspection-transport input:disabled{opacity:.45;}
 .app-shell.system-app .debrief-workspace-v1 .mxr-wb-tools button:disabled{opacity:.45;cursor:default;}
+
+/* M14D: direct splitters, docking destinations and compact engineering properties. */
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-grid{position:relative;gap:0;isolation:isolate;}
+.debrief-workspace-v1 .mxr-dock-v2[data-focus=none] .mxr-wb-plan{grid-column:1;grid-row:1;}
+.debrief-workspace-v1 .mxr-dock-v2[data-focus=none][data-side=true] .mxr-wb-side{grid-column:3;grid-row:1;}
+.debrief-workspace-v1 .mxr-dock-v2[data-focus=none][data-side=true][data-edge=left] .mxr-wb-side{grid-column:1;}
+.debrief-workspace-v1 .mxr-dock-v2[data-focus=none][data-side=true][data-edge=left] .mxr-wb-plan{grid-column:3;}
+.debrief-workspace-v1 .mxr-dock-v2[data-focus=none] .mxr-wb-bottom{grid-column:1/-1;grid-row:3;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-dock-split{position:relative;z-index:4;background:#485159;touch-action:none;user-select:none;outline:none;min-width:0;min-height:0;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-dock-split-vertical{grid-column:2;grid-row:1;cursor:col-resize;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-dock-split-horizontal{grid-column:1/-1;grid-row:2;cursor:row-resize;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-dock-split:hover,.debrief-workspace-v1 .mxr-dock-v2 .mxr-dock-split:focus-visible,.debrief-workspace-v1 .mxr-dock-v2 .mxr-dock-split.dragging{background:#84a7bf;}
+.debrief-workspace-v1 .mxr-dock-split::after{content:'';position:absolute;background:#8496a1;pointer-events:none;}
+.debrief-workspace-v1 .mxr-dock-split-vertical::after{width:2px;height:32px;top:calc(50% - 16px);left:2px;}
+.debrief-workspace-v1 .mxr-dock-split-horizontal::after{height:2px;width:32px;left:calc(50% - 16px);top:2px;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-dock>header[draggable=true]{cursor:grab;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-dock>header[draggable=true]:active{cursor:grabbing;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-dock>header>svg{flex:none;color:#8fa2ae;}
+.debrief-workspace-v1 .mxr-dock-targets{position:absolute;inset:0;z-index:8;pointer-events:none;}
+.debrief-workspace-v1 .mxr-dock-target{position:absolute;display:flex;align-items:center;justify-content:center;min-width:72px;min-height:40px;padding:7px;background:#293138;color:#e0e7ed;border:1px dashed #8db9dc;pointer-events:auto;font-size:12px;}
+.debrief-workspace-v1 .mxr-dock-target.over{background:#46647b;border-style:solid;}
+.debrief-workspace-v1 .mxr-dock-target-left{left:10px;top:40%;}
+.debrief-workspace-v1 .mxr-dock-target-right{right:10px;top:40%;}
+.debrief-workspace-v1 .mxr-dock-target-bottom{bottom:10px;left:50%;transform:translateX(-50%);width:140px;}
+/* Values start beside a consistent label column rather than at the far edge. */
+.debrief-workspace-v1 .mxr-dock-v2 :is(.mxr-wb-values,.review-plan-properties)>div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);justify-content:start;align-items:baseline;gap:10px;max-width:355px;}
+.debrief-workspace-v1 .mxr-dock-v2 :is(.mxr-wb-values,.review-plan-properties) dt{min-width:0;overflow-wrap:anywhere;}
+.debrief-workspace-v1 .mxr-dock-v2 :is(.mxr-wb-values,.review-plan-properties) dd{text-align:left;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-bottom .mxr-wb-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 18px;padding-inline:8px;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-bottom .mxr-wb-values>div{max-width:355px;}
+.debrief-workspace-v1 .mxr-dock-v2 .mxr-wb-dock-content{container-type:inline-size;}
+@container (max-width:240px){.debrief-workspace-v1 .mxr-dock-v2 :is(.mxr-wb-values,.review-plan-properties)>div{grid-template-columns:minmax(0,1fr);gap:3px;}}

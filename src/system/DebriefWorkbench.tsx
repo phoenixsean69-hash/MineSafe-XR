@@ -1,18 +1,20 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ACTION_NAMES, type TrainingSession } from './types'
 import { duration } from './model'
 import type { ReplayTrack } from './replayAnalysis'
 import { summarizeTrack, cursorAt } from './workbenchMath'
 import { Button } from './ui'
-import { Maximize2, Minimize2, X, ArrowLeftRight } from 'lucide-react'
+import { Maximize2, Minimize2, X, ArrowLeftRight, GripVertical, PanelLeft, PanelRight } from 'lucide-react'
+import { DockSplitter } from './DockSplitter'
+import { clampSplit, moveDock, type DockLayout, type DockSlot, type DockTarget } from './dockingLayout'
 
 type PanelKind = 'events' | 'response' | 'movement' | 'summary' | 'properties' | 'none'
-type Layout = { side:PanelKind; bottom:PanelKind; width:number; height:number }
+type Layout = DockLayout<PanelKind>
 const labels:Record<PanelKind,string> = {events:'Incident chronology',response:'Expected response',movement:'Movement analysis',summary:'Summary',properties:'Section properties',none:'Closed'}
-const defaults:Layout = {side:'events',bottom:'movement',width:29,height:27}
+const defaults:Layout = {side:'events',bottom:'movement',width:29,height:27,edge:'right'}
 const key='minesafe.debrief.workbench.v1'
 function loadLayout(hasMovement:boolean,hasRecord:boolean):Layout {
-  try { const v=JSON.parse(localStorage.getItem(hasRecord?key:key+'.inspection')??'null'); if(v&&Object.keys(labels).includes(v.side)&&Object.keys(labels).includes(v.bottom)&&Number.isFinite(v.width)&&Number.isFinite(v.height)) return {side:v.side,bottom:v.bottom,width:Math.max(20,Math.min(42,v.width)),height:Math.max(20,Math.min(44,v.height))} } catch { /* storage optional */ }
+  try { const v=JSON.parse(localStorage.getItem(hasRecord?key:key+'.inspection')??'null'); if(v&&Object.keys(labels).includes(v.side)&&Object.keys(labels).includes(v.bottom)&&Number.isFinite(v.width)&&Number.isFinite(v.height)) return {side:v.side,bottom:v.bottom,width:clampSplit('vertical',v.width),height:clampSplit('horizontal',v.height),edge:v.edge==='left'?'left':'right'} } catch { /* storage optional */ }
   return !hasRecord?{...defaults,side:'properties',bottom:'summary'}:hasMovement?defaults:{...defaults,bottom:'response'}
 }
 function timeLabel(ms:number){return ms<0?'Baseline':duration(ms)}
@@ -22,6 +24,12 @@ export function DebriefWorkbench({session,track,time,units,onInspect,selector,in
   const [filter,setFilter]=useState('all')
   const [graph,setGraph]=useState<'speed'|'distance'>('speed')
   const [toolbarHost,setToolbarHost]=useState<HTMLDivElement|null>(null)
+  const gridRef=useRef<HTMLDivElement>(null)
+  const [dragged,setDragged]=useState<DockSlot|null>(null)
+  const [over,setOver]=useState<DockTarget|null>(null)
+  const endDrag=()=>{setDragged(null);setOver(null)}
+  const dockTo=(from:DockSlot,target:DockTarget)=>{setFocus(null);setLayout(l=>moveDock(l,from,target));endDrag()}
+  useEffect(()=>{if(!dragged)return;const cancel=(e:KeyboardEvent)=>{if(e.key==='Escape')endDrag()};window.addEventListener('keydown',cancel);return()=>window.removeEventListener('keydown',cancel)},[dragged])
   useEffect(()=>{try{localStorage.setItem(session?key:key+'.inspection',JSON.stringify(layout))}catch{/* storage optional */}},[layout])
   const elapsed=session?.elapsedMs??0
   const whole=useMemo(()=>summarizeTrack(track,elapsed),[track,elapsed])
@@ -50,6 +58,34 @@ export function DebriefWorkbench({session,track,time,units,onInspect,selector,in
     }
     return null
   }
-  const dock=(slot:'side'|'bottom')=><section className={'mxr-wb-dock mxr-wb-'+slot} hidden={layout[slot]==='none'||(focus!==null&&focus!==slot)} aria-label={labels[layout[slot]]} onDragOver={e=>{if(focus===null&&e.dataTransfer.types.includes('application/x-mxr-dock'))e.preventDefault()}} onDrop={e=>{e.preventDefault();const from=e.dataTransfer.getData('application/x-mxr-dock');if(focus===null&&(from==='side'||from==='bottom')&&from!==slot)swap()}}><header draggable={focus===null} title="Drag onto the other dock to exchange positions" onDragStart={e=>{e.dataTransfer.setData('application/x-mxr-dock',slot);e.dataTransfer.effectAllowed='move'}}><strong>{labels[layout[slot]]}</strong><button type="button" aria-label={focus===slot?'Restore workspace':'Maximize '+labels[layout[slot]]} onClick={()=>setFocus(f=>f===slot?null:slot)}>{focus===slot?<Minimize2 size={14}/>:<Maximize2 size={14}/>}</button><button type="button" aria-label={'Close '+labels[layout[slot]]} onClick={()=>setSlot(slot,'none')}><X size={14}/></button></header><div className="mxr-wb-dock-content">{content(layout[slot])}</div></section>
-  return <div className="mxr-wb" data-focus={focus??'none'} data-side={layout.side!=='none'} data-bottom={layout.bottom!=='none'}><header className="mxr-wb-header editor-header mxr-compact-toolbar" aria-label="Debrief toolbar">{controls}</header><div className="mxr-wb-grid" style={{gridTemplateColumns:focus||layout.side==='none'?'minmax(0,1fr)':`minmax(0,1fr) minmax(180px,${layout.width}%)`,gridTemplateRows:focus||layout.bottom==='none'?'minmax(0,1fr)':`minmax(0,1fr) minmax(100px,${layout.height}%)`}}><div className="mxr-wb-plan" hidden={focus!==null&&focus!=='plan'}>{renderPlan(toolbarHost)}</div>{dock('side')}{dock('bottom')}</div><footer className="mxr-wb-layout"><span>Workspace layout</span><label className="mxr-wb-select">Right <select aria-label="Right analysis panel" value={layout.side} onChange={e=>setSlot('side',e.target.value as PanelKind)}>{Object.entries(labels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><label className="mxr-wb-select">Bottom <select aria-label="Bottom analysis panel" value={layout.bottom} onChange={e=>setSlot('bottom',e.target.value as PanelKind)}>{Object.entries(labels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><button type="button" title="Swap analysis panels" aria-label="Swap analysis panels" onClick={swap}><ArrowLeftRight size={15}/></button><label>Right width <input type="range" aria-label="Right panel width" min={20} max={42} value={layout.width} disabled={layout.side==='none'||focus!==null} onChange={e=>setLayout(l=>({...l,width:Number(e.target.value)}))}/></label><label>Bottom height <input type="range" aria-label="Bottom panel height" min={20} max={44} value={layout.height} disabled={layout.bottom==='none'||focus!==null} onChange={e=>setLayout(l=>({...l,height:Number(e.target.value)}))}/></label><button type="button" onClick={()=>{setLayout(!session?{...defaults,side:'properties',bottom:'summary'}:track?.available?defaults:{...defaults,bottom:'response'});setFocus(null)}}>Reset layout</button></footer></div>
+  const sideOpen=layout.side!=='none',bottomOpen=layout.bottom!=='none'
+  const columns=focus||!sideOpen?'minmax(0,1fr)':layout.edge==='left'?
+    layout.width+'% 6px minmax(0,1fr)':'minmax(0,1fr) 6px '+layout.width+'%'
+  const rows=focus||!bottomOpen?'minmax(0,1fr)':'minmax(0,1fr) 6px '+layout.height+'%'
+  const readDrag=(e:{dataTransfer:DataTransfer})=>{const from=e.dataTransfer.getData('application/x-mxr-dock');return from==='side'||from==='bottom'?from:null}
+  const dock=(slot:DockSlot)=><section className={'mxr-wb-dock mxr-wb-'+slot} hidden={layout[slot]==='none'||(focus!==null&&focus!==slot)} aria-label={labels[layout[slot]]}
+    onDragOver={e=>{if(!focus&&dragged&&e.dataTransfer.types.includes('application/x-mxr-dock')){e.preventDefault();e.dataTransfer.dropEffect='move'}}}
+    onDrop={e=>{const from=readDrag(e);if(!focus&&dragged&&from){e.preventDefault();dockTo(from,slot==='side'?layout.edge:'bottom')}}}>
+    <header draggable={focus===null} title="Drag panel to a docking target" onDragStart={e=>{if((e.target as HTMLElement).closest('button')){e.preventDefault();return}e.dataTransfer.setData('application/x-mxr-dock',slot);e.dataTransfer.effectAllowed='move';setDragged(slot)}} onDragEnd={endDrag}>
+      <GripVertical size={14} aria-hidden="true"/><strong>{labels[layout[slot]]}</strong>
+      <button type="button" aria-label={focus===slot?'Restore workspace':'Maximize '+labels[layout[slot]]} title={focus===slot?'Restore workspace':'Maximize panel'} onClick={()=>{endDrag();setFocus(f=>f===slot?null:slot)}}>{focus===slot?<Minimize2 size={14}/>:<Maximize2 size={14}/>}</button>
+      <button type="button" title="Close panel" aria-label={'Close '+labels[layout[slot]]} onClick={()=>{endDrag();setSlot(slot,'none')}}><X size={14}/></button>
+    </header><div className="mxr-wb-dock-content">{content(layout[slot])}</div></section>
+  return <div className="mxr-wb mxr-dock-v2" data-focus={focus??'none'} data-side={sideOpen} data-bottom={bottomOpen} data-edge={layout.edge}>
+    <header className="mxr-wb-header editor-header mxr-compact-toolbar" aria-label="Debrief toolbar">{controls}</header>
+    <div ref={gridRef} className="mxr-wb-grid" style={{gridTemplateColumns:columns,gridTemplateRows:rows}}>
+      <div className="mxr-wb-plan" hidden={focus!==null&&focus!=='plan'}>{renderPlan(toolbarHost)}</div>
+      {dock('side')}{dock('bottom')}
+      {!focus&&sideOpen&&<DockSplitter axis="vertical" edge={layout.edge} value={layout.width} grid={gridRef} onResize={width=>setLayout(l=>({...l,width}))}/>}
+      {!focus&&bottomOpen&&<DockSplitter axis="horizontal" edge={layout.edge} value={layout.height} grid={gridRef} onResize={height=>setLayout(l=>({...l,height}))}/>}
+      {!focus&&dragged&&<div className="mxr-dock-targets" aria-label="Docking destinations">{(['left','right','bottom'] as const).map(target=><div key={target} className={'mxr-dock-target mxr-dock-target-'+target+(over===target?' over':'')} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect='move';setOver(target)}} onDragLeave={()=>setOver(null)} onDrop={e=>{e.preventDefault();e.stopPropagation();const from=readDrag(e);if(from)dockTo(from,target);else endDrag()}}>Dock {target}</div>)}</div>}
+    </div>
+    <footer className="mxr-wb-layout"><span>Workspace layout</span>
+      <label className="mxr-wb-select">{layout.edge==='left'?'Left':'Right'} <select aria-label={layout.edge==='left'?'Left analysis panel':'Right analysis panel'} value={layout.side} onChange={e=>setSlot('side',e.target.value as PanelKind)}>{Object.entries(labels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+      <label className="mxr-wb-select">Bottom <select aria-label="Bottom analysis panel" value={layout.bottom} onChange={e=>setSlot('bottom',e.target.value as PanelKind)}>{Object.entries(labels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+      <button type="button" title="Swap analysis panels" aria-label="Swap analysis panels" onClick={swap}><ArrowLeftRight size={15}/></button>
+      <button type="button" title={layout.edge==='left'?'Dock side panel right':'Dock side panel left'} aria-label={layout.edge==='left'?'Dock side panel right':'Dock side panel left'} onClick={()=>{setFocus(null);setLayout(l=>({...l,edge:l.edge==='left'?'right':'left'}))}}>{layout.edge==='left'?<PanelRight size={15}/>:<PanelLeft size={15}/>}</button>
+      <button type="button" onClick={()=>{endDrag();setLayout(!session?{...defaults,side:'properties',bottom:'summary'}:track?.available?defaults:{...defaults,bottom:'response'});setFocus(null)}}>Reset layout</button>
+    </footer>
+  </div>
 }
