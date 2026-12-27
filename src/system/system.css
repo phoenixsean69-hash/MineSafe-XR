@@ -1051,19 +1051,19 @@
 .setup-workspace-v1 .sys-editor-form { flex: 1 1 0; min-height: 0; }
 .setup-workspace-v1 .sys-editor-footer { flex: 0 0 auto; }
 .setup-workspace-v1 .setup-tree-resize { position: static; inset: auto; flex: 0 0 6px; height: 6px; border-block: 1px solid #485159; }
-:is(.setup-workspace-v1,.sys-drill) .setup-scene-tree { display: flex; flex-direction: column; flex: 0 1 var(--setup-tree-height, 250px); max-height: 55%; min-height: 32px; min-width: 0; background: #333c43; overflow: hidden; }
-:is(.setup-workspace-v1,.sys-drill) .setup-scene-tree.is-collapsed { flex: 0 0 32px; max-height: none; }
-:is(.setup-workspace-v1,.sys-drill) .setup-tree-title, :is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading, :is(.setup-workspace-v1,.sys-drill) .setup-tree-item { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; color: #c2cdd6; font-family: inherit; font-size: 12px; line-height: 1.4; text-align: left; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
-:is(.setup-workspace-v1,.sys-drill) .setup-tree-title { flex: 0 0 32px; justify-content: space-between; padding: 6px 12px; font-weight: 500; background: #293138; border-block: 1px solid #485159; color: #f1f6fa; }
-:is(.setup-workspace-v1,.sys-drill) .setup-tree-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-:is(.setup-workspace-v1,.sys-drill) .setup-tree-group { border-bottom: 1px solid #485159; }
-:is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading { min-height: 30px; padding: 5px 10px; background: #303a42; font-weight: 500; }
-:is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading svg { flex-shrink: 0; }
-:is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading small { margin-left: auto; color: #a9b8c3; font-size: 11px; font-weight: 400; }
-:is(.setup-workspace-v1,.sys-drill) .setup-tree-item { min-height: 28px; padding: 5px 10px 5px 31px; background: transparent; overflow-wrap: anywhere; }
-:is(.setup-workspace-v1,.sys-drill) .setup-tree-item.selected { background: #46647b; color: #f1f6fa; }
-:is(.setup-workspace-v1,.sys-drill) :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):hover:not(.selected) { background: #35414b; color: #f1f6fa; }
-:is(.setup-workspace-v1,.sys-drill) :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
+:is(.setup-workspace-v1,.sys-drill) .setup-scene-tree, :is(.shaft-inspection,.debrief-workspace-v1) .setup-scene-tree { display: flex; flex-direction: column; flex: 0 1 var(--setup-tree-height, 250px); max-height: 55%; min-height: 32px; min-width: 0; background: #333c43; overflow: hidden; }
+:is(.setup-workspace-v1,.sys-drill) .setup-scene-tree.is-collapsed, :is(.shaft-inspection,.debrief-workspace-v1) .setup-scene-tree.is-collapsed { flex: 0 0 32px; max-height: none; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-title, :is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading, :is(.setup-workspace-v1,.sys-drill) .setup-tree-item, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-title, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-group-heading, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-item { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; color: #c2cdd6; font-family: inherit; font-size: 12px; line-height: 1.4; text-align: left; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-title, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-title { flex: 0 0 32px; justify-content: space-between; padding: 6px 12px; font-weight: 500; background: #293138; border-block: 1px solid #485159; color: #f1f6fa; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-scroll, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-group, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-group { border-bottom: 1px solid #485159; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-group-heading { min-height: 30px; padding: 5px 10px; background: #303a42; font-weight: 500; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading svg, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-group-heading svg { flex-shrink: 0; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading small, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-group-heading small { margin-left: auto; color: #a9b8c3; font-size: 11px; font-weight: 400; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-item, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-item { min-height: 28px; padding: 5px 10px 5px 31px; background: transparent; overflow-wrap: anywhere; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-item.selected, :is(.shaft-inspection,.debrief-workspace-v1) .setup-tree-item.selected { background: #46647b; color: #f1f6fa; }
+:is(.setup-workspace-v1,.sys-drill) :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):hover:not(.selected), :is(.shaft-inspection,.debrief-workspace-v1) :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):hover:not(.selected) { background: #35414b; color: #f1f6fa; }
+:is(.setup-workspace-v1,.sys-drill) :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):focus-visible, :is(.shaft-inspection,.debrief-workspace-v1) :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
 @media (max-width: 959px) {
   .system-app .setup-workspace-v1.setup-compact > .sys-editor-properties { height: min(820px, max(540px, 85vh)); }
 }
@@ -1342,3 +1342,51 @@
 .debrief-workspace-v1 .shaft-inspection-tools {height:36px;min-height:36px;}
 .debrief-section-inspection .shaft-inspection {min-height:0;}
 .debrief-workspace-v1 .shaft-selector select:focus-visible {outline:2px solid #8db9dc;outline-offset:-2px;}
+/* M13 Debrief measured engineering plans */
+.debrief-workspace-v1 .debrief-plan-section { display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,310px);grid-template-rows:36px minmax(0,1fr);min-height:0;min-width:0;overflow:hidden;background:#293138; }
+.debrief-workspace-v1 .debrief-plan-section.plan-inspector-hidden {grid-template-columns:minmax(0,1fr);}
+.debrief-workspace-v1 .debrief-plan-section>.editor-header {grid-column:1/-1;height:36px;min-height:36px;justify-content:space-between;}
+.debrief-workspace-v1 .review-plan {display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;background:#151b1f;overflow:hidden;}
+.debrief-workspace-v1 .review-plan-toolbar {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 8px;background:#293138;border-bottom:1px solid #485159;font-size:12px;min-width:0;overflow-x:auto;white-space:nowrap;}
+.debrief-workspace-v1 .review-plan-actions {display:flex;align-items:center;gap:3px;flex:0 0 auto;}
+.app-shell.system-app .debrief-workspace-v1 .review-plan-actions button.sys-button {min-height:0;height:26px;padding:3px 7px;border:1px solid transparent;background:transparent;box-shadow:none;border-radius:0;color:#b5c4cf;font-size:11px;}
+.app-shell.system-app .debrief-workspace-v1 .review-plan-actions button.sys-button[aria-pressed=true] {background:#3b4e5c;color:#f1f6fa;}
+.debrief-workspace-v1 .review-plan-drawing {position:relative;min-height:0;min-width:0;overflow:hidden;background:#151b1f;}
+.debrief-workspace-v1 .review-plan-drawing>svg {display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;}
+.debrief-workspace-v1 .review-plan-drawing>svg:active {cursor:grabbing;}
+.debrief-workspace-v1 .review-plan-drawing>svg.review-plan-measuring {cursor:crosshair;}
+.debrief-workspace-v1 .review-plan-source,.debrief-workspace-v1 .review-plan-axis,.debrief-workspace-v1 .review-plan-scale,.debrief-workspace-v1 .review-plan-measure-note {position:absolute;pointer-events:none;color:#c2cdd6;font-size:11px;line-height:1.4;background:#151b1f;padding:4px 7px;}
+.debrief-workspace-v1 .review-plan-source {top:8px;left:8px;max-width:75%;}
+.debrief-workspace-v1 .review-plan-source strong,.debrief-workspace-v1 .review-plan-source span {display:block;}
+.debrief-workspace-v1 .review-plan-source span {color:#a9b8c3;}
+.debrief-workspace-v1 .review-plan-axis {top:8px;right:8px;text-align:right;}
+.debrief-workspace-v1 .review-plan-scale {bottom:9px;left:8px;display:grid;gap:3px;}
+.debrief-workspace-v1 .review-plan-scale i {display:block;height:6px;border:1px solid #c2cdd6;border-top:0;box-sizing:border-box;}
+.debrief-workspace-v1 .review-plan-measure-note {bottom:9px;right:8px;color:#e6b36b;}
+.debrief-workspace-v1 .review-plan-footer {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:22px;padding:4px 8px;font-size:11px;line-height:1.4;background:#293138;border-top:1px solid #485159;color:#a9b8c3;font-variant-numeric:tabular-nums;}
+.debrief-workspace-v1 .debrief-plan-inspector {overflow:auto;min-height:0;}
+.debrief-workspace-v1 .review-plan-property-title {padding:8px 12px;background:#293138;border-block:1px solid #485159;font-size:12px;color:#c2cdd6;overflow-wrap:anywhere;}
+.debrief-workspace-v1 .review-plan-properties {margin:0;padding:3px 12px;font-size:12px;}
+.debrief-workspace-v1 .review-plan-properties>div {display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #485159;}
+.debrief-workspace-v1 .review-plan-properties>div:last-child {border:0;}
+.debrief-workspace-v1 .review-plan-properties dt {color:#a9b8c3;}
+.debrief-workspace-v1 .review-plan-properties dd {margin:0;color:#d6e0e8;text-align:right;font-variant-numeric:tabular-nums;}
+.debrief-workspace-v1 .review-plan-inspection-note {padding:8px 12px;font-size:11px;color:#a9b8c3;}
+.system-app .shaft-inspection-tree .setup-scene-tree {max-height:none;min-height:0;flex:none;overflow:visible;}
+.system-app .shaft-inspection-tree .setup-tree-scroll {overflow:visible;flex:none;}
+.system-app .shaft-inspection-tree .setup-tree-item {white-space:normal;box-sizing:border-box;}
+.system-app .shaft-inspection-tree [hidden] {display:none!important;}
+@media(max-width:720px){.debrief-workspace-v1 .debrief-plan-section {grid-template-columns:minmax(0,1fr);grid-template-rows:36px minmax(0,1fr);}.debrief-workspace-v1 .debrief-plan-inspector {display:none;}}
+
+/* M13A recorded evacuation analysis */
+.debrief-workspace-v1 .review-plan.review-plan-analysis {grid-template-rows:auto minmax(0,1fr) auto auto;}
+.debrief-workspace-v1 .review-heat-control {display:flex;gap:5px;align-items:center;}
+.system-app .debrief-workspace-v1 .review-plan-actions select {height:26px;min-height:0;width:auto;padding:2px 6px;font-size:11px;}
+.debrief-workspace-v1 .review-heat-legend {position:absolute;right:8px;top:45px;display:grid;gap:4px;background:#252d34;padding:8px 10px;color:#c2cdd6;font-size:11px;line-height:1.4;max-width:220px;pointer-events:none;}
+.debrief-workspace-v1 .review-heat-legend strong {font-weight:500;color:#f1f6fa;}
+.debrief-workspace-v1 .review-heat-swatches {display:flex;height:8px;}
+.debrief-workspace-v1 .review-heat-swatches i {display:block;flex:1;}
+.debrief-workspace-v1 .review-heat-range {display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;}
+.debrief-workspace-v1 .review-heat-summary {display:flex;gap:12px;flex-wrap:wrap;padding:6px 8px;background:#293138;color:#a9b8c3;border-top:1px solid #485159;font-size:11px;}
+.debrief-workspace-v1 .review-heat-summary strong {color:#d6e0e8;font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums;}
+.debrief-workspace-v1 .review-heat-unavailable {position:absolute;right:8px;top:45px;background:#252d34;padding:7px 10px;color:#bca071;font-size:11px;max-width:220px;pointer-events:none;}

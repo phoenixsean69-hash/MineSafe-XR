@@ -1,7 +1,7 @@
 import { ShortcutSettings } from './ShortcutSettings'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ReplayViewport } from './ReplayViewport'
-import { SectionInspection } from './SectionInspection'
+import { DebriefSectionPlan } from './DebriefSectionPlan'
 import { readLocalMines, MINE_LIBRARY_KEY } from '../mine/mineLibrary'
 import { compileMine } from '../mine/compiler'
 import { makeScenario } from './model'
@@ -51,7 +51,7 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp, sectionI
   const selector=<label className="shaft-selector debrief-section-selector" title={library.error??'Switch between recorded replay and saved section inspection'}>Shaft / tunnel<select aria-label="Select Debrief shaft or tunnel" value={sectionId} onChange={e=>{setPlaying(false);onSectionChange(e.target.value)}}><option value="">Training section (recorded replay)</option>{library.data.projects.map(p=><option key={p.id} value={p.id}>{p.name} / v{p.version}</option>)}{sectionId&&!selectedSection&&<option value={sectionId}>Section unavailable</option>}{library.error&&<option value="__library-error" disabled>{library.error}</option>}</select></label>
   if(sectionId)return <div className="sys-debrief debrief-workspace-v1 debrief-section-inspection">
     <header className="sys-review-heading"><div className="sys-review-title"><h1>{selectedSection?.name??'Saved section'}</h1><span>Section inspection / no recorded simulation</span></div></header>
-    <SectionInspection key={sectionId+':'+(selectedSection?.version??0)} mine={preview.mine} selector={selector} scenario={inspectionScenario} error={preview.error}/>
+    <DebriefSectionPlan key={sectionId+':'+(selectedSection?.version??0)} mine={preview.mine} selector={selector} scenario={inspectionScenario} error={preview.error}/>
   </div>
   if (!session) return <div className="sys-debrief debrief-workspace-v1"><header className="sys-review-heading"><div className="sys-review-title"><h1>Debrief</h1><span>No recorded drill selected</span></div></header><section className="debrief-empty-replay"><header className="editor-header">{selector}</header><Empty icon="fact_check" title="No drill selected">Open a saved drill to replay its events, or select a saved section to inspect its geometry.</Empty></section></div>
   const score = drillScore(session)
