@@ -3,7 +3,12 @@ import type { ReactNode } from 'react'
 import { readLocalMines } from '../mine/mineLibrary'
 import { compileMine } from '../mine/compiler'
 import { canInspectSections } from './sectionAccess'
-import { SectionInspection } from './SectionInspection'
+import { CompiledMineScene } from '../mine/CompiledMineScene'
+import type { CompiledMine } from '../mine/compiler'
+import type { MineProject } from '../mine/project'
+import type { WallMode } from '../mine/JoinedMine'
+import { SetupSceneTree, type SceneTreeItem } from './SetupSceneTree'
+import { SectionProperties, sectionTabs } from './SectionProperties'
 import type { CSSProperties } from 'react'
 import { PanelLeft, PanelRight, Maximize2, Minimize2, RotateCcw, ChevronDown, ChevronRight } from 'lucide-react'
 import { DockHandle, type DrillDock } from './DrillDock'
@@ -41,17 +46,22 @@ export function DrillWorkspace(props: Props & {sectionId:string;onSectionChange:
     try{return {mine:compileMine(selected),error:''}}catch(e){return {mine:null,error:e instanceof Error?e.message:'Unable to compile section.'}}
   },[id,selected,library.error])
   const selector=<label className="shaft-selector" title={!allowed?'Finish the active drill before switching sections.':library.error??'Select a saved shaft or tunnel layout'}>Shaft / tunnel<select aria-label="Select shaft or tunnel" value={id} disabled={!allowed} onChange={e=>props.onSectionChange(e.target.value)}><option value="">Training section</option>{library.data.projects.map(p=><option key={p.id} value={p.id}>{p.name} · v{p.version}</option>)}{id&&!selected&&<option value={id}>Section unavailable</option>}</select></label>
-  if(id)return <SectionInspection key={id} mine={preview.mine} error={preview.error} selector={selector} scenario={props.scenario}/>
-  return <TrainingDrillWorkspace {...props} selector={selector}/>
+  return <UnifiedDrillWorkspace key={id || 'training'} {...props} selector={selector} custom={!!id} compiled={preview.mine} project={selected} previewError={preview.error}/>
 }
-function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
-  const { session, data, dock } = props
+function UnifiedDrillWorkspace(props: Props & {selector:ReactNode;custom:boolean;compiled:CompiledMine|null;project?:MineProject;previewError:string}) {
+  const { data, dock, custom, compiled, project, previewError } = props
+  // Inspection must not expose or mutate the previous drill's state.
+  const session = custom ? null : props.session
   const prefs = data.preferences
   const scenario = session?.scenario ?? props.scenario
   const [cameraMode, setCameraMode] = useState<CameraMode>('orbit')
   const [view, setView] = useState<MineView>('perspective')
   const [quality, setQuality] = useState<'performance' | 'detail'>('performance')
-  const [inspector, setInspector] = useState('safety')
+  const [inspector, setInspector] = useState(custom ? 'geometry' : 'safety')
+  const [wallMode, setWallMode] = useState<WallMode>('full')
+  const [treeOpen, setTreeOpen] = useState(true)
+  const [sectionItem, setSectionItem] = useState<SceneTreeItem | null>(null)
+  const focusItem = (item: SceneTreeItem) => { setSectionItem(item); setInspector('geometry'); setRouteFocus({center:item.center,length:item.length}); setFrameRequest(n=>n+1) }
   const [entity, setEntity] = useState('trainee')
   const [frameRequest, setFrameRequest] = useState(0)
   const [cameraTarget, setCameraTarget] = useState<[number, number, number] | undefined>()
@@ -89,8 +99,8 @@ function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
   const sectionHeading = (key: string, title: string) => <button type="button" className="section-title dock-section-toggle" aria-expanded={sections[key]} onClick={() => toggle(key)}>{sections[key] ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
     <Icon name={key === 'exercise' ? 'fact_check' : key === 'brief' ? 'file' : 'info'} />
     <span>{title}</span></button>
-  const changeView = (next: MineView) => { setView(next); setCameraMode(isAxisView(next) ? 'pan' : 'orbit'); setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
-  const frame = () => { if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit'); } setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
+  const changeView = (next: MineView) => { if(custom && next==='firstPerson') return; setView(next); setCameraMode(isAxisView(next) ? 'pan' : 'orbit'); setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
+  const frame = () => { if(custom) setSectionItem(null); if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit'); } setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
   const locateRoute = (id: string) => {
     const edge = EDGES.find(item => item.id === id)
     if (!edge) return
@@ -100,6 +110,7 @@ function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
     if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit'); } setSelectedRoute(id); setFollow(false); setCameraTarget(center); setRouteFocus({ center, length })
   }
   const frameSelected = () => {
+    if(custom){if(sectionItem)focusItem(sectionItem);else frame();return}
     if (entity === 'route' || (inspector === 'routes' && selectedRoute)) { locateRoute(selectedRoute ?? 'route-a1'); return }
     const center: [number, number, number] = entity === 'loader' ? [2.7,0.9,4] : entity === 'refuge' ? [5.4,0.9,-5] : entity === 'fan' ? [0,1.2,-4.8] : [position[0],0.9,position[2]]
     if(view==='firstPerson'){setView('perspective');setCameraMode('orbit')}
@@ -107,6 +118,7 @@ function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
   }
   const viewportRef=useViewportShortcuts({view,onView:changeView,onFrameAll:frame,onFrameSelected:frameSelected,onMaximize:dock.toggleFocus})
   const selectEntity = (id: string) => {
+    if(custom)return
     setEntity(id)
     setRouteFocus(undefined)
     setFollow(false)
@@ -124,9 +136,13 @@ function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
       <Button tone="tool" title="Reset dock layout" aria-label="Reset dock layout" onClick={dock.reset}><RotateCcw size={18} aria-hidden="true" /></Button>
     </aside>
     <aside className="outliner-panel" id="drill-outliner" hidden={!dock.leftOpen}>
-      <header className="editor-header"><span>Scenario</span><div className="sys-actions">
-        <Button tone="tool" icon="search" title="Find trainee" onClick={() => selectEntity('trainee')} />
-        <Button tone="tool" icon="more_vert" title="Scenario details" onClick={() => setDetails(true)} /></div></header>
+      <header className="editor-header"><span>{custom ? 'Shaft / tunnel' : 'Scenario'}</span><div className="sys-actions">
+        <Button tone="tool" icon="search" title={custom ? 'Frame section (Home)' : 'Find trainee'} onClick={custom ? frame : () => selectEntity('trainee')} />
+        <Button tone="tool" icon="more_vert" title={custom ? 'Section details' : 'Scenario details'} onClick={() => setDetails(true)} /></div></header>
+      {custom ? <>
+        <div className="scenario-name"><div><strong>{project?.name ?? 'Section unavailable'}</strong><span>{project ? project.tunnels.length+' tunnels · v'+project.version : 'Select another section'}</span></div></div>
+        {project && <SetupSceneTree key={project.id} mine={project} scenario={scenario} phase="idle" selected={sectionItem?.id??null} onSelect={focusItem} open={treeOpen} onToggle={()=>setTreeOpen(v=>!v)} />}
+      </> : <>
       <div className="scenario-name"><div className="scenario-glyph hazard-identity"><ScenarioGlyph hazard={scenario.hazard} size={25} /></div><div><strong>{scenario.title}</strong><span>{scenario.area}</span></div></div>
       <div className="tree-list">
         <button type="button" className="tree-row root" aria-expanded={sections.tree} onClick={() => toggle('tree')}><Icon name={sections.tree ? 'expand_more' : 'chevron_right'} /><Icon name="folder_open" />Training scene</button>
@@ -144,6 +160,7 @@ function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
       </dl>}</div>
       <div className="panel-section brief-section">{sectionHeading('brief', 'Training brief')}{sections.brief && <p>{scenario.brief}</p>}</div>
       {scenario.sourceIncident && <div className="panel-section brief-section">{sectionHeading('source', 'Source incident')}{sections.source && <p>{scenario.sourceIncident.reference} · {scenario.sourceIncident.title}</p>}</div>}
+      </>}
     </aside>
     {dock.leftOpen && !dock.compact && <DockHandle className="dock-left-handle" label="Resize scenario panel" axis="x" value={dock.left} min={180} max={dock.leftMax} onChange={dock.resizeLeft} onReset={() => dock.resizeLeft(235)} />}
     <section className="viewport-editor">
@@ -152,8 +169,9 @@ function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
         <Button tone="tool" icon="layers" title="Toggle labels (no shortcut assigned)" aria-pressed={prefs.showLabels} className={prefs.showLabels ? 'selected' : ''} onClick={() => props.onPreferences({ showLabels: !prefs.showLabels })} />
         <Button tone="tool" icon="route" title="Toggle routes (no shortcut assigned)" aria-pressed={prefs.showRoutes} className={prefs.showRoutes ? 'selected' : ''} onClick={() => props.onPreferences({ showRoutes: !prefs.showRoutes })} />
         <span className="divider" />
-        <select className="world-view-select" aria-label="Camera view" title="Camera view (Numpad 1 / 3 / 7; Numpad 5 toggles projection)" value={view} onChange={e => changeView(e.target.value as MineView)}>{VIEW_OPTIONS.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>
+        <select className="world-view-select" aria-label="Camera view" title="Camera view (Numpad 1 / 3 / 7; Numpad 5 toggles projection)" value={view} onChange={e => changeView(e.target.value as MineView)}>{VIEW_OPTIONS.filter(option=>!custom||option.value!=='firstPerson').map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select>
         <select className="world-view-select" aria-label="Rendering quality" title="Rendering quality" value={quality} onChange={e=>setQuality(e.target.value as 'performance' | 'detail')}><option value="performance">Performance</option><option value="detail">Detail</option></select>
+        {custom && <select className="world-view-select" aria-label="Wall visibility" title="Wall visibility" value={wallMode} onChange={e=>setWallMode(e.target.value as WallMode)}><option value="full">Full walls</option><option value="cutaway">Low cutaway</option></select>}
       </div><div className="viewport-actions">{dock.compact && !dock.rightOpen && <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>}
         <Button tone="tool" icon="grid_4x4" title="Toggle grid (no shortcut assigned)" aria-label="Toggle grid" aria-pressed={prefs.showGrid} className={prefs.showGrid ? 'selected' : ''} onClick={() => props.onPreferences({ showGrid: !prefs.showGrid })} />
         <span className="divider" />
@@ -162,37 +180,37 @@ function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
           title={style[0].toUpperCase() + style.slice(1) + ' (no shortcut assigned)'} aria-pressed={prefs.viewStyle === style} className={prefs.viewStyle === style ? 'selected' : ''} onClick={() => props.onPreferences({ viewStyle: style })} />)}</div>
       </div></header>
       <div className="viewport-stage drill-world-grid" ref={viewportRef} data-mine-viewport tabIndex={0} aria-label="Drill 3D viewport">
-        <MineScene view={view} quality={quality} animateHazards={running} frameRequest={frameRequest} showGrid={prefs.showGrid} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
+        {custom ? (compiled ? <CompiledMineScene mine={compiled} wallMode={wallMode} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={prefs.viewStyle} showGrid={prefs.showGrid} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels} selectedRouteId={sectionItem?.routeId} routeFocus={routeFocus}/> : <div className="unified-section-error" role="alert">{previewError || 'This section cannot be displayed.'}</div>) : <MineScene view={view} quality={quality} animateHazards={running} frameRequest={frameRequest} showGrid={prefs.showGrid} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
           cameraMode={cameraMode} playerPosition={position} playerLabel={session?.participants[0]?.name}
           trail={trail} waypoints={waypoints} onWaypoint={props.onMove} routeSegments={routes} selectedRouteId={inspector === 'routes' ? selectedRoute : null} routeFocus={routeFocus}
-          cameraTarget={follow ? [position[0], 0.9, position[2]] : cameraTarget} />
+          cameraTarget={follow ? [position[0], 0.9, position[2]] : cameraTarget} />}
         <div className="tool-rail viewport-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) =>
-        <Button key={id} tone="tool" icon={icon} title={cameraTooltip(id,label)} aria-label={label} disabled={view === 'firstPerson' || (isAxisView(view) && id === 'orbit')} aria-pressed={cameraMode === id} className={cameraMode === id ? 'selected' : ''} onClick={() => setCameraMode(id)} />)}
+        <Button key={id} tone="tool" icon={icon} title={cameraTooltip(id,label)} aria-label={label} disabled={(custom && !compiled) || view === 'firstPerson' || (isAxisView(view) && id === 'orbit')} aria-pressed={cameraMode === id} className={cameraMode === id ? 'selected' : ''} onClick={() => setCameraMode(id)} />)}
       <span className="tool-separator" /><Button tone="tool" icon="filter_center_focus" title="Frame scene (Home)" aria-label="Frame scene" onClick={frame} />
-      <Button tone="tool" icon="person" title="Follow trainee (no shortcut assigned)" aria-label="Follow trainee" disabled={view === 'firstPerson'} aria-pressed={follow} className={follow ? 'selected' : ''} onClick={() => { setRouteFocus(undefined); setFollow(!follow) }} />
+      <Button tone="tool" icon="person" title={custom ? 'Follow trainee unavailable in inspection' : 'Follow trainee (no shortcut assigned)'} aria-label="Follow trainee" disabled={custom || view === 'firstPerson'} aria-pressed={follow} className={follow ? 'selected' : ''} onClick={() => { setRouteFocus(undefined); setFollow(!follow) }} />
         </div>
-        <div className="viewport-overlay top-left"><strong>{scenario.area}</strong><span>{view === 'firstPerson' ? 'Trainee eye-level view' : VIEW_OPTIONS.find(item=>item.value===view)?.label + ' cutaway'} · Simulated hazards</span></div>
-        {prefs.showWarnings && phase !== 'idle' && <div className="viewport-hazard-readout">
+        <div className="viewport-overlay top-left"><strong>{custom ? project?.name ?? 'Section unavailable' : scenario.area}</strong><span>{custom ? (VIEW_OPTIONS.find(item=>item.value===view)?.label ?? 'Perspective') + ' · Section inspection' : (view === 'firstPerson' ? 'Trainee eye-level view' : VIEW_OPTIONS.find(item=>item.value===view)?.label + ' cutaway') + ' · Simulated hazards'}</span></div>
+        {!custom && prefs.showWarnings && phase !== 'idle' && <div className="viewport-hazard-readout">
           <ScenarioGlyph hazard={scenario.hazard} size={28} />
           <div className="viewport-hazard-text">
             <strong>{HAZARDS[scenario.hazard]}</strong>
             <span>Simulated hazard</span>
           </div>
         </div>}
-        <div className="viewport-hint"><span><Icon name="mouse" />{view === 'firstPerson' ? 'Drag to look' : cameraMode === 'zoom' ? 'Zoom' : cameraMode === 'pan' || isAxisView(view) ? 'Pan' : 'Orbit'}</span><span><Icon name="walk" />Choose a waypoint to move</span></div>
+        <div className="viewport-hint"><span><Icon name="mouse" />{view === 'firstPerson' ? 'Drag to look' : cameraMode === 'zoom' ? 'Zoom' : cameraMode === 'pan' || isAxisView(view) ? 'Pan' : 'Orbit'}</span>{!custom && <span><Icon name="walk" />Choose a waypoint to move</span>}</div>
         {session?.movement && <div className="sys-movement-banner"><Icon name="walk" />Moving to {NODES.find(n => n.id === session.movement?.to)?.name}{!running && ' · paused'}</div>}
       </div>
     </section>
     {dock.rightOpen && !dock.compact && <DockHandle className="dock-right-handle" label="Resize inspector" axis="x" sign={-1} value={dock.right} min={310} max={dock.rightMax} onChange={dock.resizeRight} onReset={() => dock.resizeRight(340)} />}
     <aside className="properties-editor">
-      <div className="properties-tabs">{!dock.rightOpen && <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>}{[['safety', 'health_and_safety', 'Safety'], ['environment', 'air', 'Environment'], ['routes', 'route', 'Routes'], ['observations', 'fact_check', 'Observations']].map(([id, icon, label]) =>
+      <div className="properties-tabs">{!dock.rightOpen && <Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button>}{(custom ? sectionTabs : [['safety', 'health_and_safety', 'Safety'], ['environment', 'air', 'Environment'], ['routes', 'route', 'Routes'], ['observations', 'fact_check', 'Observations']]).map(([id, icon, label]) =>
         <Button key={id} tone="tool" icon={icon} title={label} className={inspector === id ? 'selected' : ''} aria-label={label} aria-pressed={inspector === id && dock.rightOpen} onClick={() => { setInspector(id); dock.openRight() }} />)}</div>
       <div className="properties-content" id="drill-inspector" hidden={!dock.rightOpen}>
-        <header className="editor-header properties-titlebar"><span>{inspector === 'safety' ? 'Safety' : inspector === 'environment' ? 'Environment' : inspector === 'routes' ? 'Routes' : 'Observations'}</span>
-          <div className="sys-actions" style={{ flexWrap: "nowrap", gap: 2 }}><Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button><Button tone="tool" icon="more_horiz" title="Drill information" onClick={() => setDetails(true)} /></div></header>
+        <header className="editor-header properties-titlebar"><span>{custom ? sectionTabs.find(t=>t[0]===inspector)?.[2] ?? 'Section properties' : inspector === 'safety' ? 'Safety' : inspector === 'environment' ? 'Environment' : inspector === 'routes' ? 'Routes' : 'Observations'}</span>
+          <div className="sys-actions" style={{ flexWrap: "nowrap", gap: 2 }}><Button tone="tool" title={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-label={dock.rightOpen ? 'Hide inspector' : 'Show inspector'} aria-expanded={dock.rightOpen} aria-controls="drill-inspector" onClick={dock.toggleRight}><PanelRight size={18} aria-hidden="true" /></Button><Button tone="tool" icon="more_horiz" title={custom ? 'Section information' : 'Drill information'} onClick={() => setDetails(true)} /></div></header>
         <div className="dock-inspector-scroll">
-        {!session ? <div className="sys-inspector-body"><h3>Prepare a drill</h3><p className="sys-muted">{scenario.title}</p><RunForm scenario={scenario} data={data} onPrepare={props.onPrepare} onAddTrainee={props.onAddTrainee} /></div>
+        {custom ? <SectionProperties project={project} compiled={compiled} selected={sectionItem} tab={inspector} error={previewError}/> : !session ? <div className="sys-inspector-body"><h3>Prepare a drill</h3><p className="sys-muted">{scenario.title}</p><RunForm scenario={scenario} data={data} onPrepare={props.onPrepare} onAddTrainee={props.onAddTrainee} /></div>
           : <>
             {inspector === 'safety' && <>
               <div className={'risk-readout risk-' + (phase === 'idle' ? 'low' : phase === 'blocked' ? 'critical' : phase === 'alarm' ? 'high' : 'rerouted')}>
@@ -228,6 +246,7 @@ function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
               <dl className="sys-key-values"><div><dt>Required actions recorded</dt><dd>{scenario.requiredActions.filter(a => session.decisions[a] !== null).length}/{scenario.requiredActions.length}</dd></div><div><dt>Withdrawn-route attempts</dt><dd>{session.mistakes}</dd></div></dl></div>}
           </>}
         </div>
+        {custom && <div className="exercise-controls"><Button tone="primary" className="primary-action" icon="play_arrow" disabled title="Assign a navigation-ready scenario before starting a custom section drill">New drill</Button><Button className="secondary-action" icon="add_alert" disabled>Next event</Button></div>}
         {session && <div className="exercise-controls">
           <Button tone="primary" className="primary-action" icon={running ? 'pause' : 'play_arrow'} onClick={session.status === 'complete' || session.earlierRecord !== null ? props.onNewDrill : props.onStartPause}>{session.status === 'complete' || session.earlierRecord !== null ? 'New drill' : running ? 'Pause drill' : session.status === 'ready' ? 'Start drill' : 'Resume drill'}</Button>
           <Button className="secondary-action" icon="add_alert" disabled={!running || phase === 'reroute'} onClick={props.onNext}>Next event</Button>
@@ -235,7 +254,8 @@ function TrainingDrillWorkspace(props: Props & {selector:ReactNode}) {
         </div>}
       </div>
     </aside>
-    {details && <Modal title={scenario.title} onClose={() => setDetails(false)} footer={<>
+    {details && custom && <Modal title={project?.name ?? 'Section information'} onClose={()=>setDetails(false)} footer={<Button onClick={()=>setDetails(false)}>Close</Button>}><SectionProperties project={project} compiled={compiled} selected={sectionItem} tab="geometry" error={previewError}/></Modal>}
+    {details && !custom && <Modal title={scenario.title} onClose={() => setDetails(false)} footer={<>
       <Button onClick={() => setDetails(false)}>Close</Button>
       {session && <Button disabled={session.status === 'complete' || session.status === 'ready' || session.earlierRecord !== null}
         onClick={() => { setDetails(false); props.onEnd() }}>End current drill</Button>}

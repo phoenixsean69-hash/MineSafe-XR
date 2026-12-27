@@ -1051,19 +1051,19 @@
 .setup-workspace-v1 .sys-editor-form { flex: 1 1 0; min-height: 0; }
 .setup-workspace-v1 .sys-editor-footer { flex: 0 0 auto; }
 .setup-workspace-v1 .setup-tree-resize { position: static; inset: auto; flex: 0 0 6px; height: 6px; border-block: 1px solid #485159; }
-.setup-workspace-v1 .setup-scene-tree { display: flex; flex-direction: column; flex: 0 1 var(--setup-tree-height, 250px); max-height: 55%; min-height: 32px; min-width: 0; background: #333c43; overflow: hidden; }
-.setup-workspace-v1 .setup-scene-tree.is-collapsed { flex: 0 0 32px; max-height: none; }
-.setup-workspace-v1 .setup-tree-title, .setup-workspace-v1 .setup-tree-group-heading, .setup-workspace-v1 .setup-tree-item { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; color: #c2cdd6; font-family: inherit; font-size: 12px; line-height: 1.4; text-align: left; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
-.setup-workspace-v1 .setup-tree-title { flex: 0 0 32px; justify-content: space-between; padding: 6px 12px; font-weight: 500; background: #293138; border-block: 1px solid #485159; color: #f1f6fa; }
-.setup-workspace-v1 .setup-tree-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-.setup-workspace-v1 .setup-tree-group { border-bottom: 1px solid #485159; }
-.setup-workspace-v1 .setup-tree-group-heading { min-height: 30px; padding: 5px 10px; background: #303a42; font-weight: 500; }
-.setup-workspace-v1 .setup-tree-group-heading svg { flex-shrink: 0; }
-.setup-workspace-v1 .setup-tree-group-heading small { margin-left: auto; color: #a9b8c3; font-size: 11px; font-weight: 400; }
-.setup-workspace-v1 .setup-tree-item { min-height: 28px; padding: 5px 10px 5px 31px; background: transparent; overflow-wrap: anywhere; }
-.setup-workspace-v1 .setup-tree-item.selected { background: #46647b; color: #f1f6fa; }
-.setup-workspace-v1 :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):hover:not(.selected) { background: #35414b; color: #f1f6fa; }
-.setup-workspace-v1 :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
+:is(.setup-workspace-v1,.sys-drill) .setup-scene-tree { display: flex; flex-direction: column; flex: 0 1 var(--setup-tree-height, 250px); max-height: 55%; min-height: 32px; min-width: 0; background: #333c43; overflow: hidden; }
+:is(.setup-workspace-v1,.sys-drill) .setup-scene-tree.is-collapsed { flex: 0 0 32px; max-height: none; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-title, :is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading, :is(.setup-workspace-v1,.sys-drill) .setup-tree-item { display: flex; align-items: center; gap: 7px; width: 100%; min-width: 0; color: #c2cdd6; font-family: inherit; font-size: 12px; line-height: 1.4; text-align: left; border: 0; border-radius: 0; box-shadow: none; cursor: pointer; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-title { flex: 0 0 32px; justify-content: space-between; padding: 6px 12px; font-weight: 500; background: #293138; border-block: 1px solid #485159; color: #f1f6fa; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-group { border-bottom: 1px solid #485159; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading { min-height: 30px; padding: 5px 10px; background: #303a42; font-weight: 500; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading svg { flex-shrink: 0; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-group-heading small { margin-left: auto; color: #a9b8c3; font-size: 11px; font-weight: 400; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-item { min-height: 28px; padding: 5px 10px 5px 31px; background: transparent; overflow-wrap: anywhere; }
+:is(.setup-workspace-v1,.sys-drill) .setup-tree-item.selected { background: #46647b; color: #f1f6fa; }
+:is(.setup-workspace-v1,.sys-drill) :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):hover:not(.selected) { background: #35414b; color: #f1f6fa; }
+:is(.setup-workspace-v1,.sys-drill) :is(.setup-tree-title,.setup-tree-group-heading,.setup-tree-item):focus-visible { outline: 2px solid #8db9dc; outline-offset: -2px; }
 @media (max-width: 959px) {
   .system-app .setup-workspace-v1.setup-compact > .sys-editor-properties { height: min(820px, max(540px, 85vh)); }
 }
@@ -1127,3 +1127,18 @@
 .system-app .plan-toolbar-v2 .plan-snap-group{margin-left:auto;padding-left:9px}
 .system-app .plan-toolbar-v2 .plan-snap-group label{display:flex;align-items:center;gap:7px;margin:0;font-size:12px;white-space:nowrap;color:#c2cdd6}
 .system-app .plan-toolbar-v2 .plan-snap-group select{width:76px;min-width:76px;height:28px;min-height:0;padding:2px 6px;font:500 12px/1.2 'IBM Plex Sans',sans-serif;border:1px solid #485159;border-radius:0;background:#35414b;color:#d6e0e8;box-shadow:none}
+
+/* Unified Drill section workspace V1 */
+.sys-drill .outliner-panel > .setup-scene-tree { flex:none;max-height:none;min-height:0;overflow:visible; }
+.sys-drill .outliner-panel > .setup-scene-tree .setup-tree-scroll { flex:none;overflow:visible; }
+.sys-drill .outliner-panel > .setup-scene-tree.is-collapsed { max-height:none; }
+.sys-drill .outliner-panel .setup-tree-item { box-sizing:border-box;white-space:normal; }
+.sys-drill .section-inspection-properties .record-section-body { padding:8px 12px; }
+.sys-drill .section-inspection-properties .sys-key-values { margin:0; }
+.sys-drill .section-inspection-properties .sys-key-values dd { overflow-wrap:anywhere; }
+.sys-drill .section-inspection-properties .sys-muted { font-size:12px;line-height:1.5; }
+.sys-drill .section-object-list > div { padding:6px 0;border-top:1px solid #485159;font-size:12px; }
+.sys-drill .unified-section-error { padding:60px 18px 18px;color:#f1aa94;max-width:85%;overflow-wrap:anywhere; }
+.sys-drill .section-inspection-properties .record-section-heading { width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#293138;color:#f1f6fa;font:500 12px/1.4 'IBM Plex Sans',sans-serif;padding:8px 12px;border:0;border-radius:0;text-align:left;cursor:pointer;box-shadow:none; }
+.sys-drill .section-inspection-properties .record-section-heading:hover { background:#35414b; }
+.sys-drill .section-inspection-properties .record-section-heading:focus-visible { outline:2px solid #8db9dc;outline-offset:-2px; }

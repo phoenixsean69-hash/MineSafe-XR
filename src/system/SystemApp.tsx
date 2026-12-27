@@ -205,7 +205,7 @@ export default function SystemApp() {
   const status = active ? active.earlierRecord !== null ? 'Earlier record' : active.status === 'running' ? 'Running' : active.status === 'paused' ? 'Paused' : active.status === 'complete' ? 'Debrief ready' : 'Ready' : 'Ready'
   const headerScenario = page === 'Scenario Setup' ? selected : active?.scenario ?? selected
   const headerScenarios = data.scenarios.filter(s => s.status !== 'archived' || s.id === headerScenario.id)
-  return <main className={'app-shell system-app' + (page === 'Drill' && timelineExpanded && !sectionInspection ? ' sys-timeline-expanded' : '') + (sectionInspection?' shaft-inspection-active':'')} data-page={page} style={{ '--dock-timeline': dock.timeline + 'px' } as CSSProperties} onClick={event => {
+  return <main className={'app-shell system-app' + (page === 'Drill' && timelineExpanded ? ' sys-timeline-expanded' : '')} data-page={page} style={{ '--dock-timeline': dock.timeline + 'px' } as CSSProperties} onClick={event => {
     if (!(event.target as Element).closest('.main-menu')) setMenu(null)
   }}>
     <header className="app-menu-bar">
@@ -214,16 +214,16 @@ export default function SystemApp() {
         <button aria-expanded={menu === name} className={menu === name ? 'active' : ''} onClick={() => setMenu(menu === name ? null : name)}>{name}</button>
         {menu === name && <div className="app-dropdown">{menuActions[name].map(item => <button key={item.label} disabled={item.disabled} onClick={() => { setMenu(null); item.action() }}>{item.label}</button>)}</div>}
       </div>)}</nav>
-      {!sectionInspection && <label className="header-v2-scenario" title={headerScenario.title + ' / ' + headerScenario.code + ' / ' + headerScenario.area}>
+      <label className="header-v2-scenario" title={sectionInspection ? 'No scenario assigned to this section' : headerScenario.title + ' / ' + headerScenario.code + ' / ' + headerScenario.area}>
         <HardHat aria-hidden="true" /><span>Scenario:</span>
-        <select aria-label="Select scenario to configure" value={headerScenario.id} onChange={event => {
+        <select aria-label="Select scenario to configure" disabled={sectionInspection} value={sectionInspection?'':headerScenario.id} onChange={event => {
           const next = data.scenarios.find(s => s.id === event.target.value)
           if (next) editScenario(next)
         }}>
           {!headerScenarios.some(s => s.id === headerScenario.id) && <option value={headerScenario.id}>{headerScenario.title}</option>}
           {headerScenarios.map(s => <option key={s.id} value={s.id}>{s.id === headerScenario.id ? headerScenario.title : s.title}</option>)}
-        </select><ChevronDown aria-hidden="true" />
-      </label>}
+        {sectionInspection && <option value="">No scenario assigned</option>}</select><ChevronDown aria-hidden="true" />
+      </label>
       <HeaderUtilities data={data} page={page} timelineExpanded={timelineExpanded}
         onNavigate={navigate} onPreferences={preferences} onScenario={editScenario}
         onSession={session => guard(() => openSession(session))}
@@ -284,7 +284,7 @@ export default function SystemApp() {
         const result = mergeData(data, incoming); update(current => mergeData(current, incoming).data); notify('Backup merged: ' + result.added + ' records added; ' + result.skipped + ' existing records retained.')
       }} notify={notify} />}
     </section>
-    {page === 'Drill' && !sectionInspection && <SystemTimeline session={active} page={page} now={now} onStartPause={startPause} onNext={() => changeActive(s => nextPhase(s))}
+    {page === 'Drill' && <SystemTimeline session={sectionInspection?null:active} page={page} now={now} onStartPause={startPause} onNext={() => changeActive(s => nextPhase(s))}
       expanded={timelineExpanded} onToggleExpanded={dock.toggleExpanded} dock={dock} onEnd={requestEnd} onReview={() => navigate('Debrief')} />}
     <footer className="status-bar"><div>{page === 'Drill' ? <TimelineGlyph name="training" /> : <Icon name="info" />}{sectionInspection?'Shaft / tunnel inspection · No active simulation':'Simulated hazards · Trainee inputs & instructor observations'}</div><div className="status-right">
       <span className={(store.error ? 'value-danger ' : '') + (page === 'Drill' ? 'timeline-save-status' : '')}>{page === 'Drill' && <TimelineGlyph name="save" />}{store.error ? 'Unsaved changes' : store.saving ? 'Saving...' : 'Saved on this device'}</span>
