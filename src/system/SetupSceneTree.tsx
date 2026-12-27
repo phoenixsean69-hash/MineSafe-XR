@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { baselineMine } from '../mine/baseline'
 import { serializeMineProject, type MineProject } from '../mine/project'
 import { tunnelLength, tunnelBend } from '../mine/compiler'
@@ -12,13 +12,7 @@ function Chevron({ open }: { open: boolean }) {
   return <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={open ? 'M3 6l5 5 5-5' : 'M6 3l5 5-5 5'} /></svg>
 }
 
-export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onToggle, mine, query = '' }: {
-  query?: string; mine?: MineProject; scenario: Scenario; phase: DrillPhase; selected: string | null; onSelect: (item: SceneTreeItem) => void; open: boolean; onToggle: () => void
-}) {
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({ Tunnels: true, Equipment: true })
-  // M03 project-driven inspection
-  const baseline = useMemo(baselineMine, [])
-  const project = mine ?? baseline
+function sceneGroups(project:MineProject,scenario:Scenario,phase:DrillPhase,includeAllHazards:boolean):Group[]{
   const point = (id: string): Point => project.waypoints.find(n => n.id === id)!.position
   const at = (id: string, name: string, center: Point, length: number): SceneTreeItem => ({ id, name, center, length })
   const midpoint = (a: Point, b: Point, lift = 0): Point => [(a[0]+b[0])/2, (a[1]+b[1])/2+lift, (a[2]+b[2])/2]
@@ -32,8 +26,24 @@ export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onTo
       const a = point(edge.from), b = point(edge.to)
       return { ...at('edge:' + edge.id, project.waypoints.find(n => n.id === edge.from)!.name + ' → ' + project.waypoints.find(n => n.id === edge.to)!.name, midpoint(a,b,0.9), length(a,b)), routeId: edge.id }
     }) },
-    { title: 'Hazards', items: project.hazards.filter(h=>mine || h.kind===scenario.hazard).map(h=>at('hazard:'+h.id,h.name+(phase==='idle'?' (location)':''),h.position,h.focusSize)) },
+    { title: 'Hazards', items: project.hazards.filter(h=>includeAllHazards || h.kind===scenario.hazard).map(h=>at('hazard:'+h.id,h.name+(phase==='idle'?' (location)':''),h.position,h.focusSize)) },
   ]
+  return groups
+}
+export function findSceneItem(project:MineProject|undefined,scenario:Scenario,phase:DrillPhase,id:string,includeAllHazards=false):SceneTreeItem|undefined {
+  return sceneGroups(project??baselineMine(),scenario,phase,includeAllHazards).flatMap(group=>group.items).find(item=>item.id===id)
+}
+
+export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onToggle, mine, query = '' }: {
+  query?: string; mine?: MineProject; scenario: Scenario; phase: DrillPhase; selected: string | null; onSelect: (item: SceneTreeItem) => void; open: boolean; onToggle: () => void
+}) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({ Tunnels: true, Equipment: true })
+  // M03 project-driven inspection
+  const baseline = useMemo(baselineMine, [])
+  const project = mine ?? baseline
+  const groups = sceneGroups(project,scenario,phase,!!mine)
+  const selectedGroup=groups.find(group=>group.items.some(item=>item.id===selected))?.title
+  useEffect(()=>{if(selectedGroup)setExpanded(old=>old[selectedGroup]?old:{...old,[selectedGroup]:true})},[selectedGroup,selected])
   const searching=query.trim().length>0
   const visibleGroups=searching ? groups.map(group=>({...group,items:group.items.filter(item=>sceneMatches(query,item.name,group.title))})).filter(group=>group.items.length>0) : groups
   const exportProject = () => {
@@ -50,7 +60,7 @@ export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onTo
       {searching && !visibleGroups.length && <p className="scene-search-empty">No matching objects.</p>}
       {visibleGroups.map(group => <section key={group.title} className="setup-tree-group">
         <button type="button" className="setup-tree-group-heading" aria-expanded={searching||!!expanded[group.title]} onClick={() => setExpanded(old => ({ ...old, [group.title]: !old[group.title] }))}><Chevron open={searching||!!expanded[group.title]} /><span>{group.title}</span><small>{group.items.length}</small></button>
-        {(searching||expanded[group.title]) && group.items.map(item => <button type="button" key={item.id} className={'setup-tree-item' + (selected === item.id ? ' selected' : '')} aria-pressed={selected === item.id} title={'Focus ' + item.name} onClick={() => onSelect(item)}>{item.name}</button>)}
+        {(searching||expanded[group.title]) && group.items.map(item => <button type="button" key={item.id} className={'setup-tree-item' + (selected === item.id ? ' selected' : '')} aria-pressed={selected === item.id} title={'Select ' + item.name} onClick={() => onSelect(item)}>{item.name}</button>)}
       </section>)}
     </div>
   </section>

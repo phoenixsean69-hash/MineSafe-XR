@@ -11,7 +11,7 @@ import type { Participant, Scenario, TrainingData } from './types'
 import { ACTION_NAMES, EDGES, HAZARDS, NODES } from './types'
 import { copy, makeScenario, scenarioErrors, sceneRoutes, uid } from './model'
 import { Button, Errors, Field, RecordSection } from './ui'
-import { SetupSceneTree, type SceneTreeItem } from './SetupSceneTree'
+import { SetupSceneTree, findSceneItem, type SceneTreeItem } from './SetupSceneTree'
 import { parseMineProject } from '../mine/project'
 import { compileMine, type CompiledMine } from '../mine/compiler'
 import { CompiledMineScene } from '../mine/CompiledMineScene'
@@ -79,6 +79,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const [treeOpen, setTreeOpen] = useState(true)
   const [treeHeight, setTreeHeight] = useState(250)
   const [sceneSelection, setSceneSelection] = useState<SceneTreeItem | null>(null)
+  const [selectionFrame, setSelectionFrame] = useState<SceneTreeItem | null>(null)
   // M03 compiled mine preview: intentionally separate from scenario persistence.
   const [compiled, setCompiled] = useState<CompiledMine | null>(null)
   // M04 plan authoring: local project history, never assigned to the drill.
@@ -97,11 +98,11 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     const saved=saveMineLibrary(window.localStorage,library,next);setLibrary(saved)
   }
   const showMine = (next:MineHistory,preview:CompiledMine|null=null) => {
-    setHistory(next);setCompiled(preview);setPlanOpen(!preview);setSelectedTunnel(null);setSceneSelection(null);setImportError('');setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1);dock.openRight()
+    setHistory(next);setCompiled(preview);setPlanOpen(!preview);setSelectedTunnel(null);setSceneSelection(null);setSelectionFrame(null);setImportError('');setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1);dock.openRight()
   }
   const resetPreview = () => {
     importToken.current++
-    try {persist({...library.data,activeId:null});setHistory(null);setPlanOpen(false);setSelectedTunnel(null);setCompiled(null);setImportError('');setSceneSelection(null);setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1)}
+    try {persist({...library.data,activeId:null});setHistory(null);setPlanOpen(false);setSelectedTunnel(null);setCompiled(null);setImportError('');setSceneSelection(null);setSelectionFrame(null);setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1)}
     catch(error){setImportError(error instanceof Error?error.message:'Unable to close section.')}
   }
   useEffect(()=>()=>{importToken.current++},[])
@@ -144,7 +145,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   }
   const generateMine = () => {
     if(!planProject)return
-    try {const next=compileMine(planProject);setCompiled(next);setPlanOpen(false);setSceneSelection(null);setImportError('');setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1)}
+    try {const next=compileMine(planProject);setCompiled(next);setPlanOpen(false);setSceneSelection(null);setSelectionFrame(null);setImportError('');setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1)}
     catch(error){setImportError(error instanceof Error?error.message:'Unable to generate geometry.')}
   }
   const exportPlan = () => {
@@ -153,14 +154,13 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     catch(error){setImportError(error instanceof Error?error.message:'Export failed.')}
   }
   const applyTunnel=(next:Tunnel)=>{editMine(p=>{const i=p.tunnels.findIndex(t=>t.id===next.id);if(i<0)throw Error('Tunnel not found');p.tunnels[i]=next})}
-  useEffect(() => { setSceneSelection(null) }, [scenario.id, scenario.updatedAt, draft.hazard])
+  useEffect(() => { setSceneSelection(null);setSelectionFrame(null) }, [scenario.id, scenario.updatedAt, draft.hazard])
   const focusSceneItem = (item: SceneTreeItem) => {
     if(editing){setSelectedTunnel(item.id.startsWith('tunnel:')?item.id.slice(7):null);return}
-    if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit') }
     setSceneSelection(item)
   }
-  const changeView = (next: MineView) => { setSceneSelection(null); setView(next); setCameraMode(isAxisView(next) ? 'pan' : 'orbit'); setFrameRequest(v => v + 1) }
-  const frame = () => { setSceneSelection(null); if (view === 'firstPerson') changeView('perspective'); else setFrameRequest(v => v + 1) }
+  const changeView = (next: MineView) => { setSelectionFrame(null); setView(next); setCameraMode(isAxisView(next) ? 'pan' : 'orbit'); setFrameRequest(v => v + 1) }
+  const frame = () => { setSelectionFrame(null); if (view === 'firstPerson') changeView('perspective'); else setFrameRequest(v => v + 1) }
   useEffect(() => { onDirty(dirty) }, [dirty, onDirty])
   useEffect(() => {
     if (!dirty) return
@@ -182,7 +182,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
       id: scenario.builtIn ? uid('scenario') : draft.id, updatedAt: Date.now(), createdAt: scenario.builtIn ? Date.now() : scenario.createdAt }
     onSave(next); onSelect(next.id); setDraft(next); setDirty(false); notify(status === 'ready' ? 'Scenario saved and ready for training' : 'Scenario draft saved')
   }
-  const viewportRef=useViewportShortcuts({view,onView:changeView,onFrameAll:frame,onFrameSelected:()=>{if(sceneSelection){focusSceneItem(sceneSelection);setFrameRequest(v=>v+1)}},onMaximize:dock.toggleFocus})
+  const viewportRef=useViewportShortcuts({view,onView:changeView,onFrameAll:frame,onFrameSelected:()=>{if(sceneSelection){if(view==='firstPerson'){setView('perspective');setCameraMode('orbit')}setSelectionFrame(sceneSelection);setFrameRequest(v=>v+1)}else frame()},onMaximize:dock.toggleFocus})
   const saved = data.scenarios.find(s => s.id === draft.id) ?? scenario
   return <div className={'sys-editor-layout setup-workspace-v1' + (dock.compact ? ' setup-compact' : '')}
     style={{ '--setup-left': (dock.leftOpen ? dock.left : 0) + 'px', '--setup-right': (dock.rightOpen ? dock.right : 0) + 'px', '--setup-left-divider': dock.leftOpen ? '6px' : '0px', '--setup-right-divider': dock.rightOpen ? '6px' : '0px' } as CSSProperties}>
@@ -216,8 +216,8 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
         <div className="setup-view-tools setup-render-modes" role="group" aria-label="Rendering mode">{(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'} title={style[0].toUpperCase()+style.slice(1)+' (no shortcut assigned)'} aria-label={style} aria-pressed={viewStyle === style} onClick={() => setViewStyle(style)} />)}</div>
       </header>}
       {editing && planProject ? <MinePlan key={planProject.id} project={planProject} selected={selectedTunnel} onSelect={setSelectedTunnel} onDraw={(a,b,bend)=>{const id=uid('tunnel');const ok=editMine(p=>{appendTunnel(p,id,a,b,bend)});if(ok)setSelectedTunnel(id);return ok}} onMove={(id,dx,dz)=>editMine(p=>{const t=p.tunnels.find(t=>t.id===id);if(!t)throw Error('Tunnel not found');moveTunnel(t,dx,dz)})} onUndo={()=>travelHistory('undo')} onRedo={()=>travelHistory('redo')} canUndo={!!history?.past.length} canRedo={!!history?.future.length} /> : <div className="viewport-stage" ref={viewportRef} data-mine-viewport tabIndex={0} aria-label="Section 3D viewport">
-        {compiled ? <CompiledMineScene mine={compiled} wallMode={wallMode} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={viewStyle} showGrid={showGrid} showRoutes={showRoutes} showLabels={showLabels} selectedRouteId={sceneSelection?.routeId} selectedObjectId={sceneSelection?.id} routeFocus={sceneSelection ?? undefined} /> :
-        <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} selectedRouteId={sceneSelection?.routeId} selectedObjectId={sceneSelection?.id} routeFocus={sceneSelection ?? undefined} />}
+        {compiled ? <CompiledMineScene mine={compiled} wallMode={wallMode} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={viewStyle} showGrid={showGrid} showRoutes={showRoutes} showLabels={showLabels} selectedRouteId={sceneSelection?.routeId} selectedObjectId={sceneSelection?.id} onObjectSelect={id=>{if(!id){setSceneSelection(null);return}const item=findSceneItem(compiled?.project,draft,phase,id,!!compiled);if(item){setTreeOpen(true);focusSceneItem(item)}}} routeFocus={selectionFrame ?? undefined} /> :
+        <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} selectedRouteId={sceneSelection?.routeId} selectedObjectId={sceneSelection?.id} onObjectSelect={id=>{if(!id){setSceneSelection(null);return}const item=findSceneItem(undefined,draft,phase,id,false);if(item){setTreeOpen(true);focusSceneItem(item)}}} routeFocus={selectionFrame ?? undefined} />}
         <div className="tool-rail setup-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) => <Button key={id} tone="tool" icon={icon} title={cameraTooltip(id,label)} aria-label={label} disabled={view === 'firstPerson' || (isAxisView(view) && id === 'orbit')} aria-pressed={cameraMode === id} onClick={() => setCameraMode(id)} />)}
           <span className="setup-tool-divider" /><Button tone="tool" icon="filter_center_focus" title="Frame scene (Home)" aria-label="Frame scene" onClick={frame} />

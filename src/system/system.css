@@ -1150,3 +1150,8 @@
 .sys-drill .scene-search-field button:hover {background:#35414b}
 .sys-drill .scene-search-field :is(input,button):focus-visible {outline:2px solid #8db9dc;outline-offset:-2px}
 .scene-search-empty {margin:0;padding:8px 12px;color:#a9b8c3;font-size:12px}
+
+/* Selection V2: borderless viewport annotation, no decorative panel. */
+.mine-selection-annotation{pointer-events:none;display:flex;flex-direction:column;gap:3px;white-space:nowrap;font-family:inherit;font-size:12px;line-height:1.35;color:#f1f6fa;background:transparent;border:0;box-shadow:none;text-shadow:0 1px 3px #0b0d0e,0 0 4px #0b0d0e;transform:translate(8px,-50%)}
+.mine-selection-annotation strong{font-size:13px;font-weight:600;color:#f1f6fa}
+.mine-selection-annotation span{color:#d6e0e8;font-variant-numeric:tabular-nums}

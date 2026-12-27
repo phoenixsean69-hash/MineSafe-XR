@@ -56,7 +56,14 @@ export function rockBand(span: WallSpan, halfWidth: number, height: number, alon
   for (const i of [0,count]) for (let j=0;j<levels.length-1;j++) {
     quad(point(i,j,false),point(i,j,true),point(i,j+1,true),point(i,j+1,false),0.88)
   }
-  return { positions, shades }
+  const top=levels.length-1
+  const selectionRails = [
+    Array.from({length:count+1},(_,i)=>point(i,0,false)),
+    Array.from({length:count+1},(_,i)=>point(i,0,true)),
+    Array.from({length:count+1},(_,i)=>point(i,top,false)),
+    Array.from({length:count+1},(_,i)=>point(i,top,true)),
+  ]
+  return { positions, shades, selectionRails }
 }
 
 // Only reveal the far wall; top-down inspection reveals the entire floor.

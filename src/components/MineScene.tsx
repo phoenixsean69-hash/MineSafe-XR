@@ -16,6 +16,7 @@ export default function MineScene(props: MineSceneProps) {
     <div className="mine-scene" data-scene-ready={ready}>
       {!ready && <div className="scene-loading" role="status">Loading training view...</div>}
     <Canvas
+      onPointerMissed={event=>{if(event.button===0)props.onObjectSelect?.(null)}}
       shadows={props.quality !== 'performance'}
       camera={INITIAL_CAMERA}
       dpr={props.quality === 'performance' ? 1 : [1, 1.5]}

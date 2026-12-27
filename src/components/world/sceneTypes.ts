@@ -20,6 +20,7 @@ export type MineSceneProps = {
   quality?: 'performance' | 'detail'
   animateHazards?: boolean
   selectedObjectId?: string | null
+  onObjectSelect?: (id:string|null)=>void
   selectedRouteId?: string | null
   routeFocus?: { center: [number, number, number]; length: number }
   routeSegments?: { id: string; from: [number, number, number]; to: [number, number, number]; alternate: boolean; blocked: boolean }[]
