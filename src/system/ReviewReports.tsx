@@ -42,7 +42,7 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp }: { sess
   const path = [nodePoint(session.scenario.startingNode), ...session.events.filter(e => e.kind === 'movement' && e.success && e.node && e.atMs <= time).map(e => nodePoint(e.node!))]
   const people = session.participants.map(p => p.name).join(', ')
   const tabs = [['results', 'Results'], ['events', 'Events'], ['notes', 'Notes']]
-  return <div className={'sys-debrief' + (inspectorOpen ? '' : ' sys-review-focused')}>
+  return <div className={'sys-debrief debrief-workspace-v1' + (inspectorOpen ? '' : ' sys-review-focused')}>
     <header className="sys-review-heading">
       <div className="sys-review-title"><h1 title={session.scenario.title}>{session.scenario.title}</h1>
         <span title={session.scenario.code + ' · v' + session.scenario.version + ' · ' + people}>{session.scenario.code} · v{session.scenario.version} · {people}</span></div>
@@ -54,9 +54,9 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp }: { sess
     <div className="sys-review-body">
       <section className="sys-replay-scene" aria-label="Drill replay">
         <header className="editor-header"><span>Replay</span><div className="sys-actions">
-          <Badge>{time < 0 ? 'Baseline' : duration(time)}</Badge>
-          <Button tone="tool" icon="filter_center_focus" title="Frame replay scene" onClick={() => setCameraKey(value => value + 1)} />
-          <Button tone="tool" icon="tune" title={inspectorOpen ? 'Hide review panel' : 'Show review panel'} aria-expanded={inspectorOpen}
+          <span className="debrief-replay-time">{time < 0 ? 'Baseline' : duration(time)}</span>
+          <Button tone="tool" icon="filter_center_focus" title="Frame replay scene" aria-label="Frame replay scene" onClick={() => setCameraKey(value => value + 1)} />
+          <Button tone="tool" icon="tune" aria-label={inspectorOpen ? 'Hide review panel' : 'Show review panel'} title={inspectorOpen ? 'Hide review panel' : 'Show review panel'} aria-expanded={inspectorOpen}
             aria-controls="review-inspector" onClick={() => setInspectorOpen(!inspectorOpen)} />
         </div></header>
         <div className={'viewport-stage ' + (data.preferences.showGrid ? '' : 'grid-hidden')}>
@@ -86,19 +86,19 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp }: { sess
           event.preventDefault(); setPanel(tabs[at][0]); (event.currentTarget.querySelectorAll('button')[at] as HTMLButtonElement).focus()
         }}>{tabs.map(([id, label]) => <button key={id} role="tab" id={'review-tab-' + id} aria-controls={'review-panel-' + id}
           aria-selected={panel === id} tabIndex={panel === id ? 0 : -1} onClick={() => setPanel(id)}>
-          {label}{id === 'notes' && notes !== session.notes && <span className="sys-unsaved-dot" aria-label="Unsaved notes" />}
+          {label}{id === 'notes' && notes !== session.notes && <span className="debrief-unsaved" aria-label="Unsaved notes">*</span>}
         </button>)}</nav>
         <section className="sys-review-summary" role="tabpanel" id="review-panel-results" aria-labelledby="review-tab-results" hidden={panel !== 'results'} tabIndex={0}>
           <div className="sys-result-heading"><Badge tone={session.outcome === 'Refuge reached' ? 'safe' : 'warning'}>{session.earlierRecord ? 'Earlier record' : session.status === 'complete' ? session.outcome : 'Paused drill'}</Badge>
             <strong className={score === null ? 'sys-unscored' : undefined}>{score === null ? 'Observation record' : score + '%'}</strong><span>{score === null ? 'Instructor observations retained' : 'Drill score'}</span></div>
           <div className="sys-stat-grid"><div><span>Active time</span><strong>{duration(session.elapsedMs)}</strong></div><div><span>Withdrawn-route attempts</span><strong>{session.mistakes}</strong></div></div>
-          {score !== null && <><h3>Required trainee actions</h3>{session.scenario.requiredActions.map(key => <div className="sys-result-line" key={key}>
+          {score !== null && <><h3>Required trainee actions</h3>{session.scenario.requiredActions.map(key => <div className="sys-result-line" key={key} data-recorded={session.decisions[key] !== null}>
             <Icon name={session.decisions[key] === null ? 'radio_button_unchecked' : 'check_circle'} /><span>{ACTION_NAMES[key]}<small>{duration(session.decisions[key])}</small></span></div>)}</>}
           <h3>Instructor observations</h3>
-          {Object.entries(OBSERVATION_NAMES).map(([key, label]) => <div className="sys-result-line" key={key}>
+          {Object.entries(OBSERVATION_NAMES).map(([key, label]) => <div className="sys-result-line" key={key} data-recorded={session.observations[key as keyof typeof OBSERVATION_NAMES] !== null}>
             <Icon name={session.observations[key as keyof typeof OBSERVATION_NAMES] === null ? 'radio_button_unchecked' : 'check_circle'} /><span>{label}<small>{duration(session.observations[key as keyof typeof OBSERVATION_NAMES])}</small></span></div>)}
           {score !== null && <details className="sys-score-explanation"><summary>How the score is calculated</summary><p className="sys-muted">Completed required actions, less {session.scenario.mistakePenalty} points per withdrawn-route attempt. Instructor observations do not add points.</p></details>}
-          <dl className="sys-review-metadata"><div><dt>Instructor</dt><dd>{session.instructor}</dd></div><div><dt>Recorded</dt><dd>{dateLabel(session.createdAt)}</dd></div><div><dt>Participants</dt><dd>{people}</dd></div></dl>
+          <h3>Record information</h3><dl className="sys-review-metadata"><div><dt>Instructor</dt><dd>{session.instructor}</dd></div><div><dt>Recorded</dt><dd>{dateLabel(session.createdAt)}</dd></div><div><dt>Participants</dt><dd>{people}</dd></div></dl>
         </section>
         <section className="sys-review-events" role="tabpanel" id="review-panel-events" aria-labelledby="review-tab-events" hidden={panel !== 'events'}>
           <header><span>{events.length} events</span><select aria-label="Filter event log" value={filter} onChange={e => setFilter(e.target.value)}>

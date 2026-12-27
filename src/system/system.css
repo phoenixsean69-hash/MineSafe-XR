@@ -1246,3 +1246,81 @@
   flex: 0 0 auto; margin-left: auto; text-align: right; font-variant-numeric: tabular-nums;
 }
 .setup-workspace-v1 .sys-section-nav button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Debrief workstation V1 */
+.system-app .debrief-workspace-v1 {
+  background:#293138; color:#d6e0e8;
+}
+.debrief-workspace-v1 .sys-review-heading {
+  min-height:48px; padding:6px 12px; gap:12px;
+  background:#293138; border-bottom:1px solid #485159;
+}
+.system-app .debrief-workspace-v1 .sys-review-title h1 {
+  margin:0; font-size:14px; font-weight:600; color:#f1f6fa;
+}
+.debrief-workspace-v1 .sys-review-title > span { color:#a9b8c3; font-size:11px; }
+.debrief-workspace-v1 .sys-replay-scene { grid-template-rows:32px minmax(0,1fr) 36px; background:#101112; }
+.debrief-workspace-v1 .editor-header {
+  min-height:32px; height:32px; background:#293138;
+  border-bottom:1px solid #485159; font-size:12px;
+}
+.debrief-workspace-v1 .debrief-replay-time { color:#b5c4cf; font-size:11px; font-variant-numeric:tabular-nums; white-space:nowrap; padding:0 5px; }
+.debrief-workspace-v1 .sys-replay-controls { background:#293138; border-top:1px solid #485159; gap:6px; padding:3px 8px; color:#c2cdd6; }
+.debrief-workspace-v1 .sys-replay-controls > span { font-variant-numeric:tabular-nums; }
+.debrief-workspace-v1 .sys-replay-controls input[type=range] { accent-color:#8ba9bc; height:18px; min-width:30px; }
+.app-shell.system-app .debrief-workspace-v1 button.sys-button {
+  border-radius:0; box-shadow:none; background-image:none; font-size:12px;
+  min-height:28px; height:auto; padding:4px 9px; border:1px solid #485159;
+  background:#35414b; color:#d6e0e8;
+}
+.app-shell.system-app .debrief-workspace-v1 button.sys-primary { background:#46647b; color:#f1f6fa; border-color:#647d90; }
+.app-shell.system-app .debrief-workspace-v1 button.sys-primary:hover:not(:disabled) { background:#526f84; }
+.app-shell.system-app .debrief-workspace-v1 button.sys-tool { background:transparent; border-color:transparent; width:28px; height:28px; padding:3px; color:#b5c4cf; }
+.app-shell.system-app .debrief-workspace-v1 button.sys-tool:hover:not(:disabled) { background:#35414b; color:#f1f6fa; }
+.app-shell.system-app .debrief-workspace-v1 button.sys-button:active:not(:disabled) { box-shadow:none; }
+.app-shell.system-app .debrief-workspace-v1 button.sys-button:focus-visible:not(:disabled) { outline:2px solid #8db9dc; outline-offset:-2px; }
+.debrief-workspace-v1 .sys-review-inspector { background:#333c43; border-left:1px solid #485159; grid-template-rows:32px minmax(0,1fr); box-shadow:none; }
+.debrief-workspace-v1 .sys-review-tabs { background:#293138; padding:0; gap:0; border-bottom:1px solid #485159; }
+.debrief-workspace-v1 .sys-review-tabs > button { border-radius:0; color:#b5c4cf; }
+.debrief-workspace-v1 .sys-review-tabs > button[aria-selected=true] { background:#46647b; color:#f1f6fa; }
+.debrief-workspace-v1 .sys-review-tabs > button[aria-selected=true]::after { content:none; }
+.debrief-workspace-v1 .sys-review-tabs > button:hover:not([aria-selected=true]) { background:#35414b; }
+.debrief-workspace-v1 .sys-review-tabs > button:focus-visible { outline:2px solid #8db9dc; outline-offset:-2px; }
+.debrief-workspace-v1 .debrief-unsaved { color:#e6b36b; margin-left:4px; }
+.debrief-workspace-v1 .sys-review-summary { padding:0; background:#333c43; scrollbar-width:thin; }
+.debrief-workspace-v1 .sys-result-heading { background:transparent; border:0; border-radius:0; box-shadow:none; padding:12px; gap:4px; }
+.debrief-workspace-v1 .sys-result-heading .sys-badge { background:transparent; border:0; border-radius:0; padding:0; color:#b5c4cf; font-size:11px; }
+.debrief-workspace-v1 .sys-result-heading .sys-badge.warning { color:#d4b17b; }
+.debrief-workspace-v1 .sys-result-heading .sys-badge.safe { color:#a6c6b3; }
+.debrief-workspace-v1 .sys-result-heading > strong { font-size:20px; font-weight:600; color:#f1f6fa; }
+.debrief-workspace-v1 .sys-result-heading > strong.sys-unscored { font-size:14px; }
+.debrief-workspace-v1 .sys-result-heading > span:last-child { color:#a9b8c3; }
+.debrief-workspace-v1 .sys-stat-grid { display:block; margin:0; border-top:1px solid #485159; }
+.debrief-workspace-v1 .sys-stat-grid > div { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:8px 12px; background:transparent; border-bottom:1px solid #485159; }
+.debrief-workspace-v1 .sys-stat-grid span { color:#b5c4cf; font-size:12px; }
+.debrief-workspace-v1 .sys-stat-grid strong { color:#f1f6fa; font-size:12px; font-weight:500; margin:0; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.system-app .debrief-workspace-v1 .sys-review-summary h3 { margin:0; padding:8px 12px; font-size:12px; font-weight:500; background:#293138; border-bottom:1px solid #485159; color:#c2cdd6; }
+.debrief-workspace-v1 .sys-result-line { padding:9px 12px; gap:8px; font-size:12px; }
+.debrief-workspace-v1 .sys-result-line .app-icon { color:#a9b8c3; width:16px; height:16px; flex:0 0 16px; }
+.debrief-workspace-v1 .sys-result-line[data-recorded=true] .app-icon { color:#8fbaa4; }
+.debrief-workspace-v1 .sys-result-line small { color:#a9b8c3; font-size:11px; margin-top:2px; }
+.debrief-workspace-v1 .sys-review-metadata { margin:0; padding:4px 12px 10px; border:0; }
+.debrief-workspace-v1 .sys-review-metadata div { display:grid; grid-template-columns:88px minmax(0,1fr); gap:8px; margin:0; padding:7px 0; }
+.debrief-workspace-v1 .sys-review-metadata dt { color:#a9b8c3; }
+.debrief-workspace-v1 .sys-review-metadata dd { margin:0; color:#d6e0e8; }
+.debrief-workspace-v1 .sys-score-explanation { margin:0; padding:10px 12px; border-top:1px solid #485159; }
+.debrief-workspace-v1 .sys-review-events > header { padding:6px 12px; border-bottom:1px solid #485159; background:#293138; }
+.debrief-workspace-v1 .sys-review-event-list > button { border-radius:0; padding:9px 12px; border-bottom:1px solid #485159; grid-template-columns:44px minmax(0,1fr); }
+.debrief-workspace-v1 .sys-review-event-list > button.current { background:#46647b; }
+.debrief-workspace-v1 .sys-review-event-list > button:hover:not(.current) { background:#35414b; }
+.debrief-workspace-v1 .sys-review-event-list time { color:#b5c4cf; }
+.debrief-workspace-v1 .sys-review-event-list small { color:#a9b8c3; }
+.debrief-workspace-v1 .sys-review-notes-body { padding:12px; }
+.debrief-workspace-v1 .sys-review-notes > footer { background:#293138; border-top:1px solid #485159; padding:8px 12px; }
+.debrief-workspace-v1 .sys-review-source { border-top-color:#485159; }
+.system-app .debrief-workspace-v1 :is(select,textarea) { background:#253039; color:#d6e0e8; border:1px solid #485159; border-radius:0; box-shadow:none; font-size:12px; }
+@media(max-width:760px) {
+  .debrief-workspace-v1 .sys-review-inspector { bottom:36px; box-shadow:none; }
+  .debrief-workspace-v1 .sys-replay-controls { gap:3px; padding-inline:4px; }
+  .debrief-workspace-v1 .sys-review-heading { gap:6px; padding-inline:8px; }
+}
