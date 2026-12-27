@@ -23,6 +23,7 @@ import { serializeMineProject, type MineProject, type Tunnel } from '../mine/pro
 import { emptyMine, startHistory, commitHistory, undoHistory, redoHistory, appendTunnel, moveTunnel, type MineHistory } from '../mine/editor'
 import { MinePlan, TunnelProperties } from '../mine/MinePlan'
 import { ObjectProperties } from '../mine/ObjectProperties'
+import { SectionTrainingPanel } from './SectionTrainingPanel'
 import { PLACE_OPTIONS, addPointObject, addConnection, findObject, updateObject, removeObject, type PlaceKind, type PointKind } from '../mine/authoring'
 import { readLocalMines, saveMineLibrary, upsertMine, importedCopy, type MineLibrary } from '../mine/mineLibrary'
 import { cameraTooltip } from '../components/world/shortcutReference'
@@ -67,6 +68,7 @@ type Props = {
 export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onAddTrainee, notify, onDirty }: Props) {
   const [draft, setDraft] = useState(() => copy(scenario))
   const [section, setSection] = useState('brief')
+  const [construction,setConstruction]=useState<string|null>('geometry')
   const [phase, setPhase] = useState<DrillPhase>('idle')
   const [errors, setErrors] = useState<string[]>([])
   const [dirty, setDirty] = useState(false)
@@ -102,6 +104,12 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const activeObjectId=editing?(selectedTunnel?'tunnel:'+selectedTunnel:selectedPlanObject):sceneSelection?.id??null
   const selectedPlanTunnel=planProject?.tunnels.find(t=>'tunnel:'+t.id===activeObjectId)
   const selectedObject=planProject?findObject(planProject,activeObjectId):undefined
+  const constructionRows=planProject?[
+    ['geometry','Geometry',planProject.tunnels.length],['equipment','Equipment',planProject.equipment.filter(e=>e.kind!=='lamp').length],['lighting','Lighting',planProject.equipment.filter(e=>e.kind==='lamp').length],['waypoints','Waypoints',planProject.waypoints.length],['connections','Route connections',planProject.connections.length],['hazards','Hazard placements',planProject.hazards.length],
+  ] as const:[]
+  const availableObjects=PLACE_OPTIONS.filter(o=>construction==='geometry'||construction==='equipment'&&o.group==='Equipment'||construction==='lighting'&&o.group==='Lighting'||construction==='waypoints'&&o.kind==='waypoint'||construction==='connections'&&o.kind==='connection'||construction==='hazards'&&o.group==='Hazards')
+  const sectionTitle=section==='brief'?'Training brief':section==='hazard'?'Hazards & timing':section==='routes'?'Routes & movement':section==='assessment'?'Assessment':'Assign & run'
+
   const gizmoTarget=sceneEdit&&!editing&&compiled?transformTarget(compiled.project,sceneSelection?.id):undefined
   const gizmoAllowed=(mode:TransformMode)=>!!compiled&&supportsTransform(compiled.project,gizmoTarget,mode)
   const effectiveMode=gizmoAllowed(gizmoMode)?gizmoMode:'translate'
@@ -113,7 +121,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     const saved=saveMineLibrary(window.localStorage,library,next);setLibrary(saved)
   }
   const showMine = (next:MineHistory,preview:CompiledMine|null=null) => {
-    setSceneEdit(false);setHistory(next);setCompiled(preview);setPlanOpen(!preview);setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setSceneSelection(null);setSelectionFrame(null);setImportError('');setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1);dock.openRight()
+    setConstruction('geometry');setSceneEdit(false);setHistory(next);setCompiled(preview);setPlanOpen(!preview);setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setSceneSelection(null);setSelectionFrame(null);setImportError('');setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1);dock.openRight()
   }
   const resetPreview = () => {
     importToken.current++
@@ -278,14 +286,15 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
       <Button tone="tool" title="Reset setup layout" aria-label="Reset setup layout" onClick={dock.reset}><RotateCcw size={18} aria-hidden="true" /></Button>
     </aside>
     <aside className="sys-editor-tree" id="setup-navigation" hidden={!dock.leftOpen}>
-      <div className="editor-header"><span>Scenario setup</span><span className={'setup-status' + (dirty ? ' is-dirty' : '')} role="status">{dirty ? 'Unsaved' : saved.status === 'ready' ? 'Ready' : saved.status === 'archived' ? 'Archived' : 'Draft'}</span></div>
-      <div className="sys-scenario-summary setup-scenario-identity"><ScenarioGlyph hazard={draft.hazard} size={30} /><div><span>{draft.code} · v{draft.version}</span><h2>{draft.title}</h2><p>{draft.area}</p></div></div>
+      <div className="editor-header"><span>{planProject?'Scene setup':'Scenario setup'}</span><span className={'setup-status' + (dirty ? ' is-dirty' : '')} role="status">{planProject?'v'+planProject.version:dirty ? 'Unsaved' : saved.status === 'ready' ? 'Ready' : saved.status === 'archived' ? 'Archived' : 'Draft'}</span></div>
+      {planProject?<><div className="sys-scenario-summary setup-scenario-identity"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" strokeWidth="1.6" aria-hidden="true"><path stroke="#c2cdd6" d="M3 28V15Q3 4 16 4T29 15V28Z"/><path stroke="#e69537" d="M9 28V16Q9 10 16 10T23 16V28M13 28l2-8m4 8-2-8"/></svg><div><span>Shaft / tunnel</span><h2>{planProject.name}</h2><p>{planProject.units==='m'?'Metres':'Scene units'} / Single level</p></div></div>
+      <nav className="sys-section-nav setup-construction-nav" aria-label="Construction"><div className="setup-nav-heading">Construction</div>{constructionRows.map(([id,label,count])=><button type="button" key={id} disabled={gizmoBusy} aria-current={construction===id?'true':undefined} className={construction===id?'selected':''} onClick={()=>{cancelPlacement();setConstruction(id);dock.openRight()}}><span>{label}</span><small>{count}</small></button>)}</nav></>:<div className="sys-scenario-summary setup-scenario-identity"><ScenarioGlyph hazard={draft.hazard} size={30} /><div><span>{draft.code} · v{draft.version}</span><h2>{draft.title}</h2><p>{draft.area}</p></div></div>}
       <nav className="sys-section-nav" aria-label="Scenario configuration"><div className="setup-nav-heading">Configuration</div>{[
         ['brief', 'Training brief'], ['hazard', 'Hazards & timing'], ['routes', 'Routes & movement'],
         ['assessment', 'Assessment'], ['run', 'Assign & run'],
-      ].map(([id, label]) => <button type="button" key={id} aria-current={section === id ? 'true' : undefined} className={section === id ? 'selected' : ''} onClick={() => { setSection(id); if (!dock.rightOpen) dock.openRight() }}>{label}</button>)}</nav>
-      {draft.sourceIncident && <div className="sys-source-note"><span className="section-title">Source incident</span><strong>{draft.sourceIncident.reference}</strong><p>{draft.sourceIncident.title}</p><small>{draft.sourceIncident.occurredOn}</small></div>}
-      <div className="sys-source-note"><span className="section-title">Scenario snapshot</span><p>Each drill keeps the version used when it was prepared. Editing this scenario will not change saved results.</p></div>
+      ].map(([id, label]) => <button type="button" key={id} disabled={gizmoBusy} aria-current={section === id && (!planProject||construction===null) ? 'true' : undefined} className={section === id && (!planProject||construction===null) ? 'selected' : ''} onClick={() => { cancelPlacement();setConstruction(null);setSection(id);dock.openRight() }}>{label}</button>)}</nav>
+      {!planProject&&draft.sourceIncident && <div className="sys-source-note"><span className="section-title">Source incident</span><strong>{draft.sourceIncident.reference}</strong><p>{draft.sourceIncident.title}</p><small>{draft.sourceIncident.occurredOn}</small></div>}
+      <div className="sys-source-note"><span className="section-title">{planProject?'Project information':'Version information'}</span><p>{planProject?'Saved locally / v'+planProject.version:(draft.builtIn?'Built-in':'Custom')+' / v'+draft.version}</p></div>
     </aside>
     {dock.leftOpen && !dock.compact && <DockHandle className="setup-left-handle" label="Resize setup navigation" axis="x" value={dock.left} min={180} max={dock.leftMax} onChange={dock.resizeLeft} onReset={() => dock.resizeLeft(235)} />}
     <section className="sys-preview">
@@ -334,17 +343,18 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     </section>
     {dock.rightOpen && !dock.compact && <DockHandle className="setup-right-handle" label="Resize setup properties" axis="x" sign={-1} value={dock.right} min={310} max={dock.rightMax} onChange={dock.resizeRight} onReset={() => dock.resizeRight(340)} />}
     <aside className="sys-editor-properties" id="setup-properties" hidden={!dock.rightOpen} style={{ '--setup-tree-height': treeHeight + 'px' } as CSSProperties}>
-      <header className="editor-header"><span>{(editing || compiled) ? 'Section properties' : section === 'brief' ? 'Training brief' : section === 'hazard' ? 'Hazards & timing' : section === 'routes' ? 'Routes & movement' : section === 'assessment' ? 'Assessment' : 'Assign & run'}</span><span className="setup-properties-caption">Properties</span></header>
+      <header className="editor-header"><span>{planProject&&construction!==null?(constructionRows.find(row=>row[0]===construction)?.[1]??'Section properties'):sectionTitle}</span><span className="setup-properties-caption">Properties</span></header>
       <div className="sys-editor-form">
-        {(editing || compiled) && planProject ? <>
+        {planProject&&<div hidden={construction!==null}><SectionTrainingPanel key={planProject.id} project={planProject} section={section} data={data} disabled={gizmoBusy} onApply={value=>{const ok=editMine(p=>{p.training=value});if(ok)notify('Configuration saved');return ok}}/></div>}
+        {planProject ? <div hidden={construction===null}>
           <RecordSection title="Section project"><div className="mine-plan-properties"><label>Project name<input key={planProject.id+":"+planProject.name} defaultValue={planProject.name} maxLength={180} onBlur={e=>{const value=e.currentTarget.value.trim();if(value && value!==planProject.name)editMine(p=>{p.name=value});else e.currentTarget.value=planProject.name}} /></label><p className="sys-muted">Version {planProject.version} · {planProject.units==='m'?'Metres':'Scene units'} · Single level</p></div></RecordSection>
           <RecordSection title="Add object"><div className="mine-plan-properties setup-object-authoring">
-            <label>Object type<select aria-label="Add scene object" value={placement??''} onChange={e=>beginPlacement((e.target.value||null) as PlaceKind|null)}><option value="">Choose an object...</option>{['Equipment','Lighting','Navigation','Hazards'].map(group=><optgroup key={group} label={group}>{PLACE_OPTIONS.filter(o=>o.group===group).map(o=><option key={o.kind} value={o.kind}>{o.label}</option>)}</optgroup>)}</select></label>
+            <label>Object type<select aria-label="Add scene object" value={placement??''} onChange={e=>beginPlacement((e.target.value||null) as PlaceKind|null)}><option value="">Choose an object...</option>{['Equipment','Lighting','Navigation','Hazards'].filter(group=>availableObjects.some(o=>o.group===group)).map(group=><optgroup key={group} label={group}>{availableObjects.filter(o=>o.group===group).map(o=><option key={o.kind} value={o.kind}>{o.label}</option>)}</optgroup>)}</select></label>
             {placement&&<div className="setup-placement-instruction"><span>{placement==='connection'?(routeStart?'Click the destination waypoint.':'Click the starting waypoint.'):'Click a position inside the tunnel plan.'}</span><button type="button" onClick={cancelPlacement}>Cancel</button></div>}
           </div></RecordSection>
           <RecordSection title={selectedPlanTunnel?'Tunnel properties':'Object properties'}>{selectedPlanTunnel ? <TunnelProperties key={JSON.stringify(selectedPlanTunnel)} tunnel={selectedPlanTunnel} units={planProject.units==='m'?'m':'su'} onApply={applyTunnel} onDelete={deleteSelected}/> : selectedObject ? <ObjectProperties key={JSON.stringify(selectedObject)} object={selectedObject} project={planProject} onApply={next=>editMine(p=>updateObject(p,next))} onDelete={deleteSelected}/> : <p className="sys-muted">Select an object in the Scene Tree or viewport.</p>}</RecordSection>
           <RecordSection title="Geometry validation" defaultOpen={false}><p className="sys-muted">Apply properties saves the edit locally. Edits in the 3D preview also regenerate the compiled scene. Existing equipment and routes stay at their coordinates when a tunnel changes. Routes are checked against the joined floor; this is not a clearance or structural safety test. Custom-section drills remain unavailable.</p></RecordSection>
-        </> : <>
+        </div> : <>
         {section === 'brief' && <>
           <RecordSection title="General information">
           <div className="sys-inline-fields"><Field label="Scenario code"><input maxLength={180} value={draft.code} onChange={e => patch({ code: e.target.value })} /></Field>
@@ -419,3 +429,4 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     </Modal>}
   </div>
 }
+/* M08 context-aware configuration installed */

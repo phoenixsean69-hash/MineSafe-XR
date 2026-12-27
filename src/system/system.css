@@ -1222,3 +1222,10 @@
   flex: 0 1 auto;
   max-width: 35%;
 }
+/* M08 context-aware construction and configuration */
+.setup-workspace-v1 .setup-construction-nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+.setup-workspace-v1 .setup-construction-nav button small{font-size:11px;font-variant-numeric:tabular-nums;color:#b5c4cf}
+.setup-workspace-v1 .section-config-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#293138;position:sticky;bottom:0;z-index:2}
+.setup-workspace-v1 .section-config-actions .sys-button{white-space:nowrap;flex:0 0 auto}
+.setup-workspace-v1 .sys-editor-tree{overflow-y:auto}
+/* M08 context-aware configuration installed */

@@ -7,7 +7,15 @@ export type Waypoint = { id: string; name: string; levelId: string; position: Ve
 export type Connection = { id: string; from: string; to: string; route: 'approach' | 'primary' | 'alternate' }
 export type Equipment = { id: string; name: string; levelId: string; kind: 'loader' | 'fan' | 'refuge' | 'duct' | 'lamp'; position: Vec3; focusSize: number; axis?: 'x' | 'z'; length?: number; yaw?: number; scale?: Vec3 }
 export type HazardPlacement = { id: string; name: string; levelId: string; kind: 'fire' | 'rockfall' | 'ventilation'; position: Vec3; focusSize: number }
-export type MineProject = { schemaVersion: 1; id: string; name: string; version: number; units: 'scene' | 'm'; levels: MineLevel[]; tunnels: Tunnel[]; shafts: Shaft[]; waypoints: Waypoint[]; connections: Connection[]; equipment: Equipment[]; hazards: HazardPlacement[] }
+export type SectionAction = 'acknowledge' | 'report' | 'reject' | 'refuge'
+export type SectionTraining = {
+  code:string; title:string; brief:string; objectives:string; instructorNotes:string;
+  hazardId:string; routeLossSeconds:number; alternateSeconds:number; timeLimitSeconds:number;
+  normalAirflow:number; hazardAirflow:number; hazardVisibility:number; speed:number;
+  startingNode:string; refugeNode:string; blockedEdges:string[]; requiredActions:SectionAction[];
+  mistakePenalty:number; instructor:string; participantIds:string[]; automatic:boolean;
+}
+export type MineProject = { schemaVersion: 1; id: string; name: string; version: number; units: 'scene' | 'm'; levels: MineLevel[]; tunnels: Tunnel[]; shafts: Shaft[]; waypoints: Waypoint[]; connections: Connection[]; equipment: Equipment[]; hazards: HazardPlacement[]; training?: SectionTraining }
 const MAX_ITEMS = 2000
 const MAX_JSON = 4_000_000
 const EPS = 1e-6
@@ -21,6 +29,20 @@ function rows(value: unknown, label: string): Record<string, unknown>[] { requir
 function unique<T extends {id:string}>(items: T[], label: string): T[] { requireValue(new Set(items.map(item => item.id)).size === items.length, 'Duplicate ' + label + ' ID'); return items }
 function named(row: Record<string, unknown>) { return { id: str(row.id, 'ID'), name: str(row.name, 'name') } }
 function distance(a: Vec3, b: Vec3) { return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]) }
+function trainingText(value:unknown,label:string,max:number):string {
+  requireValue(typeof value==='string' && value.length<=max,'Invalid '+label);return value
+}
+function trainingIds(value:unknown,label:string,max:number):string[] {
+  requireValue(Array.isArray(value)&&value.length<=max,'Invalid '+label)
+  const ids=value.map(v=>str(v,label));requireValue(new Set(ids).size===ids.length,'Duplicate '+label);return ids
+}
+export function validateSectionTraining(value:unknown):SectionTraining {
+  const r=obj(value),requiredActions=trainingIds(r.requiredActions,'assessment action',4).map(v=>choice(v,['acknowledge','report','reject','refuge'] as const,'assessment action'))
+  requireValue(requiredActions.includes('acknowledge')&&requiredActions.includes('refuge'),'Hazard identification and refuge arrival are required')
+  requireValue(typeof r.automatic==='boolean','Invalid event mode')
+  return {code:trainingText(r.code,'scenario code',180),title:trainingText(r.title,'scenario title',180),brief:trainingText(r.brief,'training brief',20000),objectives:trainingText(r.objectives,'objectives',20000),instructorNotes:trainingText(r.instructorNotes,'instructor notes',20000),hazardId:trainingText(r.hazardId,'hazard ID',180),
+    routeLossSeconds:num(r.routeLossSeconds,'route loss time',1,600),alternateSeconds:num(r.alternateSeconds,'alternate time',1,900),timeLimitSeconds:num(r.timeLimitSeconds,'time limit',15,3600),normalAirflow:num(r.normalAirflow,'baseline airflow',0,20),hazardAirflow:num(r.hazardAirflow,'hazard airflow',0,20),hazardVisibility:num(r.hazardVisibility,'visibility',0,100),speed:num(r.speed,'speed',.5,4),startingNode:trainingText(r.startingNode,'start ID',180),refugeNode:trainingText(r.refugeNode,'refuge ID',180),blockedEdges:trainingIds(r.blockedEdges,'blocked route ID',300),requiredActions,mistakePenalty:num(r.mistakePenalty,'penalty',0,30),instructor:trainingText(r.instructor,'instructor',160),participantIds:trainingIds(r.participantIds,'participant ID',50),automatic:r.automatic}
+}
 /** Return a fresh, validated, normalized project; unknown fields are not persisted. */
 export function validateMineProject(value: unknown): MineProject {
   const p = obj(value)
@@ -69,7 +91,7 @@ export function validateMineProject(value: unknown): MineProject {
     return {...named(r),levelId:level(r.levelId).id,kind,position:vector(r.position,'equipment position'),focusSize:num(r.focusSize,'focus size',0.1,1000),...extra,...transform}
   }), 'equipment')
   const hazards = unique(rows(p.hazards,'hazards').map(r => ({...named(r),levelId:level(r.levelId).id,kind:choice(r.kind,['fire','rockfall','ventilation'] as const,'hazard kind'),position:vector(r.position,'hazard position'),focusSize:num(r.focusSize,'focus size',0.1,1000)})), 'hazard')
-  return {schemaVersion:1,...named(p),version,units:choice(p.units,['scene','m'] as const,'units'),levels,tunnels,shafts,waypoints,connections,equipment,hazards}
+  return {schemaVersion:1,...named(p),version,units:choice(p.units,['scene','m'] as const,'units'),levels,tunnels,shafts,waypoints,connections,equipment,hazards,...(p.training===undefined?{}:{training:validateSectionTraining(p.training)})}
 }
 export function parseMineProject(json: string): MineProject {
   requireValue(json.length <= MAX_JSON, 'Mine project exceeds size limit')
@@ -94,3 +116,4 @@ export function reachableWaypoints(project: MineProject, start: string, closed: 
   }
   return seen
 }
+/* M08 context-aware configuration installed */
