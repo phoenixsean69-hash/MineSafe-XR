@@ -1229,3 +1229,20 @@
 .setup-workspace-v1 .section-config-actions .sys-button{white-space:nowrap;flex:0 0 auto}
 .setup-workspace-v1 .sys-editor-tree{overflow-y:auto}
 /* M08 context-aware configuration installed */
+
+/* M08 rounded technical navigation SVGs V4 */
+.setup-workspace-v1 .sys-section-nav button {
+  display: flex; align-items: center; justify-content: flex-start;
+  gap: 10px; min-height: 34px; padding: 6px 12px;
+}
+.setup-workspace-v1 .sys-section-nav button .setup-nav-glyph {
+  display: block; width: 20px; height: 20px; flex: 0 0 20px;
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; opacity: 1;
+}
+.setup-workspace-v1 .setup-nav-label {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.setup-workspace-v1 .setup-construction-nav button small {
+  flex: 0 0 auto; margin-left: auto; text-align: right; font-variant-numeric: tabular-nums;
+}
+.setup-workspace-v1 .sys-section-nav button:disabled { opacity: .45; cursor: not-allowed; }

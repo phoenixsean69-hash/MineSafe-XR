@@ -28,6 +28,27 @@ import { PLACE_OPTIONS, addPointObject, addConnection, findObject, updateObject,
 import { readLocalMines, saveMineLibrary, upsertMine, importedCopy, type MineLibrary } from '../mine/mineLibrary'
 import { cameraTooltip } from '../components/world/shortcutReference'
 
+
+function SetupNavGlyph({id}: {id:string}) {
+  const shapes = (() => {
+    switch(id) {
+      case 'geometry': return <><path d="M3 21V11a9 9 0 0 1 18 0v10H16V11a4 4 0 0 0-8 0v10Z" fill="#8D9BA4" stroke="#C2CCD2"/><path d="M2 21h20" stroke="#C2CCD2"/></>;
+      case 'equipment': return <><path d="M2 12h10l3 4h4v3H3a1 1 0 0 1-1-1Z" fill="#919EA7" stroke="#C0CBD2"/><path d="M6 12V6a2 2 0 0 1 2-2h3l4 8" fill="#919EA7" stroke="#C0CBD2"/><path d="M8 6h3l2 4H8Z" fill="#39454D"/><path d="M15 14l5-5m0 0 2 4v4h-4" stroke="#C0CBD2" fill="#919EA7"/><circle cx="6" cy="19" r="3" fill="#252D34" stroke="#A6B3BC"/><circle cx="15" cy="19" r="3" fill="#252D34" stroke="#A6B3BC"/></>;
+      case 'lighting': return <><path d="M8 3h8M12 3v4" stroke="#C2CCD2"/><path d="M8 7h8q1 0 2 2l3 6H3l3-6q1-2 2-2Z" fill="#929FA8" stroke="#C0CBD2"/><path d="M5 15h14" stroke="#CDD5DA" strokeWidth="3"/><path d="M7 19l-1 2m6-2v3m5-3 1 2" stroke="#C0CBD2"/></>;
+      case 'waypoints': return <><circle cx="12" cy="12" r="7" stroke="#BDC8CF"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5" stroke="#BDC8CF"/><circle cx="12" cy="12" r="3" fill="#C2CCD2"/></>;
+      case 'connections': return <><path d="M5 18V8q0-3 3-3h5q3 0 3 3v8q0 3 3 3" stroke="#AAB8C1" strokeWidth="2"/><circle cx="5" cy="19" r="3" fill="#86949E" stroke="#C0CBD2"/><circle cx="20" cy="19" r="3" fill="#C2CCD2"/><circle cx="12" cy="5" r="2.5" fill="#C0CBD2"/></>;
+      case 'hazards': return <><path d="M10 4q2-3 4 0l8 15q1 2-2 2H4q-3 0-2-2Z" fill="#BCA071" stroke="#D2B58A"/><path d="M12 8v6" stroke="#30393F" strokeWidth="2"/><circle cx="12" cy="17.5" r="1.1" fill="#30393F"/></>;
+      case 'brief': return <><rect x="4" y="3" width="16" height="19" rx="2" fill="#9CAAB3" stroke="#C6D0D6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#46545E"/><path d="M8 3h5v3H8Z" fill="#C2CCD2"/></>;
+      case 'hazard': return <><path d="M9 2h6M12 2v3m6 1 2-2" stroke="#C0CBD2"/><circle cx="12" cy="13" r="9" fill="#909EA8" stroke="#C0CBD2"/><path d="M12 13V6a7 7 0 0 1 7 7Z" fill="#BCA071"/><path d="M12 9v4l3 3" stroke="#39454D"/></>;
+      case 'routes': return <><path d="M4 20h3q4 0 4-4V9q0-4 4-4h5" stroke="#A0AFB9" strokeWidth="3"/><circle cx="4" cy="20" r="2.5" fill="#C0CBD2"/><path d="M16 1l5 4-5 4" stroke="#C2CCD2" strokeWidth="2.5"/></>;
+      case 'assessment': return <><rect x="4" y="4" width="16" height="18" rx="2" fill="#9CAAB3" stroke="#C0CBD2"/><rect x="8" y="2" width="8" height="5" rx="1.5" fill="#C2CCD2"/><path d="M7 11l2 2 3-4m-5 8 2 2 3-4m2-3h3m-3 6h3" stroke="#46545E"/></>;
+      case 'run': return <><circle cx="9" cy="8" r="4" fill="#B1BEC7"/><path d="M4 7a5 5 0 0 1 10 0H4Z" fill="#C2CCD2"/><path d="M2 21v-3a7 7 0 0 1 14 0v3Z" fill="#929FA8"/><path d="M17 12q-1-.5-1 1v8q0 1.5 1 1l6-4q1-1 0-2Z" fill="#C2CCD2"/></>;
+      default: return null;
+    }
+  })();
+  return <svg className="setup-nav-glyph" width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{shapes}</svg>;
+}
+
 type RunProps = {
   scenario: Scenario; data: TrainingData; onPrepare: (scenario: Scenario, participants: Participant[], instructor: string, automatic: boolean, start: boolean) => void
   onAddTrainee: () => void; startImmediately?: boolean
@@ -288,11 +309,11 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     <aside className="sys-editor-tree" id="setup-navigation" hidden={!dock.leftOpen}>
       <div className="editor-header"><span>{planProject?'Scene setup':'Scenario setup'}</span><span className={'setup-status' + (dirty ? ' is-dirty' : '')} role="status">{planProject?'v'+planProject.version:dirty ? 'Unsaved' : saved.status === 'ready' ? 'Ready' : saved.status === 'archived' ? 'Archived' : 'Draft'}</span></div>
       {planProject?<><div className="sys-scenario-summary setup-scenario-identity"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" strokeWidth="1.6" aria-hidden="true"><path stroke="#c2cdd6" d="M3 28V15Q3 4 16 4T29 15V28Z"/><path stroke="#e69537" d="M9 28V16Q9 10 16 10T23 16V28M13 28l2-8m4 8-2-8"/></svg><div><span>Shaft / tunnel</span><h2>{planProject.name}</h2><p>{planProject.units==='m'?'Metres':'Scene units'} / Single level</p></div></div>
-      <nav className="sys-section-nav setup-construction-nav" aria-label="Construction"><div className="setup-nav-heading">Construction</div>{constructionRows.map(([id,label,count])=><button type="button" key={id} disabled={gizmoBusy} aria-current={construction===id?'true':undefined} className={construction===id?'selected':''} onClick={()=>{cancelPlacement();setConstruction(id);dock.openRight()}}><span>{label}</span><small>{count}</small></button>)}</nav></>:<div className="sys-scenario-summary setup-scenario-identity"><ScenarioGlyph hazard={draft.hazard} size={30} /><div><span>{draft.code} · v{draft.version}</span><h2>{draft.title}</h2><p>{draft.area}</p></div></div>}
+      <nav className="sys-section-nav setup-construction-nav" aria-label="Construction"><div className="setup-nav-heading">Construction</div>{constructionRows.map(([id,label,count])=><button type="button" key={id} disabled={gizmoBusy} aria-current={construction===id?'true':undefined} className={construction===id?'selected':''} onClick={()=>{cancelPlacement();setConstruction(id);dock.openRight()}}><SetupNavGlyph id={id}/><span className="setup-nav-label">{label}</span><small>{count}</small></button>)}</nav></>:<div className="sys-scenario-summary setup-scenario-identity"><ScenarioGlyph hazard={draft.hazard} size={30} /><div><span>{draft.code} · v{draft.version}</span><h2>{draft.title}</h2><p>{draft.area}</p></div></div>}
       <nav className="sys-section-nav" aria-label="Scenario configuration"><div className="setup-nav-heading">Configuration</div>{[
         ['brief', 'Training brief'], ['hazard', 'Hazards & timing'], ['routes', 'Routes & movement'],
         ['assessment', 'Assessment'], ['run', 'Assign & run'],
-      ].map(([id, label]) => <button type="button" key={id} disabled={gizmoBusy} aria-current={section === id && (!planProject||construction===null) ? 'true' : undefined} className={section === id && (!planProject||construction===null) ? 'selected' : ''} onClick={() => { cancelPlacement();setConstruction(null);setSection(id);dock.openRight() }}>{label}</button>)}</nav>
+      ].map(([id, label]) => <button type="button" key={id} disabled={gizmoBusy} aria-current={section === id && (!planProject||construction===null) ? 'true' : undefined} className={section === id && (!planProject||construction===null) ? 'selected' : ''} onClick={() => { cancelPlacement();setConstruction(null);setSection(id);dock.openRight() }}><SetupNavGlyph id={id}/><span className="setup-nav-label">{label}</span></button>)}</nav>
       {!planProject&&draft.sourceIncident && <div className="sys-source-note"><span className="section-title">Source incident</span><strong>{draft.sourceIncident.reference}</strong><p>{draft.sourceIncident.title}</p><small>{draft.sourceIncident.occurredOn}</small></div>}
       <div className="sys-source-note"><span className="section-title">{planProject?'Project information':'Version information'}</span><p>{planProject?'Saved locally / v'+planProject.version:(draft.builtIn?'Built-in':'Custom')+' / v'+draft.version}</p></div>
     </aside>
