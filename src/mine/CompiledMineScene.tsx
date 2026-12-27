@@ -1,4 +1,4 @@
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { Html, Line, OrbitControls, OrthographicCamera } from '@react-three/drei'
 import { Suspense, useRef, useMemo } from 'react'
 import * as THREE from 'three'
@@ -23,8 +23,21 @@ const initialCamera = {position:[-11,11.2,14.6] as Vec3,fov:47,far:5000}
 function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,selectedObjectId,onObjectSelect,routeFocus,gizmo}:Props){
   const {controls,model,overviewFog}=useMineCamera(target,frameRequest,routeFocus,view)
   const wireframe=viewStyle==='wireframe'
-  const activeGizmo=(id:string)=>gizmo?.target.id===id?gizmo:undefined
-  const tunnelGizmo=gizmo?.target.kind==='tunnel'?gizmo:undefined
+  // M07B stable transform release
+  const camera=useThree(state=>state.camera)
+  const pose=useRef<{camera:THREE.PerspectiveCamera|THREE.OrthographicCamera;position:THREE.Vector3;quaternion:THREE.Quaternion;target:THREE.Vector3;zoom:number}|null>(null)
+  const stableGizmo=gizmo?{...gizmo,onBusy:(busy:boolean)=>{
+    const orbit=controls.current
+    if(busy){
+      if(orbit&&(camera instanceof THREE.PerspectiveCamera||camera instanceof THREE.OrthographicCamera))pose.current={camera,position:camera.position.clone(),quaternion:camera.quaternion.clone(),target:orbit.target.clone(),zoom:camera.zoom}
+    }else{
+      const saved=pose.current;pose.current=null
+      if(saved&&saved.camera===camera&&orbit){camera.position.copy(saved.position);camera.quaternion.copy(saved.quaternion);saved.camera.zoom=saved.zoom;orbit.target.copy(saved.target);saved.camera.updateProjectionMatrix();camera.updateMatrixWorld(true);orbit.update()}
+    }
+    gizmo.onBusy(busy)
+  }}:undefined
+  const activeGizmo=(id:string)=>stableGizmo?.target.id===id?stableGizmo:undefined
+  const tunnelGizmo=stableGizmo?.target.kind==='tunnel'?stableGizmo:undefined
   return <>
     {isOrtho(view)&&<OrthographicCamera makeDefault near={.1} far={5000} position={[0,25,15]}/>}
     <color attach="background" args={['#0b0d0e']}/>
@@ -33,26 +46,26 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
     <group ref={model}>
       <JoinedMine mine={mine} viewStyle={viewStyle} wallMode={wallMode} selectedTunnelId={selectedObjectId?.startsWith('tunnel:')?selectedObjectId.slice(7):undefined} onPick={onObjectSelect?id=>onObjectSelect('tunnel:'+id):undefined}/>
       {selectedObjectId?.startsWith('tunnel:') && <TunnelSelection mine={mine} id={selectedObjectId.slice(7)}/>}
-      {tunnelGizmo&&<TunnelGhost key={tunnelGizmo.target.id+':'+mine.project.version+':'+tunnelGizmo.mode} mine={mine} config={tunnelGizmo}/>}
-      {mine.project.equipment.map(e=><SceneGizmo key={e.id+':'+mine.project.version+':'+(activeGizmo('equipment:'+e.id)?.mode??'none')} target={{id:'equipment:'+e.id,kind:'equipment',position:e.position,yaw:e.yaw??0,scale:e.scale??[1,1,1],length:e.focusSize}} config={activeGizmo('equipment:'+e.id)}><SelectionEdges key={e.id} active={selectedObjectId==='equipment:'+e.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('equipment:'+e.id):undefined}>
+      {tunnelGizmo&&<TunnelGhost key={tunnelGizmo.target.id} mine={mine} config={tunnelGizmo}/>}
+      {mine.project.equipment.map(e=><SceneGizmo key={'equipment:'+e.id} target={{id:'equipment:'+e.id,kind:'equipment',position:e.position,yaw:e.yaw??0,scale:e.scale??[1,1,1],length:e.focusSize}} config={activeGizmo('equipment:'+e.id)}><SelectionEdges key={e.id} active={selectedObjectId==='equipment:'+e.id} revision={viewStyle+':'+e.kind+':'+(e.length??'')+':'+(e.axis??'')} onPick={onObjectSelect?()=>onObjectSelect('equipment:'+e.id):undefined}>
         {e.kind==='loader'&&<Loader position={[0,0,0]} viewStyle={viewStyle}/>}
         {e.kind==='refuge'&&<Refuge position={[0,0,0]} viewStyle={viewStyle} label="REFUGE"/>}
         {e.kind==='lamp'&&<Lamp position={[0,0,0]}/>}
         {e.kind==='duct'&&<VentDuct start={[0,0,0]} length={e.length!} axis={e.axis}/>}
         {e.kind==='fan'&&<group position={[0,-1.2,4.8]}><VentilationHazard active={false} labels={false} animate={false}/></group>}
         </SelectionEdges></SceneGizmo>)}
-      {mine.project.waypoints.map(n=><SceneGizmo key={n.id+':'+mine.project.version+':'+(activeGizmo('node:'+n.id)?.mode??'none')} target={{id:'node:'+n.id,kind:'point',position:n.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('node:'+n.id)} flat><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('node:'+n.id):undefined}>
+      {mine.project.waypoints.map(n=><SceneGizmo key={'node:'+n.id} target={{id:'node:'+n.id,kind:'point',position:n.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('node:'+n.id)} flat><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('node:'+n.id):undefined}>
         <mesh position={[0,.15,0]}><cylinderGeometry args={[.13,.13,.12,12]}/><meshBasicMaterial color="#8db9dc" wireframe={wireframe}/></mesh>
         {showLabels&&<Html position={[0,.5,0]} center><span className="sys-world-label">{n.name}</span></Html>}
       </SelectionEdges></SceneGizmo>)}
       {mine.routes.filter(e=>showRoutes||e.id===selectedRouteId).map(e=><Line key={e.id} points={[e.from,e.to].map(p=>[p[0],p[1]+.27,p[2]] as Vec3)} color={e.id===selectedRouteId?SELECTION_ORANGE:e.route==='alternate'?'#8db9dc':'#d4b75f'} lineWidth={e.id===selectedRouteId?5:2} onClick={onObjectSelect?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();onObjectSelect('edge:'+e.id)}:undefined}/>)}
-      {mine.project.hazards.map(h=><SceneGizmo key={h.id+':'+mine.project.version+':'+(activeGizmo('hazard:'+h.id)?.mode??'none')} target={{id:'hazard:'+h.id,kind:'point',position:h.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('hazard:'+h.id)}><SelectionEdges key={h.id} active={selectedObjectId==='hazard:'+h.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('hazard:'+h.id):undefined}>
+      {mine.project.hazards.map(h=><SceneGizmo key={'hazard:'+h.id} target={{id:'hazard:'+h.id,kind:'point',position:h.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('hazard:'+h.id)}><SelectionEdges key={h.id} active={selectedObjectId==='hazard:'+h.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('hazard:'+h.id):undefined}>
         <mesh><octahedronGeometry args={[.23]}/><meshBasicMaterial color="#e69537" wireframe/></mesh>
         {showLabels&&<Html position={[0,.55,0]} center><span className="sys-world-label">{h.name} (placement)</span></Html>}
       </SelectionEdges></SceneGizmo>)}
     </group>
     {showGrid&&<gridHelper args={[mine.grid.size,mine.grid.divisions,'#637787','#44545f']} position={mine.grid.center}><lineBasicMaterial vertexColors fog={false} toneMapped={false} depthWrite={false}/></gridHelper>}
-    <OrbitControls ref={controls} makeDefault enableRotate={view !== 'firstPerson'} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isAxisView(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}} minDistance={6.5} maxDistance={3000} maxPolarAngle={Math.PI-.001}/>
+    <OrbitControls ref={controls} makeDefault enableDamping={!gizmo} enableRotate={view !== 'firstPerson'} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isAxisView(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}} minDistance={6.5} maxDistance={3000} maxPolarAngle={Math.PI-.001}/>
   </>
 }
 function TunnelGhost({mine,config}:{mine:CompiledMine;config:GizmoConfig}){
@@ -60,7 +73,7 @@ function TunnelGhost({mine,config}:{mine:CompiledMine;config:GizmoConfig}){
   const lines=useMemo(()=>{const t=mine.project.tunnels.find(t=>t.id===target.id.slice(7));if(!t)return []
     const b=joinGeometry({...mine.project,tunnels:[t]}).boundary,p=target.position
     return b.flatMap(e=>{const a:Vec3=[e.a[0]-p[0],.08,e.a[1]-p[2]],c:Vec3=[e.b[0]-p[0],.08,e.b[1]-p[2]],top=(v:Vec3):Vec3=>[v[0],t.height,v[2]];return [[a,c],[top(a),top(c)]] as [Vec3,Vec3][]})
-  },[mine,target.id])
+  },[mine.project.tunnels,mine.project.levels,target.id,target.position[0],target.position[1],target.position[2]])
   return <SceneGizmo target={target} config={config} ghost flat>{lines.map((points,i)=><Line key={i} points={points} color="#8db9dc" lineWidth={2} depthTest={false} depthWrite={false} raycast={()=>{}}/>)}</SceneGizmo>
 }
 export function CompiledMineScene(props:Props){

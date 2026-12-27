@@ -20,15 +20,16 @@ export type WallMode = 'full' | 'cutaway'
 // Stable wall visibility: controlled by the viewport, never the camera.
 export function JoinedMine({mine,viewStyle,wallMode='full',selectedTunnelId,onPick}:{mine:CompiledMine;viewStyle:ViewStyle;wallMode?:WallMode;selectedTunnelId?:string;onPick?:(id:string)=>void}){
   const y=mine.project.levels[0].elevation,wireframe=viewStyle==='wireframe'
-  const walls=useMemo(()=>mine.joined.walls.filter(e=>distance(e.a,e.b)>.001).map(e=>({...e,...boundaryTransform(e,y)})),[mine,y])
-  const arches=useMemo(()=>mine.project.tunnels.flatMap(t=>supports(t,mine.joined.walls).map((s,i)=>({...s,id:t.id+':'+i,t}))),[mine])
-  const paths=useMemo(()=>mine.project.tunnels.map(t=>({id:t.id,path:tunnelPath(t)})),[mine])
+  // M07B stable transform release
+  const walls=useMemo(()=>mine.joined.walls.filter(e=>distance(e.a,e.b)>.001).map(e=>({...e,...boundaryTransform(e,y)})),[mine.joined.walls,y])
+  const arches=useMemo(()=>mine.project.tunnels.flatMap(t=>supports(t,mine.joined.walls).map((s,i)=>({...s,id:t.id+':'+i,t}))),[mine.project.tunnels,mine.joined.walls])
+  const paths=useMemo(()=>mine.project.tunnels.map(t=>({id:t.id,path:tunnelPath(t)})),[mine.project.tunnels])
   const selected=mine.project.tunnels.find(t=>t.id===selectedTunnelId)
   const selectionRanges=useMemo(()=>{
     if(!selected)return walls.map(()=>[] as [number,number][])
     const polygons=mineFootprints({...mine.project,tunnels:[selected]})
     return walls.map(w=>selectedIntervals(polygons,w.a,w.b))
-  },[mine,selected,walls])
+  },[mine.project.tunnels,mine.project.levels,selected,walls])
   const pickAt=(p:PlanXY)=>{
     if(!onPick)return
     const candidates=paths.filter(t=>pointOnJoinedFloor(mine.joined.footprints.filter(f=>f.tunnelId===t.id),p))
@@ -38,7 +39,7 @@ export function JoinedMine({mine,viewStyle,wallMode='full',selectedTunnelId,onPi
   const floor=useMemo(()=>{
     const g=new THREE.BufferGeometry(),positions=[...mine.joined.floor];for(const e of mine.joined.boundary){const a=[e.a[0],y,e.a[1]],b=[e.b[0],y,e.b[1]],c=[e.b[0],y-.68,e.b[1]],d=[e.a[0],y-.68,e.a[1]];positions.push(...a,...c,...b,...a,...d,...c)}
     g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();g.computeBoundingBox();return g
-  },[mine,y])
+  },[mine.joined,y])
   useEffect(()=>()=>floor.dispose(),[floor])
   const wall=(e:typeof walls[number],band:'base'|'upper',i:number)=><group key={i} position={e.position} rotation={[0,e.yaw,0]} onClick={onPick?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();const dx=e.b[0]-e.a[0],dz=e.b[1]-e.a[1],t=Math.max(0,Math.min(1,((event.point.x-e.a[0])*dx+(event.point.z-e.a[1])*dz)/(e.length*e.length)));pickAt([e.a[0]+t*dx,e.a[1]+t*dz])}:undefined}><RockWall span={{side:-1,start:-e.length/2,end:e.length/2}} halfWidth={0} height={e.height} along="x" band={band} viewStyle={viewStyle}/>{selectionRanges[i].length>0&&<WallSelection length={e.length} height={e.height} band={band} ranges={selectionRanges[i]}/>}</group>
   return <group>

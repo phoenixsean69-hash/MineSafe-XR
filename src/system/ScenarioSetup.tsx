@@ -11,7 +11,8 @@ import type { CameraMode, DrillPhase, ScenarioKind, ViewStyle } from '../types'
 import type { Participant, Scenario, TrainingData } from './types'
 import { ACTION_NAMES, EDGES, HAZARDS, NODES } from './types'
 import { copy, makeScenario, scenarioErrors, sceneRoutes, uid } from './model'
-import { Button, Errors, Field, RecordSection } from './ui'
+import { Button, Errors, Field, Modal, RecordSection } from './ui'
+import { namedSectionCopy, reuseSectionGeometry, sectionSaveCommand } from '../mine/sceneWorkspace'
 import { SetupSceneTree, findSceneItem, type SceneTreeItem } from './SetupSceneTree'
 import { parseMineProject } from '../mine/project'
 import { compileMine, type CompiledMine } from '../mine/compiler'
@@ -105,6 +106,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const gizmoAllowed=(mode:TransformMode)=>!!compiled&&supportsTransform(compiled.project,gizmoTarget,mode)
   const effectiveMode=gizmoAllowed(gizmoMode)?gizmoMode:'translate'
   const [importError, setImportError] = useState(library.error ?? '')
+  const [saveAsOpen,setSaveAsOpen]=useState(false),[saveAsName,setSaveAsName]=useState(''),[saveAsError,setSaveAsError]=useState('')
   const fileInput = useRef<HTMLInputElement>(null)
   const importToken = useRef(0)
   const persist = (next:MineLibrary) => {
@@ -149,7 +151,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const editMine = (edit: (p: MineProject) => void): boolean => {
     if(!history)return false
     try {const next=commitHistory(history,edit);if(next!==history){
-      const preview=!editing&&compiled?compileMine(next.present):null
+      const preview=!editing&&compiled?reuseSectionGeometry(compiled,compileMine(next.present)):null
       const refreshed=preview&&sceneSelection?findSceneItem(preview.project,draft,phase,sceneSelection.id,true):null
       persist(upsertMine(library.data,next.present));setHistory(next)
       if(preview){setCompiled(preview);setSceneSelection(refreshed??null)}
@@ -158,7 +160,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   }
   const travelHistory = (direction:'undo'|'redo') => {
     if(!history)return
-    try {const next=direction==='undo'?undoHistory(history):redoHistory(history);if(next!==history){const preview=!editing&&compiled?compileMine(next.present):null;persist(upsertMine(library.data,next.present));setHistory(next);if(preview){setCompiled(preview);setSceneSelection(sceneSelection?findSceneItem(preview.project,draft,phase,sceneSelection.id,true)??null:null)}setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setImportError('')}}
+    try {const next=direction==='undo'?undoHistory(history):redoHistory(history);if(next!==history){const preview=!editing&&compiled?reuseSectionGeometry(compiled,compileMine(next.present)):null;persist(upsertMine(library.data,next.present));setHistory(next);if(preview){setCompiled(preview);setSceneSelection(sceneSelection?findSceneItem(preview.project,draft,phase,sceneSelection.id,true)??null:null)}setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setImportError('')}}
     catch(error){setImportError(error instanceof Error?error.message:'History change rejected.')}
   }
   const generateMine = () => {
@@ -176,6 +178,38 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
       setSceneEdit(true);setImportError('');dock.openRight()
     }catch(error){setImportError(error instanceof Error?error.message:'Unable to enter scene editing.')}
   }
+  // M07B stable transform release
+  const saveSection=()=>{
+    if(!planProject||gizmoBusy)return
+    try {persist(upsertMine(library.data,planProject));setImportError('');notify('Section saved locally')}
+    catch(error){setImportError(error instanceof Error?error.message:'Section save failed.')}
+  }
+  const openSaveAs=()=>{
+    if(!planProject||gizmoBusy)return
+    setSaveAsName(planProject.name.slice(0,170)+' (copy)');setSaveAsError('');setSaveAsOpen(true)
+  }
+  const saveSectionAs=()=>{
+    if(!planProject||gizmoBusy)return
+    try {
+      const project=namedSectionCopy(library.data,planProject,uid('mine'),saveAsName),next=startHistory(project)
+      const preview=!editing&&compiled?reuseSectionGeometry(compiled,compileMine(next.present)):null
+      persist(upsertMine(library.data,next.present));setHistory(next);setCompiled(preview)
+      if(preview&&sceneSelection)setSceneSelection(findSceneItem(preview.project,draft,phase,sceneSelection.id,true)??null)
+      setSaveAsOpen(false);setSaveAsError('');setImportError('');notify('Section saved as '+project.name)
+    }catch(error){setSaveAsError(error instanceof Error?error.message:'Save As failed.')}
+  }
+  // Save shortcuts apply throughout Scenario Setup, including the inspector.
+  useEffect(()=>{
+    const handler=(e:KeyboardEvent)=>{
+      const command=sectionSaveCommand(e)
+      if(!planProject||!command||e.isComposing)return
+      e.preventDefault();e.stopImmediatePropagation()
+      if(e.repeat||gizmoBusy||document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]'))return
+      if(command==='saveAs')openSaveAs();else saveSection()
+    }
+    window.addEventListener('keydown',handler,true)
+    return()=>window.removeEventListener('keydown',handler,true)
+  })
   const exportPlan = () => {
     if(!planProject)return
     try {const url=URL.createObjectURL(new Blob([serializeMineProject(planProject)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=planProject.id+'-v'+planProject.version+'.json';document.body.appendChild(a);a.click();a.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);setImportError('')}
@@ -374,7 +408,14 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
       </div>
       {treeOpen && <DockHandle className="setup-tree-resize" label="Resize scene tree" axis="y" sign={-1} value={treeHeight} min={120} max={420} onChange={setTreeHeight} onReset={() => setTreeHeight(250)} />}
       <SetupSceneTree mine={editing ? planProject : compiled?.project} scenario={draft} phase={phase} selected={activeObjectId} onSelect={focusSceneItem} open={treeOpen} onToggle={() => setTreeOpen(v => !v)} />
-      <footer className="sys-editor-footer"><Button disabled={!!compiled || editing} onClick={() => save('draft')}>Save draft</Button><Button tone="primary" disabled={!!compiled || editing} onClick={() => save('ready')}>{scenario.builtIn ? 'Save custom version' : 'Save as ready'}</Button></footer>
+      <footer className="sys-editor-footer">{planProject?<><Button disabled={gizmoBusy} title="Save As (Ctrl + Shift + S)" onClick={openSaveAs}>Save As...</Button><Button tone="primary" disabled={gizmoBusy} title="Save (Ctrl + S)" onClick={saveSection}>Save</Button></>:<><Button onClick={() => save('draft')}>Save draft</Button><Button tone="primary" onClick={() => save('ready')}>{scenario.builtIn ? 'Save custom version' : 'Save as ready'}</Button></>}</footer>
     </aside>
+    {saveAsOpen&&planProject&&<Modal title="Save section as" onClose={()=>setSaveAsOpen(false)} footer={<><Button onClick={()=>setSaveAsOpen(false)}>Cancel</Button><Button tone="primary" type="submit" form="section-save-as-form">Save As</Button></>}>
+      <form id="section-save-as-form" onSubmit={e=>{e.preventDefault();saveSectionAs()}}>
+        <Field label="Section name"><input autoFocus required maxLength={180} value={saveAsName} onChange={e=>setSaveAsName(e.target.value)}/></Field>
+        <p className="sys-muted">Creates a new local section from the applied edits. The original section is retained. Use Export JSON for a portable file.</p>
+        <Errors messages={saveAsError?[saveAsError]:[]}/>
+      </form>
+    </Modal>}
   </div>
 }

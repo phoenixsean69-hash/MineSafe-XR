@@ -13,7 +13,7 @@ export function TunnelSelection({mine,id}:{mine:CompiledMine;id:string}) {
     const mid=tunnelBend(tunnel)??[(tunnel.from[0]+tunnel.to[0])/2,(tunnel.from[2]+tunnel.to[2])/2]
     const anchor:Vec3=[mid[0],y,mid[1]],label:Vec3=[mid[0],y+tunnel.height+1,mid[1]]
     return {tunnel,anchor,label,lines:boundary.map(e=>[[e.a[0],y,e.a[1]],[e.b[0],y,e.b[1]]] as [Vec3,Vec3])}
-  },[mine,id])
+  },[mine.project.tunnels,mine.project.levels,id]) // M07B stable transform release
   if(!info)return null
   const {tunnel,anchor,label,lines}=info,unit=mine.project.units==='m'?'m':'su'
   return <group>
