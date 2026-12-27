@@ -29,19 +29,19 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
     <group ref={model}>
       <JoinedMine mine={mine} viewStyle={viewStyle} wallMode={wallMode} selectedTunnelId={selectedObjectId?.startsWith('tunnel:')?selectedObjectId.slice(7):undefined} onPick={onObjectSelect?id=>onObjectSelect('tunnel:'+id):undefined}/>
       {selectedObjectId?.startsWith('tunnel:') && <TunnelSelection mine={mine} id={selectedObjectId.slice(7)}/>}
-      {mine.project.equipment.map(e=><SelectionEdges key={e.id} active={selectedObjectId==='equipment:'+e.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('equipment:'+e.id):undefined}>
+      {mine.project.equipment.map(e=><SelectionEdges key={e.id} active={selectedObjectId==='equipment:'+e.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('equipment:'+e.id):undefined}>
         {e.kind==='loader'&&<Loader position={e.position} viewStyle={viewStyle}/>}
         {e.kind==='refuge'&&<Refuge position={e.position} viewStyle={viewStyle} label="REFUGE"/>}
         {e.kind==='lamp'&&<Lamp position={e.position}/>}
         {e.kind==='duct'&&<VentDuct start={e.position} length={e.length!} axis={e.axis}/>}
         {e.kind==='fan'&&<group position={[e.position[0],e.position[1]-1.2,e.position[2]+4.8]}><VentilationHazard active={false} labels={false} animate={false}/></group>}
       </SelectionEdges>)}
-      {mine.project.waypoints.map(n=><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('node:'+n.id):undefined}><group position={n.position}>
+      {mine.project.waypoints.map(n=><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('node:'+n.id):undefined}><group position={n.position}>
         <mesh position={[0,.15,0]}><cylinderGeometry args={[.13,.13,.12,12]}/><meshBasicMaterial color="#8db9dc" wireframe={wireframe}/></mesh>
         {showLabels&&<Html position={[0,.5,0]} center><span className="sys-world-label">{n.name}</span></Html>}
       </group></SelectionEdges>)}
       {mine.routes.filter(e=>showRoutes||e.id===selectedRouteId).map(e=><Line key={e.id} points={[e.from,e.to].map(p=>[p[0],p[1]+.27,p[2]] as Vec3)} color={e.id===selectedRouteId?SELECTION_ORANGE:e.route==='alternate'?'#8db9dc':'#d4b75f'} lineWidth={e.id===selectedRouteId?5:2} onClick={onObjectSelect?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();onObjectSelect('edge:'+e.id)}:undefined}/>)}
-      {mine.project.hazards.map(h=><SelectionEdges key={h.id} active={selectedObjectId==='hazard:'+h.id} revision={viewStyle} onPick={onObjectSelect?()=>onObjectSelect('hazard:'+h.id):undefined}><group position={h.position}>
+      {mine.project.hazards.map(h=><SelectionEdges key={h.id} active={selectedObjectId==='hazard:'+h.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('hazard:'+h.id):undefined}><group position={h.position}>
         <mesh><octahedronGeometry args={[.23]}/><meshBasicMaterial color="#e69537" wireframe/></mesh>
         {showLabels&&<Html position={[0,.55,0]} center><span className="sys-world-label">{h.name} (placement)</span></Html>}
       </group></SelectionEdges>)}

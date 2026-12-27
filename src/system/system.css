@@ -1155,3 +1155,12 @@
 .mine-selection-annotation{pointer-events:none;display:flex;flex-direction:column;gap:3px;white-space:nowrap;font-family:inherit;font-size:12px;line-height:1.35;color:#f1f6fa;background:transparent;border:0;box-shadow:none;text-shadow:0 1px 3px #0b0d0e,0 0 4px #0b0d0e;transform:translate(8px,-50%)}
 .mine-selection-annotation strong{font-size:13px;font-weight:600;color:#f1f6fa}
 .mine-selection-annotation span{color:#d6e0e8;font-variant-numeric:tabular-nums}
+
+/* Section object authoring V1 */
+.setup-workspace-v1 .setup-object-authoring select{min-height:28px;height:28px;font-size:12px;padding:3px 7px}
+.setup-workspace-v1 .setup-placement-instruction{display:flex;align-items:center;gap:8px;justify-content:space-between;color:#c2cdd6;font-size:12px;line-height:1.4}
+.setup-workspace-v1 .setup-placement-instruction button{flex:0 0 auto;min-height:26px;padding:3px 7px;border:1px solid #485159;border-radius:0;background:#35414b;color:#d6e0e8;font-size:12px;cursor:pointer}
+.setup-workspace-v1 .setup-object-error{font-size:12px;color:#f1aa94;margin:0}
+.setup-workspace-v1 .mine-plan-properties>.mine-plan-tools{position:sticky;bottom:0;z-index:2;background:#333c43;padding:6px 0;display:flex;align-items:center;gap:6px;border-top:1px solid #485159}
+.setup-workspace-v1 .mine-plan-properties>.mine-plan-tools>button{min-height:28px;height:28px;white-space:nowrap;padding:3px 8px;font-size:12px;border-radius:0}
+.setup-workspace-v1 .mine-plan-properties input[type=number]{font-variant-numeric:tabular-nums}
