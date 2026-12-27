@@ -25,6 +25,7 @@ import { Button, Modal, Panel, RecordSection } from './ui'
 import { RunForm } from './ScenarioSetup'
 import { RouteInspector } from './RouteInspector'
 import { cameraTooltip } from '../components/world/shortcutReference'
+import { sceneMatches } from './sceneSearch'
 
 type Props = {
   dock: DrillDock
@@ -60,6 +61,10 @@ function UnifiedDrillWorkspace(props: Props & {selector:ReactNode;custom:boolean
   const [inspector, setInspector] = useState(custom ? 'geometry' : 'safety')
   const [wallMode, setWallMode] = useState<WallMode>('full')
   const [treeOpen, setTreeOpen] = useState(true)
+  // Scene search and selection V1
+  const [searchOpen,setSearchOpen]=useState(false)
+  const [sceneQuery,setSceneQuery]=useState('')
+  const searching=sceneQuery.trim().length>0
   const [sectionItem, setSectionItem] = useState<SceneTreeItem | null>(null)
   const focusItem = (item: SceneTreeItem) => { setSectionItem(item); setInspector('geometry'); setRouteFocus({center:item.center,length:item.length}); setFrameRequest(n=>n+1) }
   const [entity, setEntity] = useState('trainee')
@@ -100,14 +105,14 @@ function UnifiedDrillWorkspace(props: Props & {selector:ReactNode;custom:boolean
     <Icon name={key === 'exercise' ? 'fact_check' : key === 'brief' ? 'file' : 'info'} />
     <span>{title}</span></button>
   const changeView = (next: MineView) => { if(custom && next==='firstPerson') return; setView(next); setCameraMode(isAxisView(next) ? 'pan' : 'orbit'); setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
-  const frame = () => { if(custom) setSectionItem(null); if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit'); } setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
+  const frame = () => { if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit'); } setRouteFocus(undefined); setCameraTarget(undefined); setFollow(false); setFrameRequest(value => value + 1) }
   const locateRoute = (id: string) => {
     const edge = EDGES.find(item => item.id === id)
     if (!edge) return
     const a = nodePoint(edge.from), b = nodePoint(edge.to)
     const center: [number, number, number] = [(a[0] + b[0]) / 2, 0.9, (a[2] + b[2]) / 2]
     const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
-    if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit'); } setSelectedRoute(id); setFollow(false); setCameraTarget(center); setRouteFocus({ center, length })
+    if (view === 'firstPerson') { setView('perspective'); setCameraMode('orbit'); } setSelectedRoute(id); setEntity('route'); setFollow(false); setCameraTarget(center); setRouteFocus({ center, length })
   }
   const frameSelected = () => {
     if(custom){if(sectionItem)focusItem(sectionItem);else frame();return}
@@ -122,6 +127,8 @@ function UnifiedDrillWorkspace(props: Props & {selector:ReactNode;custom:boolean
     setEntity(id)
     setRouteFocus(undefined)
     setFollow(false)
+    if (id === 'route') setSelectedRoute(current=>current??'route-a1')
+    else setSelectedRoute(null)
     if (id === 'route' || id === 'refuge') setInspector('routes')
     if (id === 'fan') setInspector('environment')
     if (id === 'trainee') { setCameraTarget([position[0], 0.9, position[2]]); setInspector('safety') }
@@ -137,20 +144,21 @@ function UnifiedDrillWorkspace(props: Props & {selector:ReactNode;custom:boolean
     </aside>
     <aside className="outliner-panel" id="drill-outliner" hidden={!dock.leftOpen}>
       <header className="editor-header"><span>{custom ? 'Shaft / tunnel' : 'Scenario'}</span><div className="sys-actions">
-        <Button tone="tool" icon="search" title={custom ? 'Frame section (Home)' : 'Find trainee'} onClick={custom ? frame : () => selectEntity('trainee')} />
+        <Button tone="tool" icon="search" title="Search scene objects" aria-label="Search scene objects" aria-expanded={searchOpen} aria-controls="drill-scene-search" className={searchOpen?'selected':''} onClick={()=>{setSearchOpen(v=>!v);setSceneQuery('')}} />
         <Button tone="tool" icon="more_vert" title={custom ? 'Section details' : 'Scenario details'} onClick={() => setDetails(true)} /></div></header>
+      {searchOpen && <div id="drill-scene-search" className="scene-search-field"><input autoFocus type="search" aria-label="Filter scene objects" placeholder="Search objects..." value={sceneQuery} onChange={e=>setSceneQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();setSceneQuery('');setSearchOpen(false)}}}/><button type="button" title="Clear search" aria-label="Clear search" onClick={()=>{setSceneQuery('');setSearchOpen(false)}}>×</button></div>}
       {custom ? <>
         <div className="scenario-name"><div><strong>{project?.name ?? 'Section unavailable'}</strong><span>{project ? project.tunnels.length+' tunnels · v'+project.version : 'Select another section'}</span></div></div>
-        {project && <SetupSceneTree key={project.id} mine={project} scenario={scenario} phase="idle" selected={sectionItem?.id??null} onSelect={focusItem} open={treeOpen} onToggle={()=>setTreeOpen(v=>!v)} />}
+        {project && <SetupSceneTree key={project.id} mine={project} scenario={scenario} phase="idle" selected={sectionItem?.id??null} onSelect={focusItem} open={treeOpen||searching} onToggle={()=>setTreeOpen(v=>!v)} query={sceneQuery} />}
       </> : <>
       <div className="scenario-name"><div className="scenario-glyph hazard-identity"><ScenarioGlyph hazard={scenario.hazard} size={25} /></div><div><strong>{scenario.title}</strong><span>{scenario.area}</span></div></div>
       <div className="tree-list">
         <button type="button" className="tree-row root" aria-expanded={sections.tree} onClick={() => toggle('tree')}><Icon name={sections.tree ? 'expand_more' : 'chevron_right'} /><Icon name="folder_open" />Training scene</button>
-        {sections.tree && [
+        {(sections.tree || searching) && [
           ['trainee', 'person', session?.participants.map(p => p.name).join(', ') || 'Trainee position'],
           ['loader', 'precision_manufacturing', 'Loader bay'], ['route', 'route', 'Route A'],
           ['refuge', 'meeting_room', 'Refuge Chamber 2'], ['fan', 'air', 'Ventilation district'],
-        ].map(([id, icon, name]) => <button key={id} className={'tree-row child ' + (entity === id ? 'selected' : '')} onClick={() => selectEntity(id)}><Icon name={icon} /><span>{name}</span></button>)}
+        ].filter(([, ,name])=>sceneMatches(sceneQuery,name,'Training scene')).map(([id, icon, name]) => <button key={id} className={'tree-row child ' + (entity === id ? 'selected' : '')} onClick={() => selectEntity(id)}><Icon name={icon} /><span>{name}</span></button>)}
       </div>
       <div className="panel-section compact-facts">{sectionHeading('exercise', 'Exercise')}{sections.exercise && <dl>
         <div><dt>Participants</dt><dd>{session?.participants.length ?? 0}</dd></div>
@@ -180,9 +188,9 @@ function UnifiedDrillWorkspace(props: Props & {selector:ReactNode;custom:boolean
           title={style[0].toUpperCase() + style.slice(1) + ' (no shortcut assigned)'} aria-pressed={prefs.viewStyle === style} className={prefs.viewStyle === style ? 'selected' : ''} onClick={() => props.onPreferences({ viewStyle: style })} />)}</div>
       </div></header>
       <div className="viewport-stage drill-world-grid" ref={viewportRef} data-mine-viewport tabIndex={0} aria-label="Drill 3D viewport">
-        {custom ? (compiled ? <CompiledMineScene mine={compiled} wallMode={wallMode} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={prefs.viewStyle} showGrid={prefs.showGrid} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels} selectedRouteId={sectionItem?.routeId} routeFocus={routeFocus}/> : <div className="unified-section-error" role="alert">{previewError || 'This section cannot be displayed.'}</div>) : <MineScene view={view} quality={quality} animateHazards={running} frameRequest={frameRequest} showGrid={prefs.showGrid} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
+        {custom ? (compiled ? <CompiledMineScene mine={compiled} wallMode={wallMode} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={prefs.viewStyle} showGrid={prefs.showGrid} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels} selectedRouteId={sectionItem?.routeId} selectedObjectId={sectionItem?.id} routeFocus={routeFocus}/> : <div className="unified-section-error" role="alert">{previewError || 'This section cannot be displayed.'}</div>) : <MineScene view={view} quality={quality} animateHazards={running} frameRequest={frameRequest} showGrid={prefs.showGrid} phase={phase} scenario={scenario.hazard} viewStyle={prefs.viewStyle} showRoutes={prefs.showRoutes} showLabels={prefs.showLabels}
           cameraMode={cameraMode} playerPosition={position} playerLabel={session?.participants[0]?.name}
-          trail={trail} waypoints={waypoints} onWaypoint={props.onMove} routeSegments={routes} selectedRouteId={inspector === 'routes' ? selectedRoute : null} routeFocus={routeFocus}
+          trail={trail} waypoints={waypoints} onWaypoint={props.onMove} routeSegments={routes} selectedRouteId={entity === 'route' ? selectedRoute ?? 'route-a1' : null} selectedObjectId={entity === 'trainee' ? 'trainee' : entity === 'route' ? undefined : 'equipment:'+entity} routeFocus={routeFocus}
           cameraTarget={follow ? [position[0], 0.9, position[2]] : cameraTarget} />}
         <div className="tool-rail viewport-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) =>
@@ -239,7 +247,7 @@ function UnifiedDrillWorkspace(props: Props & {selector:ReactNode;custom:boolean
             {inspector === 'environment' && <div className="sys-inspector-body"><h3>{HAZARDS[scenario.hazard]}</h3><dl className="sys-key-values"><div><dt>Area</dt><dd>{scenario.area}</dd></div><div><dt>Scenario</dt><dd>{scenario.code} · v{scenario.version}</dd></div>
               <div><dt>Route withdrawal</dt><dd>{scenario.routeLossSeconds}s</dd></div><div><dt>Alternate route</dt><dd>{scenario.alternateSeconds}s</dd></div><div><dt>Time limit</dt><dd>{duration(scenario.timeLimitSeconds * 1000)}</dd></div></dl><p className="sys-preserve">{scenario.instructorNotes || scenario.objectives}</p></div>}
             {inspector === 'routes' && <RouteInspector node={session.node} blockedIds={routes.filter(edge => edge.blocked).map(edge => edge.id)}
-              selected={selectedRoute} onSelect={setSelectedRoute} onLocate={locateRoute} />}
+              selected={selectedRoute} onSelect={id=>{setSelectedRoute(id);if(id)setEntity('route')}} onLocate={locateRoute} />}
             {inspector === 'observations' && <div className="sys-inspector-body"><h3>Instructor observations</h3><p className="sys-muted">Mark actions you directly observe. These entries do not award drill points.</p>
               {(Object.entries(OBSERVATION_NAMES) as [ObservationKey, string][]).map(([key, label]) => <label className="sys-check" key={key}><input type="checkbox" checked={session.observations[key] !== null} disabled={!running} onChange={e => props.onObservation(key, e.target.checked)} />
                 <span>{label}<small>{duration(session.observations[key])}</small></span></label>)}

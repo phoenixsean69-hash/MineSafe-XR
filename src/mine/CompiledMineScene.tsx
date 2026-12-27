@@ -11,11 +11,13 @@ import { isAxisView, isOrtho, type MineView } from '../components/world/viewMath
 import type { Vec3 } from './project'
 import type { CompiledMine } from './compiler'
 import { JoinedMine, type WallMode } from './JoinedMine'
+import { SelectionEdges, SELECTION_ORANGE } from '../components/world/SelectionEdges'
+import { TunnelSelection } from './TunnelSelection'
 
-type Props = { mine: CompiledMine; wallMode?: WallMode; view: MineView; quality: 'performance'|'detail'; cameraMode: CameraMode; frameRequest: number; viewStyle: ViewStyle; showGrid: boolean; showRoutes: boolean; showLabels: boolean; selectedRouteId?: string; routeFocus?: {center:Vec3;length:number} }
+type Props = { mine: CompiledMine; wallMode?: WallMode; view: MineView; quality: 'performance'|'detail'; cameraMode: CameraMode; frameRequest: number; viewStyle: ViewStyle; showGrid: boolean; showRoutes: boolean; showLabels: boolean; selectedRouteId?: string; selectedObjectId?: string; routeFocus?: {center:Vec3;length:number} }
 const target:Vec3=[0,0.9,1]
 const initialCamera = {position:[-11,11.2,14.6] as Vec3,fov:47,far:5000}
-function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,routeFocus}:Props){
+function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,selectedObjectId,routeFocus}:Props){
   const {controls,model,overviewFog}=useMineCamera(target,frameRequest,routeFocus,view)
   const wireframe=viewStyle==='wireframe'
   return <>
@@ -25,22 +27,23 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
     <ambientLight intensity={1.05}/><hemisphereLight args={['#becbd4','#3b3530',.55]}/><directionalLight position={[4,9,6]} intensity={viewStyle==='rendered'?2.1:1.65} castShadow={quality==='detail'}/>
     <group ref={model}>
       <JoinedMine mine={mine} viewStyle={viewStyle} wallMode={wallMode}/>
-      {mine.project.equipment.map(e=><group key={e.id}>
+      {selectedObjectId?.startsWith('tunnel:') && <TunnelSelection mine={mine} id={selectedObjectId.slice(7)}/>}
+      {mine.project.equipment.map(e=><SelectionEdges key={e.id} active={selectedObjectId==='equipment:'+e.id} revision={viewStyle}>
         {e.kind==='loader'&&<Loader position={e.position} viewStyle={viewStyle}/>}
         {e.kind==='refuge'&&<Refuge position={e.position} viewStyle={viewStyle} label="REFUGE"/>}
         {e.kind==='lamp'&&<Lamp position={e.position}/>}
         {e.kind==='duct'&&<VentDuct start={e.position} length={e.length!} axis={e.axis}/>}
         {e.kind==='fan'&&<group position={[e.position[0],e.position[1]-1.2,e.position[2]+4.8]}><VentilationHazard active={false} labels={false} animate={false}/></group>}
-      </group>)}
-      {mine.project.waypoints.map(n=><group key={n.id} position={n.position}>
+      </SelectionEdges>)}
+      {mine.project.waypoints.map(n=><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle}><group position={n.position}>
         <mesh position={[0,.15,0]}><cylinderGeometry args={[.13,.13,.12,12]}/><meshBasicMaterial color="#8db9dc" wireframe={wireframe}/></mesh>
         {showLabels&&<Html position={[0,.5,0]} center><span className="sys-world-label">{n.name}</span></Html>}
-      </group>)}
-      {mine.routes.filter(e=>showRoutes||e.id===selectedRouteId).map(e=><Line key={e.id} points={[e.from,e.to].map(p=>[p[0],p[1]+.27,p[2]] as Vec3)} color={e.id===selectedRouteId?'#dcebf5':e.route==='alternate'?'#8db9dc':'#d4b75f'} lineWidth={e.id===selectedRouteId?5:2}/>)}
-      {mine.project.hazards.map(h=><group key={h.id} position={h.position}>
+      </group></SelectionEdges>)}
+      {mine.routes.filter(e=>showRoutes||e.id===selectedRouteId).map(e=><Line key={e.id} points={[e.from,e.to].map(p=>[p[0],p[1]+.27,p[2]] as Vec3)} color={e.id===selectedRouteId?SELECTION_ORANGE:e.route==='alternate'?'#8db9dc':'#d4b75f'} lineWidth={e.id===selectedRouteId?5:2}/>)}
+      {mine.project.hazards.map(h=><SelectionEdges key={h.id} active={selectedObjectId==='hazard:'+h.id} revision={viewStyle}><group position={h.position}>
         <mesh><octahedronGeometry args={[.23]}/><meshBasicMaterial color="#e69537" wireframe/></mesh>
         {showLabels&&<Html position={[0,.55,0]} center><span className="sys-world-label">{h.name} (placement)</span></Html>}
-      </group>)}
+      </group></SelectionEdges>)}
     </group>
     {showGrid&&<gridHelper args={[mine.grid.size,mine.grid.divisions,'#637787','#44545f']} position={mine.grid.center}><lineBasicMaterial vertexColors fog={false} toneMapped={false} depthWrite={false}/></gridHelper>}
     <OrbitControls ref={controls} makeDefault enableRotate={view !== 'firstPerson'} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isAxisView(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}} minDistance={6.5} maxDistance={3000} maxPolarAngle={Math.PI-.001}/>

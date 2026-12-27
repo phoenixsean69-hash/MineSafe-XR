@@ -4,6 +4,7 @@ import { serializeMineProject, type MineProject } from '../mine/project'
 import { tunnelLength, tunnelBend } from '../mine/compiler'
 import type { Point, Scenario } from './types'
 import type { DrillPhase } from '../types'
+import { sceneMatches } from './sceneSearch'
 
 export type SceneTreeItem = { id: string; name: string; center: Point; length: number; routeId?: string }
 type Group = { title: string; items: SceneTreeItem[] }
@@ -11,8 +12,8 @@ function Chevron({ open }: { open: boolean }) {
   return <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={open ? 'M3 6l5 5 5-5' : 'M6 3l5 5-5 5'} /></svg>
 }
 
-export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onToggle, mine }: {
-  mine?: MineProject; scenario: Scenario; phase: DrillPhase; selected: string | null; onSelect: (item: SceneTreeItem) => void; open: boolean; onToggle: () => void
+export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onToggle, mine, query = '' }: {
+  query?: string; mine?: MineProject; scenario: Scenario; phase: DrillPhase; selected: string | null; onSelect: (item: SceneTreeItem) => void; open: boolean; onToggle: () => void
 }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ Tunnels: true, Equipment: true })
   // M03 project-driven inspection
@@ -33,6 +34,8 @@ export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onTo
     }) },
     { title: 'Hazards', items: project.hazards.filter(h=>mine || h.kind===scenario.hazard).map(h=>at('hazard:'+h.id,h.name+(phase==='idle'?' (location)':''),h.position,h.focusSize)) },
   ]
+  const searching=query.trim().length>0
+  const visibleGroups=searching ? groups.map(group=>({...group,items:group.items.filter(item=>sceneMatches(query,item.name,group.title))})).filter(group=>group.items.length>0) : groups
   const exportProject = () => {
     const url = URL.createObjectURL(new Blob([serializeMineProject(project)], {type:'application/json'}))
     const link = document.createElement('a')
@@ -44,9 +47,10 @@ export function SetupSceneTree({ scenario, phase, selected, onSelect, open, onTo
     <button type="button" className="setup-tree-title" aria-expanded={open} aria-controls="setup-scene-tree-body" onClick={onToggle}><span>Scene tree</span><Chevron open={open} /></button>
     <div id="setup-scene-tree-body" className="setup-tree-scroll" hidden={!open}>
       <button type="button" className="setup-tree-item" onClick={exportProject}>Export section JSON</button>
-      {groups.map(group => <section key={group.title} className="setup-tree-group">
-        <button type="button" className="setup-tree-group-heading" aria-expanded={!!expanded[group.title]} onClick={() => setExpanded(old => ({ ...old, [group.title]: !old[group.title] }))}><Chevron open={!!expanded[group.title]} /><span>{group.title}</span><small>{group.items.length}</small></button>
-        {expanded[group.title] && group.items.map(item => <button type="button" key={item.id} className={'setup-tree-item' + (selected === item.id ? ' selected' : '')} aria-pressed={selected === item.id} title={'Focus ' + item.name} onClick={() => onSelect(item)}>{item.name}</button>)}
+      {searching && !visibleGroups.length && <p className="scene-search-empty">No matching objects.</p>}
+      {visibleGroups.map(group => <section key={group.title} className="setup-tree-group">
+        <button type="button" className="setup-tree-group-heading" aria-expanded={searching||!!expanded[group.title]} onClick={() => setExpanded(old => ({ ...old, [group.title]: !old[group.title] }))}><Chevron open={searching||!!expanded[group.title]} /><span>{group.title}</span><small>{group.items.length}</small></button>
+        {(searching||expanded[group.title]) && group.items.map(item => <button type="button" key={item.id} className={'setup-tree-item' + (selected === item.id ? ' selected' : '')} aria-pressed={selected === item.id} title={'Focus ' + item.name} onClick={() => onSelect(item)}>{item.name}</button>)}
       </section>)}
     </div>
   </section>

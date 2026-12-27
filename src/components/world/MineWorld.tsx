@@ -10,6 +10,7 @@ import { TUNNELS } from './layout'
 import { useMineCamera } from './useMineCamera'
 import { isAxisView, isOrtho } from './viewMath'
 import { FirstPerson } from './FirstPerson'
+import { SelectionEdges, SELECTION_ORANGE } from './SelectionEdges'
 
 export function MineWorld({
   phase,
@@ -26,6 +27,7 @@ export function MineWorld({
   cameraTarget = [0, 0.9, 1],
   routeSegments,
   selectedRouteId,
+  selectedObjectId,
   routeFocus,
   frameRequest,
   showGrid = false,
@@ -51,20 +53,20 @@ export function MineWorld({
       <hemisphereLight args={['#becbd4', '#3b3530', 0.55]} />
 
       <group ref={model}>
-      {TUNNELS.map(({ id, ...tunnel }) => <TunnelSection key={id} {...tunnel} viewStyle={viewStyle} immersive={view === 'firstPerson'} />)}
+      {TUNNELS.map(({ id, ...tunnel }) => <SelectionEdges key={id} active={selectedObjectId==='tunnel:'+id} revision={viewStyle+view}><TunnelSection {...tunnel} viewStyle={viewStyle} immersive={view === 'firstPerson'} /></SelectionEdges>)}
 
-      <VentDuct start={[-1.3, 2.55, 3.45]} length={9.8} axis="x" />
-      <VentDuct start={[0.65, 2.52, -1]} length={5.6} axis="z" />
+      <SelectionEdges active={selectedObjectId==='equipment:duct-main'} revision={viewStyle}><VentDuct start={[-1.3, 2.55, 3.45]} length={9.8} axis="x" /></SelectionEdges>
+      <SelectionEdges active={selectedObjectId==='equipment:duct-crosscut'} revision={viewStyle}><VentDuct start={[0.65, 2.52, -1]} length={5.6} axis="z" /></SelectionEdges>
 
-      {[-6, -3.5, -1, 1.5, 4].map((x) => <Lamp key={x} position={[x, 2.82, 3.55]} />)}
-      {[-3.5, -1.2, 1.0].map((z) => <Lamp key={`z-${z}`} position={[0.55, 2.82, z]} />)}
+      {[-6, -3.5, -1, 1.5, 4].map((x,i) => <SelectionEdges key={x} active={selectedObjectId==='equipment:lamp-main-'+i}><Lamp position={[x, 2.82, 3.55]} /></SelectionEdges>)}
+      {[-3.5, -1.2, 1.0].map((z,i) => <SelectionEdges key={`z-${z}`} active={selectedObjectId==='equipment:lamp-cross-'+i}><Lamp position={[0.55, 2.82, z]} /></SelectionEdges>)}
 
       <mesh position={[-0.1, 2.72, 3.72]}>
         <boxGeometry args={[11.5, 0.05, 0.06]} />
         <meshStandardMaterial color="#3b464e" metalness={0.45} roughness={0.5} />
       </mesh>
 
-      {view !== 'firstPerson' && <Worker position={playerPosition} viewStyle={viewStyle} />}
+      {view !== 'firstPerson' && <SelectionEdges active={selectedObjectId==='trainee'} revision={viewStyle}><Worker position={playerPosition} viewStyle={viewStyle} /></SelectionEdges>}
       {view !== 'firstPerson' && playerLabel && showLabels && <Html position={[playerPosition[0], 2.2, playerPosition[2]]} center><span className="sys-world-label">{playerLabel}</span></Html>}
       {trail.length > 1 && <Line points={trail.map(p => [p[0], p[1] + 0.3, p[2]])} color="#79b8e8" lineWidth={3} />}
       {waypoints.map(point => <group key={point.id} position={point.position}>
@@ -75,16 +77,16 @@ export function MineWorld({
         {showLabels && <Html position={[0, 0.65, 0]} center><button className={'sys-world-waypoint ' + (point.blocked ? 'blocked' : '')}
           onClick={event => { event.stopPropagation(); onWaypoint?.(point.id) }}>{point.name}</button></Html>}
       </group>)}
-      <Loader position={[2.7, 0, 4]} viewStyle={viewStyle} />
-      <Refuge position={[5.4, 1.12, -5]} viewStyle={viewStyle} />
+      <SelectionEdges active={selectedObjectId==='equipment:loader'} revision={viewStyle}><Loader position={[2.7, 0, 4]} viewStyle={viewStyle} /></SelectionEdges>
+      <SelectionEdges active={selectedObjectId==='equipment:refuge'} revision={viewStyle}><Refuge position={[5.4, 1.12, -5]} viewStyle={viewStyle} /></SelectionEdges>
 
       <Rock position={[-4.9, 0.22, 2.5]} scale={0.55} />
       <Rock position={[-3.8, 0.15, 5.45]} scale={0.42} />
       <Rock position={[1.6, 0.16, -2.5]} scale={0.48} />
 
-      <FireHazard active={scenario === 'fire' && incidentActive} labels={showLabels} animate={animateHazards} />
-      <RockfallHazard active={scenario === 'rockfall' && incidentActive} labels={showLabels} />
-      <VentilationHazard active={scenario === 'ventilation' && incidentActive} labels={showLabels} animate={animateHazards} />
+      <SelectionEdges active={selectedObjectId==='hazard:fire'} revision={phase}><FireHazard active={scenario === 'fire' && incidentActive} labels={showLabels} animate={animateHazards} /></SelectionEdges>
+      <SelectionEdges active={selectedObjectId==='hazard:rockfall'} revision={phase}><RockfallHazard active={scenario === 'rockfall' && incidentActive} labels={showLabels} /></SelectionEdges>
+      <SelectionEdges active={selectedObjectId==='equipment:fan'||selectedObjectId==='hazard:ventilation'} revision={phase+viewStyle}><VentilationHazard active={scenario === 'ventilation' && incidentActive} labels={showLabels} animate={animateHazards} /></SelectionEdges>
 
       {showRoutes && routeSegments?.filter(segment => !segment.alternate || safeRouteVisible).map(segment => (
         <group key={segment.id}>
@@ -139,9 +141,9 @@ export function MineWorld({
       {/* Explicit instructor selection is independent of the normal route guidance layer. */}
       {selectedSegment && <group>
         <Line points={[selectedSegment.from, selectedSegment.to].map(point => [point[0], 0.34, point[2]] as [number, number, number])}
-          color={selectedSegment.blocked ? '#ef947e' : '#8db9dc'} lineWidth={5} dashed={selectedSegment.blocked} dashScale={0.7} />
+          color={SELECTION_ORANGE} lineWidth={5} dashed={selectedSegment.blocked} dashScale={0.7} />
         {[selectedSegment.from, selectedSegment.to].map((point, index) => <mesh key={index} position={[point[0], 0.38, point[2]]}>
-          <sphereGeometry args={[0.11, 12, 8]} /><meshBasicMaterial color="#8db9dc" />
+          <sphereGeometry args={[0.11, 12, 8]} /><meshBasicMaterial color={SELECTION_ORANGE} />
         </mesh>)}
       </group>}
 
