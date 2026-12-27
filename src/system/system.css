@@ -1177,3 +1177,48 @@
 .setup-workspace-v1 .scene-gizmo-divider{width:1px;height:20px;flex:0 0 1px;background:#485159;margin:0 5px}
 .setup-workspace-v1 .scene-gizmo-toolbar label{display:flex;align-items:center;gap:4px;padding:0 4px;color:#d6e0e8}
 .setup-workspace-v1 .scene-gizmo-hint{padding:0 6px;color:#a9b8c3}
+
+/* M07: text action, not an icon-sized header button. */
+.setup-workspace-v1 .editor-header button.scene-edit-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 110px;
+  max-width: none;
+  height: 26px;
+  min-height: 26px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  gap: 6px;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.setup-workspace-v1 .editor-header button.scene-edit-toggle.is-active {
+  min-width: 135px;
+}
+.setup-workspace-v1 .editor-header button.scene-edit-toggle > svg {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+}
+.setup-workspace-v1 .sys-preview > .editor-header:not(.setup-viewport-header) {
+  min-width: 0;
+}
+.setup-workspace-v1 .sys-preview > .editor-header:not(.setup-viewport-header) > .scene-edit-toggle {
+  order: -1;
+}
+.setup-workspace-v1 .sys-preview > .editor-header:not(.setup-viewport-header) > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setup-workspace-v1 .sys-preview > .editor-header:not(.setup-viewport-header) > span:first-child {
+  flex: 1 1 auto;
+}
+.setup-workspace-v1 .sys-preview > .editor-header:not(.setup-viewport-header) > span:nth-child(2) {
+  flex: 0 1 auto;
+  max-width: 35%;
+}
