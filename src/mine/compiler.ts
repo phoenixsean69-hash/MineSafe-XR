@@ -10,7 +10,7 @@ function check(ok: unknown, message:string): asserts ok { if(!ok) throw new Erro
 export function compileTunnel(t: Tunnel): CompiledTunnel {
   const dx=t.to[0]-t.from[0], dz=t.to[2]-t.from[2], length=Math.hypot(dx,dz)
   check(Math.abs(t.to[1]-t.from[1])<EPS, 'Sloped tunnels are not supported in M03: '+t.name)
-  check(length>=0.5 && length<=160 && t.width>=1 && t.width<=20 && t.height>=1.5 && t.height<=12, 'Tunnel dimensions outside M03 preview limits: '+t.name)
+  check(Number.isFinite(length) && length>=0.5 && t.width>=1 && t.width<=20 && t.height>=1.5 && t.height<=12, 'Tunnel dimensions outside M03 preview limits: '+t.name)
   const along = Math.abs(dx)<EPS ? 'z' : 'x'
   // Preserve legacy world-axis opening conventions for axis-aligned passages.
   const yaw = Math.abs(dx)<EPS || Math.abs(dz)<EPS ? 0 : -Math.atan2(dz,dx)
@@ -41,7 +41,6 @@ export function compileMine(input: unknown): CompiledMine {
   check(project.tunnels.length>0 && project.tunnels.length<=48,'Use 1–48 tunnels in an M03 preview.')
   check(project.equipment.length<=64 && project.hazards.length<=32 && project.waypoints.length<=200 && project.connections.length<=300,'Project exceeds M03 preview object limits.')
   const tunnels=project.tunnels.map(compileTunnel)
-  check(project.tunnels.reduce((n,t)=>n+tunnelLength(t),0)<=600,'Total tunnel length exceeds the M03 preview budget (600 units).')
   const joined=joinGeometry(project)
   const nodes=new Map(project.waypoints.map(n=>[n.id,n.position]))
   for(const n of project.waypoints)check(Math.abs(n.position[1]-project.levels[0].elevation)<EPS && pointOnJoinedFloor(joined.footprints,xy(n.position)),'Waypoint outside the tunnel floor: '+n.name)
@@ -52,9 +51,8 @@ export function compileMine(input: unknown): CompiledMine {
   for(const e of [...project.equipment,...project.hazards]) points.push(e.position)
   const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minZ=Math.min(...points.map(p=>p[2])),maxZ=Math.max(...points.map(p=>p[2]))
   const size=Math.max(20,Math.ceil((Math.max(maxX-minX,maxZ-minZ)+8)/10)*10)
-  check(size<=700,'Project extent exceeds M03 preview budget (700 units).')
   const y=project.levels[0].elevation
-  check(points.every(p=>Math.abs(p[0])<=10000&&Math.abs(p[2])<=10000&&Math.abs(p[1]-y)<=100),'Coordinates outside M03 preview bounds.')
+  check(points.every(p=>Math.abs(p[1]-y)<=100),'Object elevation outside preview bounds.')
   return {project,tunnels,routes,joined,grid:{center:[(minX+maxX)/2,y-.76,(minZ+maxZ)/2],size,divisions:Math.min(100,Math.round(size))}}
 }
 
@@ -78,8 +76,8 @@ export function tunnelPath(t:Tunnel):PlanXY[]{
   check(mag(ab)>=.5&&mag(ac)>=.25&&mag(cb)>=.25,'Curve endpoints and control must be distinct: '+t.name)
   // Require a forward-moving, non-cusped curve. Tighter bends can be drawn as multiple curves.
   check(dot(ac,ab)>EPS&&dot(cb,ab)>EPS,'Curve control must lie forward between the two ends: '+t.name)
-  const count=Math.max(4,Math.ceil(Math.sqrt(mag(add(sub(a,mul(c,2)),b))/.04)))
-  check(count<=32,'Curve exceeds preview tessellation budget: '+t.name)
+  // Adapt curve sampling to the topology budget instead of rejecting large curves.
+  const count=Math.min(32,Math.max(4,Math.ceil(Math.sqrt(mag(add(sub(a,mul(c,2)),b))/.04))))
   const path=Array.from({length:count+1},(_,i)=>{const u=i/count;return lerp(lerp(a,c,u),lerp(c,b,u),u)})
   for(let i=0;i<path.length-1;i++)check(mag(sub(path[i+1],path[i]))>=.02,'Curve is too tight: '+t.name)
   return path
@@ -90,8 +88,7 @@ export function tunnelBend(t:Tunnel):PlanXY|null{return t.control?lerp(lerp(xy(t
 export function planPath(t:Tunnel){const a=xy(t.from),b=xy(t.to);return `M ${a.join(' ')} ${t.control?'Q '+xy(t.control).join(' '):'L'} ${b.join(' ')}`}
 export function validateTunnelShape(t:Tunnel){
   compileTunnel(t)
-  const path=tunnelPath(t),len=tunnelLength(t)
-  check(len<=160,'Curve length exceeds 160 units: '+t.name)
+  const path=tunnelPath(t)
   // Reject a bend whose inside offset would fold over itself.
   if(t.control){const a=xy(t.from),b=xy(t.to),c=xy(t.control),v=sub(c,a),w=sub(add(a,b),mul(c,2));const k=dot(w,w);const q=k>EPS?Math.max(0,Math.min(1,-dot(v,w)/k)):0;const speed=mag(add(v,mul(w,q)));const curvature=Math.abs(cross(v,w))/(2*speed**3);check(Number.isFinite(curvature)&&curvature*t.width/2<.95,'Bend too tight for tunnel width: '+t.name)}
   return path

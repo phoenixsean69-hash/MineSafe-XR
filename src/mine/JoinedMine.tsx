@@ -12,9 +12,9 @@ import type { Vec3, Tunnel } from './project'
 
 const distance=(a:PlanXY,b:PlanXY)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 function distanceToEdge(p:PlanXY,e:Boundary){const dx=e.b[0]-e.a[0],dz=e.b[1]-e.a[1],v=Math.max(0,Math.min(1,((p[0]-e.a[0])*dx+(p[1]-e.a[1])*dz)/(dx*dx+dz*dz)));return distance(p,[e.a[0]+v*dx,e.a[1]+v*dz])}
-function supports(t:Tunnel,walls:Boundary[]){
+function supports(t:Tunnel,walls:Boundary[],step:number){
   const p=tunnelPath(t),result:{position:Vec3;yaw:number}[]=[];let at=.8,travel=0
-  for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],length=distance(a,b),dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;while(at<=travel+length){const x=a[0]+dx*(at-travel),z=a[1]+dz*(at-travel),h=t.width/2;const feet:PlanXY[]=[[x-dz*h,z+dx*h],[x+dz*h,z-dx*h]];if(feet.every(f=>walls.some(e=>distanceToEdge(f,e)<.18)))result.push({position:[x,t.from[1],z],yaw:Math.PI/2-Math.atan2(dz,dx)});at+=2.2}travel+=length}
+  for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],length=distance(a,b),dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;while(at<=travel+length){const x=a[0]+dx*(at-travel),z=a[1]+dz*(at-travel),h=t.width/2;const feet:PlanXY[]=[[x-dz*h,z+dx*h],[x+dz*h,z-dx*h]];if(feet.every(f=>walls.some(e=>distanceToEdge(f,e)<.18)))result.push({position:[x,t.from[1],z],yaw:Math.PI/2-Math.atan2(dz,dx)});at+=step}travel+=length}
   return result
 }
 export type WallMode = 'full' | 'cutaway'
@@ -24,7 +24,13 @@ export function JoinedMine({mine,viewStyle,wallMode='full',quality='performance'
   const y=mine.project.levels[0].elevation,wireframe=viewStyle==='wireframe'
   // M07B stable transform release
   const walls=useMemo(()=>mine.joined.walls.filter(e=>distance(e.a,e.b)>1e-6),[mine.joined.walls])
-  const arches=useMemo(()=>mine.project.tunnels.flatMap(t=>supports(t,mine.joined.walls).map((s,i)=>({...s,id:t.id+':'+i,t}))),[mine.project.tunnels,mine.joined.walls])
+  // The arches are visual support previews, not a surveyed structural design.
+  // Keep generated support draw calls bounded as the mine grows.
+  const arches=useMemo(()=>{
+    const total=mine.project.tunnels.reduce((sum,t)=>{const p=tunnelPath(t);return sum+p.slice(1).reduce((n,b,i)=>n+distance(p[i],b),0)},0)
+    const step=Math.max(2.2,total/480)
+    return mine.project.tunnels.flatMap(t=>supports(t,mine.joined.walls,step).map((s,i)=>({...s,id:t.id+':'+i,t})))
+  },[mine.project.tunnels,mine.joined.walls])
   const paths=useMemo(()=>mine.project.tunnels.map(t=>({id:t.id,path:tunnelPath(t)})),[mine.project.tunnels])
   const selected=mine.project.tunnels.find(t=>t.id===selectedTunnelId)
   const selectionRanges=useMemo(()=>{

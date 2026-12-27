@@ -25,7 +25,7 @@ type Props = { mine: CompiledMine; replay?:ReplayOverlay; wallMode?: WallMode; v
 const target:Vec3=[0,0.9,1]
 const initialCamera = {position:[-11,11.2,14.6] as Vec3,fov:47,far:5000}
 function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,selectedObjectId,onObjectSelect,routeFocus,gizmo,replay}:Props){
-  const {controls,model,overviewFog}=useMineCamera(target,frameRequest,routeFocus,view)
+  const {controls,model}=useMineCamera(target,frameRequest,routeFocus,view,true)
   const wireframe=viewStyle==='wireframe'
   const incidentActive=!!replay&&replay.phase!=='idle'
   const replayHazard=replay?mine.project.hazards.find(h=>h.kind===replay.hazard):undefined
@@ -49,7 +49,6 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
   return <>
     {isOrtho(view)&&<OrthographicCamera makeDefault near={.1} far={5000} position={[0,25,15]}/>}
     <color attach="background" args={['#0b0d0e']}/>
-    <fog ref={overviewFog} attach="fog" args={['#0b0d0e',20,48]}/>
     <ambientLight intensity={1.05}/><hemisphereLight args={['#becbd4','#3b3530',.55]}/><directionalLight position={[4,9,6]} intensity={viewStyle==='rendered'?2.1:1.65} castShadow={quality==='detail'}/>
     <EquipmentFinish viewStyle={viewStyle} detail={quality==='detail'}><group ref={model}>
       <JoinedMine mine={mine} viewStyle={viewStyle} wallMode={wallMode} quality={quality} selectedTunnelId={selectedObjectId?.startsWith('tunnel:')?selectedObjectId.slice(7):undefined} onPick={onObjectSelect?id=>onObjectSelect('tunnel:'+id):undefined}/>
@@ -81,7 +80,7 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
       </>}
     </group></EquipmentFinish>
     {showGrid&&<gridHelper args={[mine.grid.size,mine.grid.divisions,'#637787','#44545f']} position={mine.grid.center}><lineBasicMaterial vertexColors fog={false} toneMapped={false} depthWrite={false}/></gridHelper>}
-    <OrbitControls ref={controls} makeDefault enableDamping={!gizmo} enableRotate={view !== 'firstPerson'} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isAxisView(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}} minDistance={6.5} maxDistance={3000} maxPolarAngle={Math.PI-.001}/>
+    <OrbitControls ref={controls} makeDefault enableDamping={!gizmo} enableRotate={view !== 'firstPerson'} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isAxisView(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}} minDistance={.15} maxDistance={Infinity} minZoom={1e-9} maxZoom={1e6} maxPolarAngle={Math.PI-.001}/>
   </>
 }
 function TunnelGhost({mine,config}:{mine:CompiledMine;config:GizmoConfig}){

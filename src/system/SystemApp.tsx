@@ -35,6 +35,7 @@ export default function SystemApp() {
   const { data, update } = store
   const [page, setPage] = useState<Page>('Scenario Library')
   const [sectionId,setSectionId]=useState('')
+  const [debriefSectionId,setDebriefSectionId]=useState('')
   const [startupOpen, setStartupOpen] = useState(initialStartupOpen)
   const closeStartup = () => { persistStartupDismissal(); setStartupOpen(false) }
   const previousSession = useRef<{ id: string; status: TrainingSession['status'] } | null>(null)
@@ -54,6 +55,7 @@ export default function SystemApp() {
   const initialized = useRef(false)
   const active = data?.sessions.find(session => session.id === data.activeSessionId) ?? null
   const sectionInspection=page==='Drill' && !!sectionId && canInspectSections(active)
+  const inspectionContext=sectionInspection||(page==='Debrief'&&!!debriefSectionId)
   useEffect(()=>{setSectionId('')},[active?.id])
   const selected = data?.scenarios.find(s => s.id === scenarioId) ?? data?.scenarios.find(s => s.status === 'ready') ?? data?.scenarios[0]
 
@@ -114,8 +116,9 @@ export default function SystemApp() {
   const saveScenario = (scenario: Scenario) => update(current => ({ ...current, scenarios: current.scenarios.some(s => s.id === scenario.id)
     ? current.scenarios.map(s => s.id === scenario.id ? scenario : s) : [...current.scenarios, scenario] }))
   const editScenario = (scenario: Scenario) => guard(() => { setScenarioId(scenario.id); commitNavigation('Scenario Setup') })
-  const prepareDialog = (scenario: Scenario) => guard(() => { if(sectionInspection){notify('Return to the training section to prepare an assessed drill.');return} if (active?.status === 'running') changeActive(s => pauseTraining(s)); setRunScenario(scenario) })
+  const prepareDialog = (scenario: Scenario) => guard(() => { if(inspectionContext){notify('Return to the training section to prepare an assessed drill.');return} if (active?.status === 'running') changeActive(s => pauseTraining(s)); setRunScenario(scenario) })
   const prepare = (scenario: Scenario, participants: Participant[], instructor: string, automatic: boolean, start: boolean) => {
+    setDebriefSectionId('')
     let session = newTraining(scenario, participants, instructor, automatic)
     // Capture the actual shared training layout, not the selected inspection section.
     try { const layoutSnapshot=baselineMine(); resolveReplayLayout({layoutSnapshot}); session={...session,layoutSnapshot} }
@@ -131,6 +134,7 @@ export default function SystemApp() {
     notify(start ? 'Drill started' : 'Drill ready')
   }
   const openSession = (session: TrainingSession) => {
+    setDebriefSectionId('')
     update(current => {
       const next = pausedData(current)
       return { ...next, activeSessionId: session.id }
@@ -219,15 +223,15 @@ export default function SystemApp() {
         <button aria-expanded={menu === name} className={menu === name ? 'active' : ''} onClick={() => setMenu(menu === name ? null : name)}>{name}</button>
         {menu === name && <div className="app-dropdown">{menuActions[name].map(item => <button key={item.label} disabled={item.disabled} onClick={() => { setMenu(null); item.action() }}>{item.label}</button>)}</div>}
       </div>)}</nav>
-      <label className="header-v2-scenario" title={sectionInspection ? 'No scenario assigned to this section' : headerScenario.title + ' / ' + headerScenario.code + ' / ' + headerScenario.area}>
+      <label className="header-v2-scenario" title={inspectionContext ? 'No scenario assigned to this section' : headerScenario.title + ' / ' + headerScenario.code + ' / ' + headerScenario.area}>
         <HardHat aria-hidden="true" /><span>Scenario:</span>
-        <select aria-label="Select scenario to configure" disabled={sectionInspection} value={sectionInspection?'':headerScenario.id} onChange={event => {
+        <select aria-label="Select scenario to configure" disabled={inspectionContext} value={inspectionContext?'':headerScenario.id} onChange={event => {
           const next = data.scenarios.find(s => s.id === event.target.value)
           if (next) editScenario(next)
         }}>
           {!headerScenarios.some(s => s.id === headerScenario.id) && <option value={headerScenario.id}>{headerScenario.title}</option>}
           {headerScenarios.map(s => <option key={s.id} value={s.id}>{s.id === headerScenario.id ? headerScenario.title : s.title}</option>)}
-        {sectionInspection && <option value="">No scenario assigned</option>}</select><ChevronDown aria-hidden="true" />
+        {inspectionContext && <option value="">No scenario assigned</option>}</select><ChevronDown aria-hidden="true" />
       </label>
       <HeaderUtilities data={data} page={page} timelineExpanded={timelineExpanded}
         onNavigate={navigate} onPreferences={preferences} onScenario={editScenario}
@@ -268,7 +272,7 @@ export default function SystemApp() {
             kind: 'control', title: automatic ? 'Timed events enabled' : 'Manual events enabled', detail: 'Event control mode changed by the instructor.', actor: s.instructor, success: null }] }
         })} onNewDrill={() => prepareDialog({ ...(active?.scenario ?? selected), status: 'ready' })} />}
       {page === 'Scenario Setup' && <ScenarioSetup scenario={selected} data={data} onSave={saveScenario} onSelect={setScenarioId} onPrepare={prepare} onAddTrainee={addParticipant} notify={notify} onDirty={setEditorDirty} />}
-      {page === 'Debrief' && <Debrief session={active} data={data} onNotes={notes => { changeActive(s => ({ ...s, notes })); notify('Debrief notes saved') }}
+      {page === 'Debrief' && <Debrief sectionId={debriefSectionId} onSectionChange={setDebriefSectionId} session={active} data={data} onNotes={notes => { changeActive(s => ({ ...s, notes })); notify('Debrief notes saved') }}
         onFollowUp={() => {
           if (!active?.notes.trim()) return
           const scenario = { ...copy(active.scenario), id: uid('scenario'), code: makeScenario(active.scenario.hazard).code,
@@ -291,9 +295,9 @@ export default function SystemApp() {
     </section>
     {page === 'Drill' && <SystemTimeline session={sectionInspection?null:active} page={page} now={now} onStartPause={startPause} onNext={() => changeActive(s => nextPhase(s))}
       expanded={timelineExpanded} onToggleExpanded={dock.toggleExpanded} dock={dock} onEnd={requestEnd} onReview={() => navigate('Debrief')} />}
-    <footer className="status-bar"><div>{page === 'Drill' ? <TimelineGlyph name="training" /> : <Icon name="info" />}{sectionInspection?'Shaft / tunnel inspection · No active simulation':'Simulated hazards · Trainee inputs & instructor observations'}</div><div className="status-right">
+    <footer className="status-bar"><div>{page === 'Drill' ? <TimelineGlyph name="training" /> : <Icon name="info" />}{inspectionContext?'Shaft / tunnel inspection · No active simulation':'Simulated hazards · Trainee inputs & instructor observations'}</div><div className="status-right">
       <span className={(store.error ? 'value-danger ' : '') + (page === 'Drill' ? 'timeline-save-status' : '')}>{page === 'Drill' && <TimelineGlyph name="save" />}{store.error ? 'Unsaved changes' : store.saving ? 'Saving...' : 'Saved on this device'}</span>
-      {sectionInspection?<span>Inspection only</span>:<><span>{status}</span><span className="header-v1-context" title={(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}>{(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).code} · {(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}</span>
+      {inspectionContext?<span>Inspection only</span>:<><span>{status}</span><span className="header-v1-context" title={(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}>{(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).code} · {(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}</span>
       <span>{active?.participants.map(p => p.name).join(', ') || data.preferences.organisation || 'Local workspace'}</span><span>{duration(active ? activeTime(active, now) : 0)}</span></>}</div></footer>
     {message && <div className="app-toast" role="status">{message.text}</div>}
     {leaveDialog && <Modal title="Leave unsaved scenario edits?" onClose={() => { pendingNavigation.current = null; setLeaveDialog(false) }}>

@@ -1,5 +1,5 @@
 import { reviseMine, validateMineProject, type MineProject, type Tunnel, type Vec3 } from './project'
-import { validateTunnelShape, tunnelLength, tunnelPath, curveControl, mineFootprints } from './compiler'
+import { validateTunnelShape, tunnelPath, curveControl, mineFootprints } from './compiler'
 export type PlanPoint = [number, number]
 export type MineHistory = { past: MineProject[]; present: MineProject; future: MineProject[] }
 export function emptyMine(id: string): MineProject {
@@ -9,8 +9,7 @@ export function validateEditorProject(project: MineProject): MineProject {
   const p=validateMineProject(project)
   if(p.levels.length!==1||p.shafts.length)throw Error('Mine editor supports one horizontal level only.')
   if(p.tunnels.length>48)throw Error('Maximum 48 tunnels in this editor.')
-  const total=p.tunnels.reduce((sum,t)=>{validateTunnelShape(t);return sum+tunnelLength(t)},0)
-  if(total>600)throw Error('Maximum total tunnel length is 600 units.')
+  for(const t of p.tunnels)validateTunnelShape(t)
   mineFootprints(p)
   return p
 }

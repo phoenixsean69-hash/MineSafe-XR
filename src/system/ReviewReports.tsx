@@ -1,6 +1,10 @@
 import { ShortcutSettings } from './ShortcutSettings'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ReplayViewport } from './ReplayViewport'
+import { SectionInspection } from './SectionInspection'
+import { readLocalMines, MINE_LIBRARY_KEY } from '../mine/mineLibrary'
+import { compileMine } from '../mine/compiler'
+import { makeScenario } from './model'
 import Icon from '../components/Icon'
 import type { Preferences, TrainingData, TrainingSession } from './types'
 import { ACTION_NAMES, OBSERVATION_NAMES } from './types'
@@ -9,7 +13,7 @@ import { download, downloadBackup, downloadSession, sessionsCsv } from './io'
 import { mergeData, parseBackup } from './validation'
 import { Badge, Button, dateLabel, Empty, Errors, Field, Modal, Panel } from './ui'
 
-export function Debrief({ session, data, onNotes, onRepeat, onFollowUp }: { session: TrainingSession | null; data: TrainingData;
+export function Debrief({ session, data, onNotes, onRepeat, onFollowUp, sectionId, onSectionChange }: { session: TrainingSession | null; data: TrainingData; sectionId:string; onSectionChange:(id:string)=>void;
   onNotes: (notes: string) => void; onRepeat: () => void; onFollowUp: () => void }) {
   const [time, setTime] = useState(session?.elapsedMs ?? -1)
   const [playing, setPlaying] = useState(false)
@@ -18,19 +22,38 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp }: { sess
   const [filter, setFilter] = useState('all')
   const [panel, setPanel] = useState('results')
   const [inspectorOpen, setInspectorOpen] = useState(true)
+  const [library,setLibrary]=useState(readLocalMines)
+  useEffect(()=>{
+    const refresh=()=>setLibrary(readLocalMines())
+    const storage=(e:StorageEvent)=>{if(e.key===MINE_LIBRARY_KEY||e.key===null)refresh()}
+    window.addEventListener('storage',storage);window.addEventListener('focus',refresh)
+    return()=>{window.removeEventListener('storage',storage);window.removeEventListener('focus',refresh)}
+  },[])
+  const selectedSection=library.data.projects.find(p=>p.id===sectionId)
+  const preview=useMemo(()=>{
+    if(!sectionId)return {mine:null,error:''}
+    if(!selectedSection)return {mine:null,error:library.error??'Saved section not found. Select another section.'}
+    try{return {mine:compileMine(selectedSection),error:''}}catch(e){return {mine:null,error:e instanceof Error?e.message:String(e)}}
+  },[sectionId,selectedSection,library.error])
+  const inspectionScenario=useMemo(()=>session?.scenario??data.scenarios[0]??makeScenario('fire',0),[session?.scenario,data.scenarios])
   const last = useRef(0)
   useEffect(() => { setTime(session?.elapsedMs ?? -1); setNotes(session?.notes ?? ''); setPlaying(false); setPanel('results') }, [session?.id])
   useEffect(() => {
-    if (!playing || !session) return
+    if (!playing || !session || sectionId) return
     last.current = performance.now()
     const timer = window.setInterval(() => {
       const now = performance.now(), delta = now - last.current; last.current = now
       setTime(current => Math.min(session.elapsedMs, Math.max(0, current) + delta * speed))
     }, 100)
     return () => window.clearInterval(timer)
-  }, [playing, speed, session?.id])
+  }, [playing, speed, session?.id, sectionId])
   useEffect(() => { if (session && time >= session.elapsedMs) setPlaying(false) }, [time, session?.elapsedMs])
-  if (!session) return <Empty icon="fact_check" title="No drill selected">Run a drill or open a saved drill from the Scenario Library to inspect its timeline and results.</Empty>
+  const selector=<label className="shaft-selector debrief-section-selector" title={library.error??'Switch between recorded replay and saved section inspection'}>Shaft / tunnel<select aria-label="Select Debrief shaft or tunnel" value={sectionId} onChange={e=>{setPlaying(false);onSectionChange(e.target.value)}}><option value="">Training section (recorded replay)</option>{library.data.projects.map(p=><option key={p.id} value={p.id}>{p.name} / v{p.version}</option>)}{sectionId&&!selectedSection&&<option value={sectionId}>Section unavailable</option>}{library.error&&<option value="__library-error" disabled>{library.error}</option>}</select></label>
+  if(sectionId)return <div className="sys-debrief debrief-workspace-v1 debrief-section-inspection">
+    <header className="sys-review-heading"><div className="sys-review-title"><h1>{selectedSection?.name??'Saved section'}</h1><span>Section inspection / no recorded simulation</span></div></header>
+    <SectionInspection key={sectionId+':'+(selectedSection?.version??0)} mine={preview.mine} selector={selector} scenario={inspectionScenario} error={preview.error}/>
+  </div>
+  if (!session) return <div className="sys-debrief debrief-workspace-v1"><header className="sys-review-heading"><div className="sys-review-title"><h1>Debrief</h1><span>No recorded drill selected</span></div></header><section className="debrief-empty-replay"><header className="editor-header">{selector}</header><Empty icon="fact_check" title="No drill selected">Open a saved drill to replay its events, or select a saved section to inspect its geometry.</Empty></section></div>
   const score = drillScore(session)
   const events = session.events.filter(e => filter === 'all' || e.kind === filter)
   const currentEvent = [...events].reverse().find(event => event.atMs <= time)?.id
@@ -50,7 +73,7 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp }: { sess
     </header>
     <div className="sys-review-body">
       <section className="sys-replay-scene" aria-label="Drill replay">
-        <ReplayViewport key={session.id} session={session} time={time} preferences={data.preferences} inspectorOpen={inspectorOpen} onToggleInspector={()=>setInspectorOpen(v=>!v)}/>
+        <ReplayViewport key={session.id} selector={selector} session={session} time={time} preferences={data.preferences} inspectorOpen={inspectorOpen} onToggleInspector={()=>setInspectorOpen(v=>!v)}/>
         <div className="sys-replay-controls" aria-label="Replay controls">
           <div className="sys-replay-transport">
             <Button tone="tool" icon="first_page" title="Inspect baseline" onClick={() => inspect(-1)} />

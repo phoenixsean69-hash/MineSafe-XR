@@ -1332,3 +1332,13 @@
 .app-shell.system-app .debrief-workspace-v1 button.sys-tool[aria-pressed=true] { color:#8db9dc; background:#35414b; }
 .debrief-workspace-v1 .viewport-overlay.top-left > span { display:block; color:#a9b8c3; font-size:11px; margin-top:3px; }
 .debrief-workspace-v1 .viewport-camera-tools { z-index:3; }
+
+/* M12B Debrief section selector and scalable world */
+.debrief-workspace-v1 .debrief-section-selector {flex:0 0 auto;}
+.system-app .debrief-workspace-v1 .debrief-section-selector select {width:clamp(140px,15vw,220px);height:26px;min-height:0;font-size:11px;}
+.debrief-workspace-v1 .debrief-viewport-tools {justify-content:space-between;gap:8px;}
+.debrief-workspace-v1 .debrief-empty-replay {display:grid;grid-template-rows:32px minmax(0,1fr);min-height:0;}
+.debrief-workspace-v1 .debrief-empty-replay .editor-header {justify-content:flex-start;}
+.debrief-workspace-v1 .shaft-inspection-tools {height:36px;min-height:36px;}
+.debrief-section-inspection .shaft-inspection {min-height:0;}
+.debrief-workspace-v1 .shaft-selector select:focus-visible {outline:2px solid #8db9dc;outline-offset:-2px;}

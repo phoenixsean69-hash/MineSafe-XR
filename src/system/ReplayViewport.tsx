@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { CompiledMineScene } from '../mine/CompiledMineScene'
 import type { WallMode } from '../mine/JoinedMine'
 import type { CameraMode, ViewStyle } from '../types'
@@ -9,7 +9,7 @@ import type { Preferences, TrainingSession } from './types'
 import { resolveReplayLayout } from './replayLayout'
 import { Button } from './ui'
 
-export function ReplayViewport({session,time,preferences,inspectorOpen,onToggleInspector}:{session:TrainingSession;time:number;preferences:Preferences;inspectorOpen:boolean;onToggleInspector:()=>void}) {
+export function ReplayViewport({session,time,preferences,inspectorOpen,onToggleInspector,selector}:{selector:ReactNode;session:TrainingSession;time:number;preferences:Preferences;inspectorOpen:boolean;onToggleInspector:()=>void}) {
   const [view,setView]=useState<MineView>('perspective'),[cameraMode,setCameraMode]=useState<CameraMode>('orbit')
   const [quality,setQuality]=useState<'performance'|'detail'>('performance'),[wallMode,setWallMode]=useState<WallMode>('full')
   const [style,setStyle]=useState<ViewStyle>(preferences.viewStyle),[grid,setGrid]=useState(preferences.showGrid)
@@ -24,7 +24,7 @@ export function ReplayViewport({session,time,preferences,inspectorOpen,onToggleI
   const frame=()=>setFrameRequest(n=>n+1)
   const viewportRef=useViewportShortcuts({view,onView:changeView,onFrameAll:frame,onFrameSelected:frame,onMaximize:onToggleInspector})
   return <>
-    <header className="editor-header debrief-viewport-tools"><span>Replay</span><div className="setup-view-tools">
+    <header className="editor-header debrief-viewport-tools">{selector}<div className="setup-view-tools">
       <select aria-label="Replay camera view" value={view} onChange={e=>changeView(e.target.value as MineView)}>{VIEW_OPTIONS.filter(v=>v.value!=='firstPerson').map(v=><option key={v.value} value={v.value}>{v.label}</option>)}</select>
       <select aria-label="Replay wall visibility" value={wallMode} onChange={e=>setWallMode(e.target.value as WallMode)}><option value="full">Full walls</option><option value="cutaway">Low cutaway</option></select>
       <select aria-label="Replay rendering quality" value={quality} onChange={e=>setQuality(e.target.value as 'performance'|'detail')}><option value="performance">Performance</option><option value="detail">Detail</option></select>
