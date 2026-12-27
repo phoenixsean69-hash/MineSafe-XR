@@ -1,3 +1,5 @@
+// M09C equipment detail
+import { EquipmentFinish } from '../components/world/EquipmentMaterials'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Html, Line, OrbitControls, OrthographicCamera } from '@react-three/drei'
 import { Suspense, useRef, useMemo } from 'react'
@@ -43,7 +45,7 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
     <color attach="background" args={['#0b0d0e']}/>
     <fog ref={overviewFog} attach="fog" args={['#0b0d0e',20,48]}/>
     <ambientLight intensity={1.05}/><hemisphereLight args={['#becbd4','#3b3530',.55]}/><directionalLight position={[4,9,6]} intensity={viewStyle==='rendered'?2.1:1.65} castShadow={quality==='detail'}/>
-    <group ref={model}>
+    <EquipmentFinish viewStyle={viewStyle} detail={quality==='detail'}><group ref={model}>
       <JoinedMine mine={mine} viewStyle={viewStyle} wallMode={wallMode} quality={quality} selectedTunnelId={selectedObjectId?.startsWith('tunnel:')?selectedObjectId.slice(7):undefined} onPick={onObjectSelect?id=>onObjectSelect('tunnel:'+id):undefined}/>
       {selectedObjectId?.startsWith('tunnel:') && <TunnelSelection mine={mine} id={selectedObjectId.slice(7)}/>}
       {tunnelGizmo&&<TunnelGhost key={tunnelGizmo.target.id} mine={mine} config={tunnelGizmo}/>}
@@ -63,7 +65,7 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
         <mesh><octahedronGeometry args={[.23]}/><meshBasicMaterial color="#e69537" wireframe/></mesh>
         {showLabels&&<Html position={[0,.55,0]} center><span className="sys-world-label">{h.name} (placement)</span></Html>}
       </SelectionEdges></SceneGizmo>)}
-    </group>
+    </group></EquipmentFinish>
     {showGrid&&<gridHelper args={[mine.grid.size,mine.grid.divisions,'#637787','#44545f']} position={mine.grid.center}><lineBasicMaterial vertexColors fog={false} toneMapped={false} depthWrite={false}/></gridHelper>}
     <OrbitControls ref={controls} makeDefault enableDamping={!gizmo} enableRotate={view !== 'firstPerson'} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isAxisView(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}} minDistance={6.5} maxDistance={3000} maxPolarAngle={Math.PI-.001}/>
   </>

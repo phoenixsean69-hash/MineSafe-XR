@@ -1,3 +1,5 @@
+// M09C equipment detail
+import { EquipmentFinish } from './world/EquipmentMaterials'
 import { Canvas } from '@react-three/fiber'
 import { Suspense, useEffect, useState } from 'react'
 import type { MineSceneProps } from './world/sceneTypes'
@@ -24,7 +26,7 @@ export default function MineScene(props: MineSceneProps) {
       fallback={<div className="scene-loading">The 3D view needs a browser with WebGL enabled.</div>}
     >
       <Suspense fallback={null}>
-        <MineWorld {...props} />
+        <EquipmentFinish viewStyle={props.viewStyle??'solid'} detail={props.quality!=='performance'}><MineWorld {...props}/></EquipmentFinish>
         <SceneReady onReady={setReady} />
       </Suspense>
     </Canvas>

@@ -1,0 +1,5 @@
+Equipment texture derivatives from the supplied archives (512 x 512):
+Metal 0081 and Metal 0065, TextureCan: https://www.texturecan.com/terms/
+Rust Coarse 01 and Metal Plate, Poly Haven: https://polyhaven.com/a/rust_coarse_01 and https://polyhaven.com/a/metal_plate
+Asset licenses: CC0 1.0 (see https://polyhaven.com/license).
+Diffuse maps resized and tint-neutralized; selected rust blended into steel. EXR maps converted to linear-data JPEG. Original source archives are retained by the user.

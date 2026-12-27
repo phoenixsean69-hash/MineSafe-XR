@@ -1,3 +1,5 @@
+// M09C equipment detail
+import { EquipmentMaterial, EquipmentDetail, useEquipmentFinish } from './EquipmentMaterials'
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
@@ -16,14 +18,20 @@ export function RockfallHazard({active,labels}:{active:boolean;labels:boolean}) 
   return <group>{Array.from({length:14},(_,i)=><Rock key={i} position={[1.45+(i%5)*.32,.18+Math.floor(i/5)*.23,4+Math.sin(i*2.4)*.56]} scale={.55+(i%4)*.19} color={i%2?'#4b4743':'#625a50'}/>)}{labels&&<Text font={LABEL_FONT} position={[2.2,1.9,4]} fontSize={.24} color="#e7a17f" anchorX="center">SIMULATED ROCKFALL</Text>}</group>
 }
 export function VentilationHazard({active,labels,animate=true}:{active:boolean;labels:boolean;animate?:boolean}) {
+  const {detail}=useEquipmentFinish()
   const rotor=useRef<THREE.Group>(null)
   useFrame((_,dt)=>{if(rotor.current&&!active&&animate)rotor.current.rotation.z+=Math.min(dt,.05)*9})
   return <group position={[0,1.2,-4.8]}>
-    <Block p={[0,-.91,0]} s={[1.65,.23,.8]} c="#50595e"/>
-    <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[.68,.10,8,24]}/><meshStandardMaterial color={active?'#97574a':'#b28a3c'} roughness={.72}/></mesh>
+    <Block p={[0,-.91,0]} s={[1.65,.23,.8]} c="#737d83" surface="weathered" bevel={.025}/>
+    <mesh rotation={[Math.PI/2,0,0]} castShadow receiveShadow><cylinderGeometry args={[.75,.75,.36,detail?36:24,1,true]}/><EquipmentMaterial surface="paint" color={active?'#97574a':'#b28a3c'} roughness={.72} side={THREE.DoubleSide}/></mesh>
+    {[-.18,.18].map(z=><mesh key={z} position={[0,0,z]}><torusGeometry args={[.68,.085,8,detail?36:24]}/><EquipmentMaterial surface="weathered" color={active?'#97574a':'#b28a3c'}/></mesh>)}
     <Cylinder p={[0,0,-.15]} radius={.65} length={.20} c="#263038" r={[Math.PI/2,0,0]} sides={24}/>
-    <group ref={rotor}>{Array.from({length:7},(_,i)=><group key={i} rotation={[0,0,i*Math.PI*2/7]}><Block p={[.31,0,.02]} s={[.49,.15,.065]} c="#8e979b" r={[0,0,.34]}/></group>)}</group>
-    <Cylinder p={[0,0,.13]} radius={.12} length={.19} c="#636e75" r={[Math.PI/2,0,0]}/>
+    <group ref={rotor}>{Array.from({length:7},(_,i)=><group key={i} rotation={[0,0,i*Math.PI*2/7]}><Block p={[.31,0,.02]} s={[.49,.15,.065]} c="#8e979b" surface="steel" bevel={.02} r={[0,0,.34]}/></group>)}</group>
+    <Cylinder p={[0,0,.13]} radius={.12} length={.19} c="#89969d" surface="steel" r={[Math.PI/2,0,0]}/>
+    <EquipmentDetail>
+      {Array.from({length:8},(_,i)=><Cylinder key={i} p={[.695*Math.cos(i*Math.PI/4),.695*Math.sin(i*Math.PI/4),.265]} radius={.035} length={.035} sides={6} c="#a5acb0" surface="steel" r={[Math.PI/2,0,0]}/>)}
+      {[-.55,.55].map(x=><Block key={x} p={[x,-.69,0]} s={[.13,.35,.41]} c="#626b71" surface="weathered" bevel={.02}/>)}
+    </EquipmentDetail>
     {[-.36,-.18,0,.18,.36].map(y=><Block key={y} p={[0,y,.15]} s={[1.12,.018,.025]} c="#6b7479"/>)}
     {labels&&<Text font={LABEL_FONT} position={[0,1.25,0]} fontSize={.22} color={active?'#e78b75':'#c2cdd6'} anchorX="center">{active?'FAN 03 FAILED':'FAN 03'}</Text>}
   </group>

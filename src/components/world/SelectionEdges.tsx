@@ -1,3 +1,5 @@
+// M09C equipment detail
+import { useEquipmentFinish } from './EquipmentMaterials'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import * as THREE from 'three'
 import { selectionClick } from '../../mine/selectionMath'
@@ -5,6 +7,7 @@ import { selectionClick } from '../../mine/selectionMath'
 export const SELECTION_ORANGE = '#ff9f32'
 // Edge overlays follow the original mesh transforms and never replace materials.
 export function SelectionEdges({active,revision,children,onPick}:{active:boolean;revision?:string;children:ReactNode;onPick?:()=>void}) {
+  const {detail}=useEquipmentFinish()
   const group=useRef<THREE.Group>(null)
   useLayoutEffect(()=>{
     if(!active || !group.current)return
@@ -20,6 +23,6 @@ export function SelectionEdges({active,revision,children,onPick}:{active:boolean
       return line
     })
     return ()=>{for(const line of lines){line.removeFromParent();line.geometry.dispose()}material.dispose()}
-  },[active,revision])
+  },[active,revision,detail])
   return <group ref={group} onClick={onPick?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();onPick()}:undefined}>{children}</group>
 }

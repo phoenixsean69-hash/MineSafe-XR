@@ -1,3 +1,5 @@
+// M09C equipment detail
+import { EquipmentMaterial, useEquipmentFinish } from './EquipmentMaterials'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -32,24 +34,29 @@ export function RockWall({ span, halfWidth, height, along, band, viewStyle }: {
 }
 
 export function SteelArch({ halfWidth, height, wireframe, profile }: { halfWidth: number; height: number; wireframe: boolean; profile: 'arched'|'rectangular' }) {
+  const {detail}=useEquipmentFinish()
   const geometry = useMemo(() => {
-    const w = halfWidth - 0.055, h = height - 0.12, t = 0.13
+    const w = halfWidth - 0.055, h = height - 0.12, t = Math.min(.13,w*.4)
     const shape = new THREE.Shape()
-    const points = profile === 'rectangular' ? [[-w,0],[-w,h],[w,h],[w,0],[w-t,0],[w-t,h-t],[-w+t,h-t],[-w+t,0]] : [[-w,0],[-w,h*0.70],[-w*0.72,h*0.91],[-w*0.35,h],[w*0.35,h],[w*0.72,h*0.91],[w,h*0.70],[w,0],[w-t,0],[w-t,h*0.70-t*0.3],[w*0.72-t*0.2,h*0.91-t],[w*0.35,h-t],[-w*0.35,h-t],[-w*0.72+t*0.2,h*0.91-t],[-w+t,h*0.70-t*0.3],[-w+t,0]]
-    points.forEach(([x,y],i)=>i===0?shape.moveTo(x,y):shape.lineTo(x,y))
-    shape.closePath()
-    const result = new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: false, steps: 1, curveSegments: 1 })
+    const spring=h*.70
+    shape.moveTo(-w,0);shape.lineTo(-w,profile==='rectangular'?h:spring)
+    if(profile==='rectangular'){shape.lineTo(w,h)}else{shape.absellipse(0,spring,w,h-spring,Math.PI,0,true,0)}
+    shape.lineTo(w,0);shape.lineTo(w-t,0)
+    shape.lineTo(w-t,profile==='rectangular'?h-t:spring)
+    if(profile==='rectangular'){shape.lineTo(-w+t,h-t)}else{shape.absellipse(0,spring,w-t,Math.max(.08,h-spring-t),0,Math.PI,false,0)}
+    shape.lineTo(-w+t,0);shape.closePath()
+    const result = new THREE.ExtrudeGeometry(shape, { depth: .16, bevelEnabled:detail, bevelThickness:.012,bevelSize:.008,bevelSegments:1,steps:1,curveSegments:detail?12:6 })
     result.translate(0,0,-0.08)
     return result
-  },[halfWidth,height,profile])
+  },[halfWidth,height,profile,detail])
   useEffect(() => () => geometry.dispose(), [geometry])
   return <group>
     <mesh geometry={geometry} castShadow receiveShadow>
-      <meshStandardMaterial color="#56616a" roughness={0.57} metalness={0.58} wireframe={wireframe} />
+      <EquipmentMaterial surface="weathered" color="#78848b" roughness={.57} metalness={.58} wireframe={wireframe}/>
     </mesh>
     {[-1,1].map(side => <mesh key={side} position={[side*(halfWidth-0.13),0.075,0]} receiveShadow>
       <boxGeometry args={[0.27,0.15,0.34]} />
-      <meshStandardMaterial color="#6c7070" roughness={0.93} wireframe={wireframe} />
+      <EquipmentMaterial surface="steel" color="#858b8e" roughness={.93} wireframe={wireframe}/>
     </mesh>)}
   </group>
 }
