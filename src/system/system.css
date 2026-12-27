@@ -1164,3 +1164,16 @@
 .setup-workspace-v1 .mine-plan-properties>.mine-plan-tools{position:sticky;bottom:0;z-index:2;background:#333c43;padding:6px 0;display:flex;align-items:center;gap:6px;border-top:1px solid #485159}
 .setup-workspace-v1 .mine-plan-properties>.mine-plan-tools>button{min-height:28px;height:28px;white-space:nowrap;padding:3px 8px;font-size:12px;border-radius:0}
 .setup-workspace-v1 .mine-plan-properties input[type=number]{font-variant-numeric:tabular-nums}
+
+/* 3D scene editing: compact industrial transform controls. */
+.setup-workspace-v1 .scene-edit-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:26px;flex-shrink:0;padding:3px 10px;background:#46647b;color:#f1f6fa;border:1px solid #647d90;border-radius:2px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.setup-workspace-v1 .scene-edit-toggle.is-active{background:#e69537;color:#20262b;border-color:#e69537}
+.setup-workspace-v1 .scene-edit-toggle:disabled{opacity:.45;cursor:default}
+.setup-workspace-v1 .scene-gizmo-toolbar{position:absolute;left:12px;top:66px;z-index:13;display:flex;align-items:center;gap:3px;max-width:calc(100% - 72px);overflow-x:auto;padding:3px;background:#293138;border:1px solid #485159;color:#c2cdd6;white-space:nowrap;font-size:11px}
+.setup-workspace-v1 .scene-gizmo-toolbar button{display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;border:1px solid transparent;background:transparent;color:#c2cdd6;padding:0;cursor:pointer}
+.setup-workspace-v1 .scene-gizmo-toolbar button[aria-pressed=true]{background:#46647b;color:#f1f6fa;border-color:#647d90}
+.setup-workspace-v1 .scene-gizmo-toolbar button:hover:not(:disabled){background:#35414b}
+.setup-workspace-v1 .scene-gizmo-toolbar button:disabled{opacity:.3;cursor:default}
+.setup-workspace-v1 .scene-gizmo-divider{width:1px;height:20px;flex:0 0 1px;background:#485159;margin:0 5px}
+.setup-workspace-v1 .scene-gizmo-toolbar label{display:flex;align-items:center;gap:4px;padding:0 4px;color:#d6e0e8}
+.setup-workspace-v1 .scene-gizmo-hint{padding:0 6px;color:#a9b8c3}

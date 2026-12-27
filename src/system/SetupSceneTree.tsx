@@ -19,8 +19,8 @@ function sceneGroups(project:MineProject,scenario:Scenario,phase:DrillPhase,incl
   const length = (a: Point, b: Point) => Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2])
   const groups: Group[] = [
     { title: 'Tunnels', items: project.tunnels.map(t => at('tunnel:' + t.id, t.name, t.control ? [tunnelBend(t)![0],t.from[1]+1,tunnelBend(t)![1]] : midpoint(t.from,t.to,1), tunnelLength(t))) },
-    { title: 'Equipment', items: project.equipment.filter(e=>e.kind!=='lamp').map(e=>at('equipment:'+e.id,e.name,[e.position[0],e.position[1]+(e.kind==='loader'?0.9:0),e.position[2]],e.focusSize)) },
-    { title: 'Lighting', items: project.equipment.filter(e=>e.kind==='lamp').map(e=>at('equipment:'+e.id,e.name,e.position,e.focusSize)) },
+    { title: 'Equipment', items: project.equipment.filter(e=>e.kind!=='lamp').map(e=>at('equipment:'+e.id,e.name,[e.position[0],e.position[1]+(e.kind==='loader'?0.9*(e.scale?.[1]??1):0),e.position[2]],e.focusSize*Math.max(...(e.scale??[1,1,1])))) },
+    { title: 'Lighting', items: project.equipment.filter(e=>e.kind==='lamp').map(e=>at('equipment:'+e.id,e.name,e.position,e.focusSize*Math.max(...(e.scale??[1,1,1])))) },
     { title: 'Waypoints', items: project.waypoints.map(n => at('node:' + n.id, n.name, [n.position[0], n.position[1] + 0.9, n.position[2]], 1.5)) },
     { title: 'Route connections', items: project.connections.map(edge => {
       const a = point(edge.from), b = point(edge.to)

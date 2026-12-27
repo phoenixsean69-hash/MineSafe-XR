@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber'
 import { Html, Line, OrbitControls, OrthographicCamera } from '@react-three/drei'
-import { Suspense } from 'react'
+import { Suspense, useRef, useMemo } from 'react'
 import * as THREE from 'three'
 import type { CameraMode, ViewStyle } from '../types'
 import { VentDuct, Lamp } from '../components/world/environment'
@@ -9,18 +9,22 @@ import { VentilationHazard } from '../components/world/hazards'
 import { useMineCamera } from '../components/world/useMineCamera'
 import { isAxisView, isOrtho, type MineView } from '../components/world/viewMath'
 import type { Vec3 } from './project'
-import type { CompiledMine } from './compiler'
+import { joinGeometry, type CompiledMine } from './compiler'
+import { SceneGizmo, type GizmoConfig } from './SceneGizmo'
+import type { TransformTarget } from './sceneTransforms'
 import { JoinedMine, type WallMode } from './JoinedMine'
 import { SelectionEdges, SELECTION_ORANGE } from '../components/world/SelectionEdges'
 import { TunnelSelection } from './TunnelSelection'
 import { selectionClick } from './selectionMath'
 
-type Props = { mine: CompiledMine; wallMode?: WallMode; view: MineView; quality: 'performance'|'detail'; cameraMode: CameraMode; frameRequest: number; viewStyle: ViewStyle; showGrid: boolean; showRoutes: boolean; showLabels: boolean; selectedRouteId?: string; selectedObjectId?: string; onObjectSelect?: (id:string|null)=>void; routeFocus?: {center:Vec3;length:number} }
+type Props = { mine: CompiledMine; wallMode?: WallMode; view: MineView; quality: 'performance'|'detail'; cameraMode: CameraMode; frameRequest: number; viewStyle: ViewStyle; showGrid: boolean; showRoutes: boolean; showLabels: boolean; selectedRouteId?: string; selectedObjectId?: string; onObjectSelect?: (id:string|null)=>void; routeFocus?: {center:Vec3;length:number}; gizmo?: GizmoConfig }
 const target:Vec3=[0,0.9,1]
 const initialCamera = {position:[-11,11.2,14.6] as Vec3,fov:47,far:5000}
-function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,selectedObjectId,onObjectSelect,routeFocus}:Props){
+function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewStyle,showGrid,showRoutes,showLabels,selectedRouteId,selectedObjectId,onObjectSelect,routeFocus,gizmo}:Props){
   const {controls,model,overviewFog}=useMineCamera(target,frameRequest,routeFocus,view)
   const wireframe=viewStyle==='wireframe'
+  const activeGizmo=(id:string)=>gizmo?.target.id===id?gizmo:undefined
+  const tunnelGizmo=gizmo?.target.kind==='tunnel'?gizmo:undefined
   return <>
     {isOrtho(view)&&<OrthographicCamera makeDefault near={.1} far={5000} position={[0,25,15]}/>}
     <color attach="background" args={['#0b0d0e']}/>
@@ -29,25 +33,39 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
     <group ref={model}>
       <JoinedMine mine={mine} viewStyle={viewStyle} wallMode={wallMode} selectedTunnelId={selectedObjectId?.startsWith('tunnel:')?selectedObjectId.slice(7):undefined} onPick={onObjectSelect?id=>onObjectSelect('tunnel:'+id):undefined}/>
       {selectedObjectId?.startsWith('tunnel:') && <TunnelSelection mine={mine} id={selectedObjectId.slice(7)}/>}
-      {mine.project.equipment.map(e=><SelectionEdges key={e.id} active={selectedObjectId==='equipment:'+e.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('equipment:'+e.id):undefined}>
-        {e.kind==='loader'&&<Loader position={e.position} viewStyle={viewStyle}/>}
-        {e.kind==='refuge'&&<Refuge position={e.position} viewStyle={viewStyle} label="REFUGE"/>}
-        {e.kind==='lamp'&&<Lamp position={e.position}/>}
-        {e.kind==='duct'&&<VentDuct start={e.position} length={e.length!} axis={e.axis}/>}
-        {e.kind==='fan'&&<group position={[e.position[0],e.position[1]-1.2,e.position[2]+4.8]}><VentilationHazard active={false} labels={false} animate={false}/></group>}
-      </SelectionEdges>)}
-      {mine.project.waypoints.map(n=><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('node:'+n.id):undefined}><group position={n.position}>
+      {tunnelGizmo&&<TunnelGhost key={tunnelGizmo.target.id+':'+mine.project.version+':'+tunnelGizmo.mode} mine={mine} config={tunnelGizmo}/>}
+      {mine.project.equipment.map(e=><SceneGizmo key={e.id+':'+mine.project.version+':'+(activeGizmo('equipment:'+e.id)?.mode??'none')} target={{id:'equipment:'+e.id,kind:'equipment',position:e.position,yaw:e.yaw??0,scale:e.scale??[1,1,1],length:e.focusSize}} config={activeGizmo('equipment:'+e.id)}><SelectionEdges key={e.id} active={selectedObjectId==='equipment:'+e.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('equipment:'+e.id):undefined}>
+        {e.kind==='loader'&&<Loader position={[0,0,0]} viewStyle={viewStyle}/>}
+        {e.kind==='refuge'&&<Refuge position={[0,0,0]} viewStyle={viewStyle} label="REFUGE"/>}
+        {e.kind==='lamp'&&<Lamp position={[0,0,0]}/>}
+        {e.kind==='duct'&&<VentDuct start={[0,0,0]} length={e.length!} axis={e.axis}/>}
+        {e.kind==='fan'&&<group position={[0,-1.2,4.8]}><VentilationHazard active={false} labels={false} animate={false}/></group>}
+        </SelectionEdges></SceneGizmo>)}
+      {mine.project.waypoints.map(n=><SceneGizmo key={n.id+':'+mine.project.version+':'+(activeGizmo('node:'+n.id)?.mode??'none')} target={{id:'node:'+n.id,kind:'point',position:n.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('node:'+n.id)} flat><SelectionEdges key={n.id} active={selectedObjectId==='node:'+n.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('node:'+n.id):undefined}>
         <mesh position={[0,.15,0]}><cylinderGeometry args={[.13,.13,.12,12]}/><meshBasicMaterial color="#8db9dc" wireframe={wireframe}/></mesh>
         {showLabels&&<Html position={[0,.5,0]} center><span className="sys-world-label">{n.name}</span></Html>}
-      </group></SelectionEdges>)}
+      </SelectionEdges></SceneGizmo>)}
       {mine.routes.filter(e=>showRoutes||e.id===selectedRouteId).map(e=><Line key={e.id} points={[e.from,e.to].map(p=>[p[0],p[1]+.27,p[2]] as Vec3)} color={e.id===selectedRouteId?SELECTION_ORANGE:e.route==='alternate'?'#8db9dc':'#d4b75f'} lineWidth={e.id===selectedRouteId?5:2} onClick={onObjectSelect?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();onObjectSelect('edge:'+e.id)}:undefined}/>)}
-      {mine.project.hazards.map(h=><SelectionEdges key={h.id} active={selectedObjectId==='hazard:'+h.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('hazard:'+h.id):undefined}><group position={h.position}>
+      {mine.project.hazards.map(h=><SceneGizmo key={h.id+':'+mine.project.version+':'+(activeGizmo('hazard:'+h.id)?.mode??'none')} target={{id:'hazard:'+h.id,kind:'point',position:h.position,yaw:0,scale:[1,1,1],length:1}} config={activeGizmo('hazard:'+h.id)}><SelectionEdges key={h.id} active={selectedObjectId==='hazard:'+h.id} revision={viewStyle+":"+mine.project.version} onPick={onObjectSelect?()=>onObjectSelect('hazard:'+h.id):undefined}>
         <mesh><octahedronGeometry args={[.23]}/><meshBasicMaterial color="#e69537" wireframe/></mesh>
         {showLabels&&<Html position={[0,.55,0]} center><span className="sys-world-label">{h.name} (placement)</span></Html>}
-      </group></SelectionEdges>)}
+      </SelectionEdges></SceneGizmo>)}
     </group>
     {showGrid&&<gridHelper args={[mine.grid.size,mine.grid.divisions,'#637787','#44545f']} position={mine.grid.center}><lineBasicMaterial vertexColors fog={false} toneMapped={false} depthWrite={false}/></gridHelper>}
     <OrbitControls ref={controls} makeDefault enableRotate={view !== 'firstPerson'} mouseButtons={{LEFT:cameraMode==='zoom'?THREE.MOUSE.DOLLY:cameraMode==='pan'||isAxisView(view)?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.ROTATE,RIGHT:THREE.MOUSE.PAN}} minDistance={6.5} maxDistance={3000} maxPolarAngle={Math.PI-.001}/>
   </>
 }
-export function CompiledMineScene(props:Props){return <div className="mine-scene"><Canvas onPointerMissed={event=>{if(event.button===0)props.onObjectSelect?.(null)}} camera={initialCamera} shadows={props.quality==='detail'} dpr={props.quality==='performance'?1:[1,1.5]} gl={{antialias:true}} fallback={<div className="scene-loading">The 3D preview requires WebGL.</div>}><Suspense fallback={null}><MineGeometry {...props}/></Suspense></Canvas></div>}
+function TunnelGhost({mine,config}:{mine:CompiledMine;config:GizmoConfig}){
+  const target:TransformTarget=config.target
+  const lines=useMemo(()=>{const t=mine.project.tunnels.find(t=>t.id===target.id.slice(7));if(!t)return []
+    const b=joinGeometry({...mine.project,tunnels:[t]}).boundary,p=target.position
+    return b.flatMap(e=>{const a:Vec3=[e.a[0]-p[0],.08,e.a[1]-p[2]],c:Vec3=[e.b[0]-p[0],.08,e.b[1]-p[2]],top=(v:Vec3):Vec3=>[v[0],t.height,v[2]];return [[a,c],[top(a),top(c)]] as [Vec3,Vec3][]})
+  },[mine,target.id])
+  return <SceneGizmo target={target} config={config} ghost flat>{lines.map((points,i)=><Line key={i} points={points} color="#8db9dc" lineWidth={2} depthTest={false} depthWrite={false} raycast={()=>{}}/>)}</SceneGizmo>
+}
+export function CompiledMineScene(props:Props){
+  const busy=useRef(false),lastEnd=useRef(-1000)
+  const pick=props.onObjectSelect?(id:string|null)=>{if(!busy.current&&performance.now()-lastEnd.current>180)props.onObjectSelect?.(id)}:undefined
+  const gizmo=props.gizmo?{...props.gizmo,onBusy:(value:boolean)=>{busy.current=value;if(!value)lastEnd.current=performance.now();props.gizmo?.onBusy(value)}}:undefined
+  return <div className="mine-scene"><Canvas onPointerMissed={event=>{if(event.button===0)pick?.(null)}} camera={initialCamera} shadows={props.quality==='detail'} dpr={props.quality==='performance'?1:[1,1.5]} gl={{antialias:true}} fallback={<div className="scene-loading">The 3D preview requires WebGL.</div>}><Suspense fallback={null}><MineGeometry {...props} onObjectSelect={pick} gizmo={gizmo}/></Suspense></Canvas></div>
+}

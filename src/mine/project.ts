@@ -5,7 +5,7 @@ export type Tunnel = { id: string; name: string; levelId: string; from: Vec3; to
 export type Shaft = { id: string; name: string; fromLevelId: string; toLevelId: string; from: Vec3; to: Vec3; diameter: number }
 export type Waypoint = { id: string; name: string; levelId: string; position: Vec3 }
 export type Connection = { id: string; from: string; to: string; route: 'approach' | 'primary' | 'alternate' }
-export type Equipment = { id: string; name: string; levelId: string; kind: 'loader' | 'fan' | 'refuge' | 'duct' | 'lamp'; position: Vec3; focusSize: number; axis?: 'x' | 'z'; length?: number }
+export type Equipment = { id: string; name: string; levelId: string; kind: 'loader' | 'fan' | 'refuge' | 'duct' | 'lamp'; position: Vec3; focusSize: number; axis?: 'x' | 'z'; length?: number; yaw?: number; scale?: Vec3 }
 export type HazardPlacement = { id: string; name: string; levelId: string; kind: 'fire' | 'rockfall' | 'ventilation'; position: Vec3; focusSize: number }
 export type MineProject = { schemaVersion: 1; id: string; name: string; version: number; units: 'scene' | 'm'; levels: MineLevel[]; tunnels: Tunnel[]; shafts: Shaft[]; waypoints: Waypoint[]; connections: Connection[]; equipment: Equipment[]; hazards: HazardPlacement[] }
 const MAX_ITEMS = 2000
@@ -65,7 +65,8 @@ export function validateMineProject(value: unknown): MineProject {
   const equipment = unique(rows(p.equipment,'equipment').map(r => {
     const kind=choice(r.kind,['loader','fan','refuge','duct','lamp'] as const,'equipment kind')
     const extra=kind==='duct'?{axis:choice(r.axis,['x','z'] as const,'duct axis'),length:num(r.length,'duct length',0.1,1000)}:{}
-    return {...named(r),levelId:level(r.levelId).id,kind,position:vector(r.position,'equipment position'),focusSize:num(r.focusSize,'focus size',0.1,1000),...extra}
+    const transform = {...(r.yaw===undefined?{}:{yaw:num(r.yaw,'equipment yaw',-Math.PI,Math.PI)}),...(r.scale===undefined?{}:{scale:vector(r.scale,'equipment scale').map(v=>num(v,'equipment scale',.1,10)) as Vec3})}
+    return {...named(r),levelId:level(r.levelId).id,kind,position:vector(r.position,'equipment position'),focusSize:num(r.focusSize,'focus size',0.1,1000),...extra,...transform}
   }), 'equipment')
   const hazards = unique(rows(p.hazards,'hazards').map(r => ({...named(r),levelId:level(r.levelId).id,kind:choice(r.kind,['fire','rockfall','ventilation'] as const,'hazard kind'),position:vector(r.position,'hazard position'),focusSize:num(r.focusSize,'focus size',0.1,1000)})), 'hazard')
   return {schemaVersion:1,...named(p),version,units:choice(p.units,['scene','m'] as const,'units'),levels,tunnels,shafts,waypoints,connections,equipment,hazards}

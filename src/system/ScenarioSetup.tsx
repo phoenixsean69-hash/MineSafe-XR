@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import { PanelLeft, PanelRight, Maximize2, Minimize2, RotateCcw } from 'lucide-react'
+import { PanelLeft, PanelRight, Maximize2, Minimize2, RotateCcw, Move, Undo2, Redo2, Pencil } from 'lucide-react'
+import { applySceneTransform, supportsTransform, transformTarget, type TransformMode } from '../mine/sceneTransforms'
 import { DockHandle, useDrillDock } from './DrillDock'
 import ScenarioGlyph from '../components/ScenarioGlyph'
 import { VIEW_OPTIONS, isAxisView, type MineView } from '../components/world/viewMath'
@@ -89,6 +90,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const [library, setLibrary] = useState(readLocalMines)
   const [history, setHistory] = useState<MineHistory | null>(()=>{const p=library.data.projects.find(p=>p.id===library.data.activeId);return p?startHistory(p):null})
   const [planOpen, setPlanOpen] = useState(()=>history!==null)
+  const [sceneEdit,setSceneEdit]=useState(false),[gizmoMode,setGizmoMode]=useState<TransformMode>('translate'),[gizmoSnap,setGizmoSnap]=useState(true),[gizmoBusy,setGizmoBusy]=useState(false)
   const [selectedTunnel, setSelectedTunnel] = useState<string | null>(null)
   const [selectedPlanObject,setSelectedPlanObject]=useState<string|null>(null)
   const [placement,setPlacement]=useState<PlaceKind|null>(null)
@@ -99,6 +101,9 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   const activeObjectId=editing?(selectedTunnel?'tunnel:'+selectedTunnel:selectedPlanObject):sceneSelection?.id??null
   const selectedPlanTunnel=planProject?.tunnels.find(t=>'tunnel:'+t.id===activeObjectId)
   const selectedObject=planProject?findObject(planProject,activeObjectId):undefined
+  const gizmoTarget=sceneEdit&&!editing&&compiled?transformTarget(compiled.project,sceneSelection?.id):undefined
+  const gizmoAllowed=(mode:TransformMode)=>!!compiled&&supportsTransform(compiled.project,gizmoTarget,mode)
+  const effectiveMode=gizmoAllowed(gizmoMode)?gizmoMode:'translate'
   const [importError, setImportError] = useState(library.error ?? '')
   const fileInput = useRef<HTMLInputElement>(null)
   const importToken = useRef(0)
@@ -106,11 +111,11 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     const saved=saveMineLibrary(window.localStorage,library,next);setLibrary(saved)
   }
   const showMine = (next:MineHistory,preview:CompiledMine|null=null) => {
-    setHistory(next);setCompiled(preview);setPlanOpen(!preview);setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setSceneSelection(null);setSelectionFrame(null);setImportError('');setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1);dock.openRight()
+    setSceneEdit(false);setHistory(next);setCompiled(preview);setPlanOpen(!preview);setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setSceneSelection(null);setSelectionFrame(null);setImportError('');setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1);dock.openRight()
   }
   const resetPreview = () => {
     importToken.current++
-    try {persist({...library.data,activeId:null});setHistory(null);setPlanOpen(false);setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setCompiled(null);setImportError('');setSceneSelection(null);setSelectionFrame(null);setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1)}
+    try {persist({...library.data,activeId:null});setSceneEdit(false);setHistory(null);setPlanOpen(false);setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setCompiled(null);setImportError('');setSceneSelection(null);setSelectionFrame(null);setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1)}
     catch(error){setImportError(error instanceof Error?error.message:'Unable to close section.')}
   }
   useEffect(()=>()=>{importToken.current++},[])
@@ -132,7 +137,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   }
   const openEditor = () => {
     importToken.current++
-    try {if(history){setPlanOpen(true);setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setImportError('');dock.openRight();return}
+    try {if(history){setSceneEdit(false);setPlanOpen(true);setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setImportError('');dock.openRight();return}
       const p={...baselineMine(),id:uid('mine'),name:'Training layout (copy)',version:1},next=startHistory(p);persist(upsertMine(library.data,next.present));showMine(next)
     }catch(error){setImportError(error instanceof Error?error.message:'Unable to open editor.')}
   }
@@ -153,7 +158,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   }
   const travelHistory = (direction:'undo'|'redo') => {
     if(!history)return
-    try {const next=direction==='undo'?undoHistory(history):redoHistory(history);if(next!==history){persist(upsertMine(library.data,next.present));setHistory(next);setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setImportError('')}}
+    try {const next=direction==='undo'?undoHistory(history):redoHistory(history);if(next!==history){const preview=!editing&&compiled?compileMine(next.present):null;persist(upsertMine(library.data,next.present));setHistory(next);if(preview){setCompiled(preview);setSceneSelection(sceneSelection?findSceneItem(preview.project,draft,phase,sceneSelection.id,true)??null:null)}setSelectedTunnel(null);setSelectedPlanObject(null);cancelPlacement();setImportError('')}}
     catch(error){setImportError(error instanceof Error?error.message:'History change rejected.')}
   }
   const generateMine = () => {
@@ -161,6 +166,15 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     cancelPlacement()
     try {const next=compileMine(planProject);setCompiled(next);setPlanOpen(false);setSceneSelection(null);setSelectionFrame(null);setImportError('');setPhase('idle');setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1)}
     catch(error){setImportError(error instanceof Error?error.message:'Unable to generate geometry.')}
+  }
+  const toggleSceneEdit=()=>{
+    if(gizmoBusy)return
+    if(sceneEdit&&!editing){setSceneEdit(false);return}
+    try{
+      if(planProject){const next=compileMine(planProject);const id=activeObjectId;cancelPlacement();setCompiled(next);setPlanOpen(false);setSceneSelection(id?findSceneItem(next.project,draft,phase,id,true)??null:null);setSelectionFrame(null);if(editing){setView('perspective');setCameraMode('orbit');setFrameRequest(v=>v+1)}}
+      else {const p={...baselineMine(),id:uid('mine'),name:'Training layout (copy)',version:1},next=startHistory(p),preview=compileMine(next.present);persist(upsertMine(library.data,next.present));showMine(next,preview)}
+      setSceneEdit(true);setImportError('');dock.openRight()
+    }catch(error){setImportError(error instanceof Error?error.message:'Unable to enter scene editing.')}
   }
   const exportPlan = () => {
     if(!planProject)return
@@ -173,7 +187,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     cancelPlacement();if(!kind)return
     if(!planProject?.tunnels.length){setImportError('Draw a tunnel before adding objects.');return}
     if(kind==='connection'&&planProject.waypoints.length<2){setImportError('Place at least two waypoints before connecting a route.');return}
-    setPlanOpen(true);setSelectedTunnel(null);setSelectedPlanObject(null);setSceneSelection(null);setSelectionFrame(null);setPlacement(kind);setImportError('');setTreeOpen(true);dock.openRight()
+    setSceneEdit(false);setPlanOpen(true);setSelectedTunnel(null);setSelectedPlanObject(null);setSceneSelection(null);setSelectionFrame(null);setPlacement(kind);setImportError('');setTreeOpen(true);dock.openRight()
   }
   const placeObject=(kind:PointKind,point:[number,number])=>{
     let id='';if(editMine(p=>{id=addPointObject(p,kind,uid('object'),point)})){cancelPlacement();selectPlanObject(id)}
@@ -192,6 +206,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   }
   useEffect(() => { setSceneSelection(null);setSelectionFrame(null) }, [scenario.id, scenario.updatedAt, draft.hazard])
   const focusSceneItem = (item: SceneTreeItem) => {
+    if(gizmoBusy)return
     if(editing){cancelPlacement();setSelectedTunnel(item.id.startsWith('tunnel:')?item.id.slice(7):null);setSelectedPlanObject(item.id.startsWith('tunnel:')?null:item.id);return}
     setSceneSelection(item)
   }
@@ -218,7 +233,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
       id: scenario.builtIn ? uid('scenario') : draft.id, updatedAt: Date.now(), createdAt: scenario.builtIn ? Date.now() : scenario.createdAt }
     onSave(next); onSelect(next.id); setDraft(next); setDirty(false); notify(status === 'ready' ? 'Scenario saved and ready for training' : 'Scenario draft saved')
   }
-  const viewportRef=useViewportShortcuts({view,onView:changeView,onFrameAll:frame,onFrameSelected:()=>{if(sceneSelection){if(view==='firstPerson'){setView('perspective');setCameraMode('orbit')}setSelectionFrame(sceneSelection);setFrameRequest(v=>v+1)}else frame()},onMaximize:dock.toggleFocus})
+  const viewportRef=useViewportShortcuts({view,onView:changeView,onFrameAll:frame,onFrameSelected:()=>{if(sceneSelection){if(view==='firstPerson'){setView('perspective');setCameraMode('orbit')}setSelectionFrame(sceneSelection);setFrameRequest(v=>v+1)}else frame()},onMaximize:dock.toggleFocus,onEditorKey:e=>{if(!sceneEdit||editing)return false;if(gizmoBusy)return e.code!=='Escape';if(e.ctrlKey&&!e.altKey&&!e.metaKey&&e.code==='KeyZ'){if(!e.repeat)travelHistory(e.shiftKey?'redo':'undo');return true}if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return false;const mode=e.code==='KeyG'?'translate':e.code==='KeyR'?'rotate':e.code==='KeyS'?'scale':null;if(!mode)return false;if(gizmoAllowed(mode))setGizmoMode(mode);return true}})
   const saved = data.scenarios.find(s => s.id === draft.id) ?? scenario
   return <div className={'sys-editor-layout setup-workspace-v1' + (dock.compact ? ' setup-compact' : '')}
     style={{ '--setup-left': (dock.leftOpen ? dock.left : 0) + 'px', '--setup-right': (dock.rightOpen ? dock.right : 0) + 'px', '--setup-left-divider': dock.leftOpen ? '6px' : '0px', '--setup-right-divider': dock.rightOpen ? '6px' : '0px' } as CSSProperties}>
@@ -240,8 +255,9 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     </aside>
     {dock.leftOpen && !dock.compact && <DockHandle className="setup-left-handle" label="Resize setup navigation" axis="x" value={dock.left} min={180} max={dock.leftMax} onChange={dock.resizeLeft} onReset={() => dock.resizeLeft(235)} />}
     <section className="sys-preview">
-      {editing ? <header className="editor-header"><span>Shaft / tunnel editor · Top plan</span><span>{planProject?.name}</span></header> : <header className="editor-header setup-viewport-header">
+      {editing ? <header className="editor-header"><span>Shaft / tunnel editor · Top plan</span><span>{planProject?.name}</span><button className="scene-edit-toggle" type="button" disabled={!planProject?.tunnels.length} onClick={toggleSceneEdit}><Pencil size={14}/>Edit Scene</button></header> : <header className="editor-header setup-viewport-header">
         <div className="setup-view-tools" role="group" aria-label="Preview view controls">
+          <button className={"scene-edit-toggle"+(sceneEdit?" is-active":"")} type="button" aria-pressed={sceneEdit} disabled={gizmoBusy} onClick={toggleSceneEdit}><Pencil size={14}/>{sceneEdit?"Exit Edit Scene":"Edit Scene"}</button><span className="setup-tool-divider" />
           <select aria-label="Camera view" title="Camera view (Numpad 1 / 3 / 7; Numpad 5 toggles projection)" value={view} onChange={e => changeView(e.target.value as MineView)}>{VIEW_OPTIONS.filter(option => !compiled || option.value !== 'firstPerson').map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
           <select aria-label="Rendering quality" title="Rendering quality" value={quality} onChange={e => setQuality(e.target.value as 'performance' | 'detail')}><option value="performance">Performance</option><option value="detail">Detail</option></select>
           <span className="setup-tool-divider" />
@@ -252,17 +268,23 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
         <div className="setup-view-tools setup-render-modes" role="group" aria-label="Rendering mode">{(['wireframe', 'solid', 'rendered'] as const).map(style => <Button key={style} tone="tool" icon={style === 'wireframe' ? 'grid_on' : style === 'solid' ? 'circle' : 'view_in_ar'} title={style[0].toUpperCase()+style.slice(1)+' (no shortcut assigned)'} aria-label={style} aria-pressed={viewStyle === style} onClick={() => setViewStyle(style)} />)}</div>
       </header>}
       {editing && planProject ? <MinePlan key={planProject.id} project={planProject} selected={selectedTunnel} objectSelected={selectedPlanObject} placement={placement} routeStart={routeStart} onSelect={id=>{setSelectedTunnel(id);setSelectedPlanObject(null)}} onObjectSelect={selectPlanObject} onPlace={placeObject} onRoutePick={pickRoute} onCancelPlacement={cancelPlacement} onDraw={(a,b,bend)=>{const id=uid('tunnel');const ok=editMine(p=>{appendTunnel(p,id,a,b,bend)});if(ok){setSelectedTunnel(id);setSelectedPlanObject(null)}return ok}} onMove={(id,dx,dz)=>editMine(p=>{const t=p.tunnels.find(t=>t.id===id);if(!t)throw Error('Tunnel not found');moveTunnel(t,dx,dz)})} onUndo={()=>{cancelPlacement();travelHistory('undo')}} onRedo={()=>{cancelPlacement();travelHistory('redo')}} canUndo={!!history?.past.length} canRedo={!!history?.future.length} /> : <div className="viewport-stage" ref={viewportRef} data-mine-viewport tabIndex={0} aria-label="Section 3D viewport">
-        {compiled ? <CompiledMineScene mine={compiled} wallMode={wallMode} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={viewStyle} showGrid={showGrid} showRoutes={showRoutes} showLabels={showLabels} selectedRouteId={sceneSelection?.routeId} selectedObjectId={sceneSelection?.id} onObjectSelect={id=>{if(!id){setSceneSelection(null);return}const item=findSceneItem(compiled?.project,draft,phase,id,!!compiled);if(item){setTreeOpen(true);focusSceneItem(item)}}} routeFocus={selectionFrame ?? undefined} /> :
+        {compiled ? <CompiledMineScene gizmo={gizmoTarget?{target:gizmoTarget,mode:effectiveMode,snap:gizmoSnap,onBusy:setGizmoBusy,onCommit:(id,mode,value)=>editMine(p=>applySceneTransform(p,id,mode,value))}:undefined} mine={compiled} wallMode={wallMode} view={view} quality={quality} cameraMode={cameraMode} frameRequest={frameRequest} viewStyle={viewStyle} showGrid={showGrid} showRoutes={showRoutes} showLabels={showLabels} selectedRouteId={sceneSelection?.routeId} selectedObjectId={sceneSelection?.id} onObjectSelect={id=>{if(!id){setSceneSelection(null);return}const item=findSceneItem(compiled?.project,draft,phase,id,!!compiled);if(item){setTreeOpen(true);focusSceneItem(item)}}} routeFocus={selectionFrame ?? undefined} /> :
         <MineScene phase={phase} scenario={draft.hazard} view={view} quality={quality} animateHazards={phase !== 'idle'} frameRequest={frameRequest} cameraMode={cameraMode} showGrid={showGrid} viewStyle={viewStyle} showRoutes={showRoutes} showLabels={showLabels} playerPosition={NODES.find(n => n.id === draft.startingNode)?.position} routeSegments={sceneRoutes(draft, phase)} selectedRouteId={sceneSelection?.routeId} selectedObjectId={sceneSelection?.id} onObjectSelect={id=>{if(!id){setSceneSelection(null);return}const item=findSceneItem(undefined,draft,phase,id,false);if(item){setTreeOpen(true);focusSceneItem(item)}}} routeFocus={selectionFrame ?? undefined} />}
+        {sceneEdit&&compiled&&<div className="scene-gizmo-toolbar" role="toolbar" aria-label="Scene transform tools">
+          {([{mode:'translate',label:'Move',key:'G',Glyph:Move},{mode:'rotate',label:'Rotate',key:'R',Glyph:RotateCcw},{mode:'scale',label:'Scale',key:'S',Glyph:Maximize2}] as const).map(({mode,label,key,Glyph})=><button type="button" key={mode} disabled={gizmoBusy||!gizmoAllowed(mode)} aria-pressed={!!gizmoTarget&&effectiveMode===mode} aria-label={label} title={label+' ('+key+')'} onClick={()=>setGizmoMode(mode)}><Glyph size={17}/></button>)}
+          <span className="scene-gizmo-divider"/><button type="button" title="Undo (Ctrl + Z)" aria-label="Undo" disabled={gizmoBusy||!history?.past.length} onClick={()=>travelHistory('undo')}><Undo2 size={16}/></button><button type="button" title="Redo (Ctrl + Shift + Z)" aria-label="Redo" disabled={gizmoBusy||!history?.future.length} onClick={()=>travelHistory('redo')}><Redo2 size={16}/></button>
+          <span className="scene-gizmo-divider"/><label title="Move 0.25 units; rotate 15 degrees; scale 0.1"><input type="checkbox" checked={gizmoSnap} disabled={gizmoBusy} onChange={e=>setGizmoSnap(e.target.checked)}/>Snap</label>
+          <span className="scene-gizmo-hint">{!gizmoTarget?'Select an object':gizmoTarget.kind==='tunnel'&&effectiveMode==='scale'?'Uniform scale: centre handle':gizmoTarget.kind==='tunnel'?'Horizontal tunnel transform':effectiveMode==='rotate'?'Y-axis rotation':gizmoTarget.kind==='point'?'Move point':'Transform object'}</span>
+        </div>}
         <div className="tool-rail setup-camera-tools" role="group" aria-label="Camera controls">
           {([['orbit', 'orbit', 'Orbit'], ['pan', 'pan_tool', 'Pan'], ['zoom', 'zoom_in', 'Zoom']] as [CameraMode, string, string][]).map(([id, icon, label]) => <Button key={id} tone="tool" icon={icon} title={cameraTooltip(id,label)} aria-label={label} disabled={view === 'firstPerson' || (isAxisView(view) && id === 'orbit')} aria-pressed={cameraMode === id} onClick={() => setCameraMode(id)} />)}
           <span className="setup-tool-divider" /><Button tone="tool" icon="filter_center_focus" title="Frame scene (Home)" aria-label="Frame scene" onClick={frame} />
         </div>
-        <div className="viewport-overlay top-left"><strong>{compiled?.project.name ?? draft.area}</strong><span>{VIEW_OPTIONS.find(option => option.value === view)?.label} · {compiled ? 'Imported geometry preview' : 'Scenario preview'}</span></div>
+        <div className="viewport-overlay top-left"><strong>{compiled?.project.name ?? draft.area}</strong><span>{VIEW_OPTIONS.find(option => option.value === view)?.label} · {compiled ? (sceneEdit?'Edit Scene':'Section preview') : 'Scenario preview'}</span></div>
       </div>}
       <div className="setup-m03-bottom">
         {importError && <div className="setup-m03-error" role="alert">{importError}</div>}
-        {editing ? <div className="sys-preview-phases"><span>Section editor · Not assigned to a drill</span><small>{planProject?.tunnels.length} tunnels · Saved locally</small></div> : compiled ? <div className="sys-preview-phases"><span>Compiled section · Preview only</span><label>Walls <select aria-label="Wall visibility" value={wallMode} onChange={e => setWallMode(e.target.value as WallMode)}><option value="full">Full walls</option><option value="cutaway">Low cutaway</option></select></label><small>{compiled.tunnels.length} tunnels · {compiled.routes.length} routes</small></div> :
+        {editing ? <div className="sys-preview-phases"><span>Section editor · Not assigned to a drill</span><small>{planProject?.tunnels.length} tunnels · Saved locally</small></div> : compiled ? <div className="sys-preview-phases"><span>{sceneEdit?"Edit Scene · Saved locally":"Compiled section · Preview only"}</span><label>Walls <select aria-label="Wall visibility" value={wallMode} onChange={e => setWallMode(e.target.value as WallMode)}><option value="full">Full walls</option><option value="cutaway">Low cutaway</option></select></label><small>{compiled.tunnels.length} tunnels · {compiled.routes.length} routes</small></div> :
       <div className="sys-preview-phases" role="group" aria-label="Preview exercise phase"><span>Preview phase</span>{([['idle', 'Baseline'], ['alarm', 'Hazard'], ['blocked', 'Route loss'], ['reroute', 'Alternate']] as [DrillPhase, string][]).map(([value, label]) => <button type="button" key={value} aria-pressed={phase === value} className={phase === value ? 'selected' : ''} onClick={() => setPhase(value)}>{label}</button>)}<small>Preview only</small></div>}
         <div className="setup-m03-actions">
           <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={e => { const file=e.currentTarget.files?.[0]; e.currentTarget.value=''; if(file) void importMine(file) }} />

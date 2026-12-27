@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { isOrtho, isAxisView, type MineView } from './viewMath'
 import { viewportAction, oppositePreset, type CameraCommand } from './viewportKeys'
 
-type Options={view:MineView;onView:(v:MineView)=>void;onFrameAll:()=>void;onFrameSelected:()=>void;onMaximize:()=>void}
+type Options={view:MineView;onView:(v:MineView)=>void;onFrameAll:()=>void;onFrameSelected:()=>void;onMaximize:()=>void;onEditorKey?:(event:KeyboardEvent)=>boolean}
 export const CAMERA_COMMAND='minesafe:camera-command'
 export const FREE_ORBIT='minesafe:free-orbit'
 
@@ -23,6 +23,7 @@ export function useViewportShortcuts(options:Options){
       if((target instanceof Element&&target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]')) || document.activeElement?.matches('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))return
       const hovering=pointer instanceof Node&&pointer.isConnected&&el.contains(pointer)
       if(!hovering&&!el.contains(document.activeElement))return
+      if(latest.current.onEditorKey?.(e)){e.preventDefault();e.stopImmediatePropagation();return}
       const action=viewportAction(e);if(!action)return
       e.preventDefault();e.stopImmediatePropagation()
       if(e.repeat && ['preset','projection','opposite','frameAll','frameSelected','maximize'].includes(action.type))return
