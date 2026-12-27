@@ -44,7 +44,7 @@ function MineGeometry({mine,wallMode,view,quality,cameraMode,frameRequest,viewSt
     <fog ref={overviewFog} attach="fog" args={['#0b0d0e',20,48]}/>
     <ambientLight intensity={1.05}/><hemisphereLight args={['#becbd4','#3b3530',.55]}/><directionalLight position={[4,9,6]} intensity={viewStyle==='rendered'?2.1:1.65} castShadow={quality==='detail'}/>
     <group ref={model}>
-      <JoinedMine mine={mine} viewStyle={viewStyle} wallMode={wallMode} selectedTunnelId={selectedObjectId?.startsWith('tunnel:')?selectedObjectId.slice(7):undefined} onPick={onObjectSelect?id=>onObjectSelect('tunnel:'+id):undefined}/>
+      <JoinedMine mine={mine} viewStyle={viewStyle} wallMode={wallMode} quality={quality} selectedTunnelId={selectedObjectId?.startsWith('tunnel:')?selectedObjectId.slice(7):undefined} onPick={onObjectSelect?id=>onObjectSelect('tunnel:'+id):undefined}/>
       {selectedObjectId?.startsWith('tunnel:') && <TunnelSelection mine={mine} id={selectedObjectId.slice(7)}/>}
       {tunnelGizmo&&<TunnelGhost key={tunnelGizmo.target.id} mine={mine} config={tunnelGizmo}/>}
       {mine.project.equipment.map(e=><SceneGizmo key={'equipment:'+e.id} target={{id:'equipment:'+e.id,kind:'equipment',position:e.position,yaw:e.yaw??0,scale:e.scale??[1,1,1],length:e.focusSize}} config={activeGizmo('equipment:'+e.id)}><SelectionEdges key={e.id} active={selectedObjectId==='equipment:'+e.id} revision={viewStyle+':'+e.kind+':'+(e.length??'')+':'+(e.axis??'')} onPick={onObjectSelect?()=>onObjectSelect('equipment:'+e.id):undefined}>

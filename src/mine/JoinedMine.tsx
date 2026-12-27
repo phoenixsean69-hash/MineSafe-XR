@@ -2,10 +2,11 @@ import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { MineSurfaceMaterial, applyProjectedUVs } from '../components/world/surfaceMaterials'
 import type { ViewStyle } from '../types'
-import { RockWall, SteelArch } from '../components/world/tunnel'
+import { SteelArch } from '../components/world/tunnel'
 import { tunnelPath, mineFootprints, pointOnJoinedFloor, type Boundary, type CompiledMine, type PlanXY } from './compiler'
 import { SelectionEdges } from '../components/world/SelectionEdges'
-import { WallSelection } from './WallSelection'
+import { JoinedRockWalls } from './JoinedRockWalls'
+import type { WallQuality } from './joinedWallMesh'
 import { nearestTunnel, selectedIntervals, selectionClick } from './selectionMath'
 import type { Vec3, Tunnel } from './project'
 
@@ -16,13 +17,13 @@ function supports(t:Tunnel,walls:Boundary[]){
   for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],length=distance(a,b),dx=(b[0]-a[0])/length,dz=(b[1]-a[1])/length;while(at<=travel+length){const x=a[0]+dx*(at-travel),z=a[1]+dz*(at-travel),h=t.width/2;const feet:PlanXY[]=[[x-dz*h,z+dx*h],[x+dz*h,z-dx*h]];if(feet.every(f=>walls.some(e=>distanceToEdge(f,e)<.18)))result.push({position:[x,t.from[1],z],yaw:Math.PI/2-Math.atan2(dz,dx)});at+=2.2}travel+=length}
   return result
 }
-function boundaryTransform(e:Boundary,y:number){const length=distance(e.a,e.b),yaw=-Math.atan2(e.b[1]-e.a[1],e.b[0]-e.a[0]);const position:Vec3=[(e.a[0]+e.b[0])/2,y,(e.a[1]+e.b[1])/2];return {length,yaw,position}}
 export type WallMode = 'full' | 'cutaway'
 // Stable wall visibility: controlled by the viewport, never the camera.
-export function JoinedMine({mine,viewStyle,wallMode='full',selectedTunnelId,onPick}:{mine:CompiledMine;viewStyle:ViewStyle;wallMode?:WallMode;selectedTunnelId?:string;onPick?:(id:string)=>void}){
+// M09A joined indexed rock walls
+export function JoinedMine({mine,viewStyle,wallMode='full',quality='performance',selectedTunnelId,onPick}:{mine:CompiledMine;viewStyle:ViewStyle;wallMode?:WallMode;quality?:WallQuality;selectedTunnelId?:string;onPick?:(id:string)=>void}){
   const y=mine.project.levels[0].elevation,wireframe=viewStyle==='wireframe'
   // M07B stable transform release
-  const walls=useMemo(()=>mine.joined.walls.filter(e=>distance(e.a,e.b)>.001).map(e=>({...e,...boundaryTransform(e,y)})),[mine.joined.walls,y])
+  const walls=useMemo(()=>mine.joined.walls.filter(e=>distance(e.a,e.b)>1e-6),[mine.joined.walls])
   const arches=useMemo(()=>mine.project.tunnels.flatMap(t=>supports(t,mine.joined.walls).map((s,i)=>({...s,id:t.id+':'+i,t}))),[mine.project.tunnels,mine.joined.walls])
   const paths=useMemo(()=>mine.project.tunnels.map(t=>({id:t.id,path:tunnelPath(t)})),[mine.project.tunnels])
   const selected=mine.project.tunnels.find(t=>t.id===selectedTunnelId)
@@ -42,11 +43,9 @@ export function JoinedMine({mine,viewStyle,wallMode='full',selectedTunnelId,onPi
     g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.computeVertexNormals();applyProjectedUVs(g, 2);g.computeBoundingBox();return g
   },[mine.joined,y])
   useEffect(()=>()=>floor.dispose(),[floor])
-  const wall=(e:typeof walls[number],band:'base'|'upper',i:number)=><group key={i} position={e.position} rotation={[0,e.yaw,0]} onClick={onPick?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();const dx=e.b[0]-e.a[0],dz=e.b[1]-e.a[1],t=Math.max(0,Math.min(1,((event.point.x-e.a[0])*dx+(event.point.z-e.a[1])*dz)/(e.length*e.length)));pickAt([e.a[0]+t*dx,e.a[1]+t*dz])}:undefined}><RockWall span={{side:-1,start:-e.length/2,end:e.length/2}} halfWidth={0} height={e.height} along="x" band={band} viewStyle={viewStyle}/>{selectionRanges[i].length>0&&<WallSelection length={e.length} height={e.height} band={band} ranges={selectionRanges[i]}/>}</group>
   return <group>
     <mesh geometry={floor} receiveShadow onClick={onPick?event=>{if(!selectionClick(event.button,event.delta))return;event.stopPropagation();pickAt([event.point.x,event.point.z])}:undefined}>{viewStyle === 'rendered' ? <MineSurfaceMaterial surface="gravel" /> : <meshStandardMaterial color="#56636c" roughness={.96} wireframe={wireframe} side={THREE.DoubleSide}/>}</mesh>
-    {walls.map((e,i)=>wall(e,'base',i))}
-    <group visible={wallMode === 'full'}>{walls.map((e,i)=>wall(e,'upper',i))}</group>
+    <JoinedRockWalls walls={walls} elevation={y} quality={quality} viewStyle={viewStyle} wallMode={wallMode} selectionRanges={selectionRanges} onPick={onPick?pickAt:undefined}/>
     {arches.map(s=><group key={s.id} position={s.position} rotation={[0,s.yaw,0]}><SelectionEdges active={s.t.id===selectedTunnelId} revision={viewStyle} onPick={onPick?()=>onPick(s.t.id):undefined}><SteelArch halfWidth={s.t.width/2} height={s.t.height} profile={s.t.profile} wireframe={wireframe}/></SelectionEdges></group>)}
   </group>
 }
