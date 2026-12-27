@@ -21,7 +21,7 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp, sectionI
   const [notes, setNotes] = useState(session?.notes ?? '')
   const [filter, setFilter] = useState('all')
   const [panel, setPanel] = useState('results')
-  const [inspectorOpen, setInspectorOpen] = useState(true)
+  const [inspectorOpen, setInspectorOpen] = useState(false)
   const [library,setLibrary]=useState(readLocalMines)
   useEffect(()=>{
     const refresh=()=>setLibrary(readLocalMines())
@@ -72,8 +72,8 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp, sectionI
       </div>
     </header>
     <div className="sys-review-body">
-      <section className="sys-replay-scene" aria-label="Drill replay">
-        <ReplayViewport key={session.id} selector={selector} session={session} time={time} preferences={data.preferences} inspectorOpen={inspectorOpen} onToggleInspector={()=>setInspectorOpen(v=>!v)}/>
+      <section className="sys-replay-scene mxr-wb-replay" aria-label="Drill replay">
+        <ReplayViewport key={session.id} selector={selector} session={session} time={time} preferences={data.preferences} onInspect={inspect} inspectorOpen={inspectorOpen} onToggleInspector={()=>setInspectorOpen(v=>!v)}/>
         <div className="sys-replay-controls" aria-label="Replay controls">
           <div className="sys-replay-transport">
             <Button tone="tool" icon="first_page" title="Inspect baseline" onClick={() => inspect(-1)} />
