@@ -181,7 +181,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
   // M07B stable transform release
   const saveSection=()=>{
     if(!planProject||gizmoBusy)return
-    try {persist(upsertMine(library.data,planProject));setImportError('');notify('Section saved locally')}
+    try {persist(upsertMine(library.data,planProject));setImportError('');notify('Saved "'+planProject.name+'"')}
     catch(error){setImportError(error instanceof Error?error.message:'Section save failed.')}
   }
   const openSaveAs=()=>{
@@ -195,7 +195,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
       const preview=!editing&&compiled?reuseSectionGeometry(compiled,compileMine(next.present)):null
       persist(upsertMine(library.data,next.present));setHistory(next);setCompiled(preview)
       if(preview&&sceneSelection)setSceneSelection(findSceneItem(preview.project,draft,phase,sceneSelection.id,true)??null)
-      setSaveAsOpen(false);setSaveAsError('');setImportError('');notify('Section saved as '+project.name)
+      setSaveAsOpen(false);setSaveAsError('');setImportError('');notify('Saved as "'+project.name+'"')
     }catch(error){setSaveAsError(error instanceof Error?error.message:'Save As failed.')}
   }
   // Save shortcuts apply throughout Scenario Setup, including the inspector.

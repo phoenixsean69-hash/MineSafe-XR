@@ -39,7 +39,7 @@ export default function SystemApp() {
   const [scenarioId, setScenarioId] = useState('builtin-fire')
   const [runScenario, setRunScenario] = useState<Scenario | null>(null)
   const [menu, setMenu] = useState<string | null>(null)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState<{text:string}|null>(null)
   const [help, setHelp] = useState(false)
   const [endDialog, setEndDialog] = useState(false)
   const [addTrainee, setAddTrainee] = useState(false)
@@ -55,7 +55,7 @@ export default function SystemApp() {
   useEffect(()=>{setSectionId('')},[active?.id])
   const selected = data?.scenarios.find(s => s.id === scenarioId) ?? data?.scenarios.find(s => s.status === 'ready') ?? data?.scenarios[0]
 
-  const notify = useCallback((text: string) => setMessage(text), [])
+  const notify = useCallback((text: string) => setMessage({text}), [])
   const changeActive = useCallback((change: (session: TrainingSession) => TrainingSession) => {
     update(current => {
       const index = current.sessions.findIndex(session => session.id === current.activeSessionId)
@@ -90,7 +90,7 @@ export default function SystemApp() {
   }, [active?.id, active?.status])
   useEffect(() => {
     if (!message) return
-    const timer = window.setTimeout(() => setMessage(''), 5000)
+    const timer = window.setTimeout(() => setMessage(null), 3000)
     return () => window.clearTimeout(timer)
   }, [message])
   useEffect(() => {
@@ -290,7 +290,7 @@ export default function SystemApp() {
       <span className={(store.error ? 'value-danger ' : '') + (page === 'Drill' ? 'timeline-save-status' : '')}>{page === 'Drill' && <TimelineGlyph name="save" />}{store.error ? 'Unsaved changes' : store.saving ? 'Saving...' : 'Saved on this device'}</span>
       {sectionInspection?<span>Inspection only</span>:<><span>{status}</span><span className="header-v1-context" title={(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}>{(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).code} · {(page === 'Scenario Setup' ? selected : active?.scenario ?? selected).area}</span>
       <span>{active?.participants.map(p => p.name).join(', ') || data.preferences.organisation || 'Local workspace'}</span><span>{duration(active ? activeTime(active, now) : 0)}</span></>}</div></footer>
-    {message && <div className="app-toast" role="status">{message}</div>}
+    {message && <div className="app-toast" role="status">{message.text}</div>}
     {leaveDialog && <Modal title="Leave unsaved scenario edits?" onClose={() => { pendingNavigation.current = null; setLeaveDialog(false) }}>
       <p>Your saved scenario will be retained. The current unsaved edits will be discarded if you leave.</p>
       <footer className="sys-dialog-actions"><Button onClick={() => { pendingNavigation.current = null; setLeaveDialog(false) }}>Keep editing</Button>
