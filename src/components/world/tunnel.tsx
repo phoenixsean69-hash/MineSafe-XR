@@ -1,5 +1,6 @@
 // M09C equipment detail
-import { EquipmentMaterial, useEquipmentFinish } from './EquipmentMaterials'
+import { EquipmentMaterial, EquipmentDetail, useEquipmentFinish } from './EquipmentMaterials'
+import { GeneratedMesh,batch } from './AdvancedAssetGeometry'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -35,29 +36,21 @@ export function RockWall({ span, halfWidth, height, along, band, viewStyle }: {
 
 export function SteelArch({ halfWidth, height, wireframe, profile }: { halfWidth: number; height: number; wireframe: boolean; profile: 'arched'|'rectangular' }) {
   const {detail}=useEquipmentFinish()
-  const geometry = useMemo(() => {
-    const w = halfWidth - 0.055, h = height - 0.12, t = Math.min(.13,w*.4)
-    const shape = new THREE.Shape()
-    const spring=h*.70
-    shape.moveTo(-w,0);shape.lineTo(-w,profile==='rectangular'?h:spring)
-    if(profile==='rectangular'){shape.lineTo(w,h)}else{shape.absellipse(0,spring,w,h-spring,Math.PI,0,true,0)}
-    shape.lineTo(w,0);shape.lineTo(w-t,0)
-    shape.lineTo(w-t,profile==='rectangular'?h-t:spring)
-    if(profile==='rectangular'){shape.lineTo(-w+t,h-t)}else{shape.absellipse(0,spring,w-t,Math.max(.08,h-spring-t),0,Math.PI,false,0)}
-    shape.lineTo(-w+t,0);shape.closePath()
-    const result = new THREE.ExtrudeGeometry(shape, { depth: .16, bevelEnabled:detail, bevelThickness:.012,bevelSize:.008,bevelSegments:1,steps:1,curveSegments:detail?12:6 })
-    result.translate(0,0,-0.08)
-    return result
-  },[halfWidth,height,profile,detail])
-  useEffect(() => () => geometry.dispose(), [geometry])
+  const key=`${halfWidth}/${height}/${profile}/${detail}`
+  const w=halfWidth-.055,h=height-.12,t=Math.min(.13,w*.4),spring=h*.7
+  const strip=(outer:number,inner:number,depth:number)=>{
+    const s=new THREE.Shape(),ow=w-outer,iw=w-inner,oh=h-outer,ih=h-inner
+    s.moveTo(-ow,0);s.lineTo(-ow,profile==='rectangular'?oh:spring)
+    if(profile==='rectangular')s.lineTo(ow,oh);else s.absellipse(0,spring,ow,Math.max(.04,oh-spring),Math.PI,0,true,0)
+    s.lineTo(ow,0);s.lineTo(iw,0);s.lineTo(iw,profile==='rectangular'?ih:spring)
+    if(profile==='rectangular')s.lineTo(-iw,ih);else s.absellipse(0,spring,iw,Math.max(.03,ih-spring),0,Math.PI,false,0)
+    s.lineTo(-iw,0);s.closePath()
+    return new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:false,curveSegments:detail?20:10,steps:1}).translate(0,0,-depth/2)
+  }
   return <group>
-    <mesh geometry={geometry} castShadow receiveShadow>
-      <EquipmentMaterial surface="weathered" color="#78848b" roughness={.57} metalness={.58} wireframe={wireframe}/>
-    </mesh>
-    {[-1,1].map(side => <mesh key={side} position={[side*(halfWidth-0.13),0.075,0]} receiveShadow>
-      <boxGeometry args={[0.27,0.15,0.34]} />
-      <EquipmentMaterial surface="steel" color="#858b8e" roughness={.93} wireframe={wireframe}/>
-    </mesh>)}
+    <GeneratedMesh shapeKey={key} make={()=>batch([strip(0,t*.24,.18),strip(t*.24,t*.76,.065),strip(t*.76,t,.18)])} color="#78848b" surface="weathered" wireframe={wireframe}/>
+    {[-1,1].map(side=><mesh key={side} position={[side*(halfWidth-.13),.045,0]} receiveShadow><boxGeometry args={[.28,.09,.34]}/><EquipmentMaterial color="#858b8e" surface="steel" wireframe={wireframe}/></mesh>)}
+    <EquipmentDetail><GeneratedMesh shapeKey={key} make={()=>batch([-1,1].flatMap(side=>[-.115,.115].flatMap(z=>[-.085,.085].map(x=>new THREE.CylinderGeometry(.023,.023,.032,6).translate(side*(halfWidth-.13)+x,.105,z)))))} color="#92999d" surface="steel" wireframe={wireframe}/></EquipmentDetail>
   </group>
 }
 
