@@ -49,8 +49,12 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp, sectionI
   }, [playing, speed, session?.id, sectionId])
   useEffect(() => { if (session && time >= session.elapsedMs) setPlaying(false) }, [time, session?.elapsedMs])
   const selector=<label className="shaft-selector debrief-section-selector" title={library.error??'Switch between recorded replay and saved section inspection'}>Shaft / tunnel<select aria-label="Select Debrief shaft or tunnel" value={sectionId} onChange={e=>{setPlaying(false);onSectionChange(e.target.value)}}><option value="">Training section (recorded replay)</option>{library.data.projects.map(p=><option key={p.id} value={p.id}>{p.name} / v{p.version}</option>)}{sectionId&&!selectedSection&&<option value={sectionId}>Section unavailable</option>}{library.error&&<option value="__library-error" disabled>{library.error}</option>}</select></label>
-  if(sectionId)return <div className="sys-debrief debrief-workspace-v1 debrief-section-inspection mxr-debrief-compact">
-    <DebriefSectionPlan key={sectionId+':'+(selectedSection?.version??0)} mine={preview.mine} selector={selector} scenario={inspectionScenario} error={preview.error}/>
+  const workspaceSelector=<><span className="mxr-compact-title" title={sectionId?'Saved section / inspection only':session?.scenario.title??'No recorded drill'}>Debrief</span>{selector}<div className="mxr-compact-record-actions"><Button tone="tool" icon="download" title="Export record" aria-label="Export record" disabled={!!sectionId||!session} onClick={()=>{if(session&&!sectionId)downloadSession(session)}}/><Button tone="tool" icon="play_arrow" title="Repeat drill" aria-label="Repeat drill" disabled={!!sectionId||!session} onClick={()=>{if(session&&!sectionId)onRepeat()}}/></div></>
+  if(sectionId)return <div className="sys-debrief debrief-workspace-v1 debrief-section-inspection mxr-debrief-compact sys-review-focused">
+    <div className="sys-review-body"><section className="sys-replay-scene mxr-wb-replay" aria-label="Section inspection">
+      <DebriefSectionPlan key={sectionId+':'+(selectedSection?.version??0)} mine={preview.mine} selector={workspaceSelector} scenario={inspectionScenario} error={preview.error}/>
+      <div className="sys-replay-controls mxr-inspection-transport" aria-label="Replay controls / no recorded simulation"><div className="sys-replay-transport"><Button tone="tool" icon="first_page" title="Inspect baseline" disabled/><Button tone="tool" icon="skip_previous" title="Previous recorded event" disabled/><Button tone="tool" icon="play_arrow" title="Play replay" disabled/><Button tone="tool" icon="skip_next" title="Next recorded event" disabled/></div><input aria-label="Replay time" type="range" min={0} max={1} value={0} disabled readOnly/><span>No recorded simulation</span><select aria-label="Replay speed" disabled value={1}><option value={1}>1x</option></select></div>
+    </section></div>
   </div>
   if (!session) return <div className="sys-debrief debrief-workspace-v1"><header className="sys-review-heading"><div className="sys-review-title"><h1>Debrief</h1><span>No recorded drill selected</span></div></header><section className="debrief-empty-replay"><header className="editor-header">{selector}</header><Empty icon="fact_check" title="No drill selected">Open a saved drill to replay its events, or select a saved section to inspect its geometry.</Empty></section></div>
   const score = drillScore(session)
@@ -61,11 +65,11 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp, sectionI
   const next = session.events.find(event => event.atMs > time)
   const people = session.participants.map(p => p.name).join(', ')
   const tabs = [['results', 'Results'], ['events', 'Events'], ['notes', 'Notes']]
-  const replaySelector=<><span className="mxr-compact-title" title={session.scenario.title+' / '+session.scenario.code+' / v'+session.scenario.version+' / '+people}>{session.scenario.title}</span>{selector}<div className="mxr-compact-record-actions"><Button tone="tool" icon="download" title="Export record" aria-label="Export record" onClick={()=>downloadSession(session)}/><Button tone="tool" icon="play_arrow" title="Repeat drill" aria-label="Repeat drill" onClick={onRepeat}/></div></>
+
   return <div className={'sys-debrief debrief-workspace-v1 mxr-debrief-compact' + (inspectorOpen ? '' : ' sys-review-focused')}>
     <div className="sys-review-body">
       <section className="sys-replay-scene mxr-wb-replay" aria-label="Drill replay">
-        <ReplayViewport key={session.id} selector={replaySelector} session={session} time={time} preferences={data.preferences} onInspect={inspect} inspectorOpen={inspectorOpen} onToggleInspector={()=>setInspectorOpen(v=>!v)}/>
+        <ReplayViewport key={session.id} selector={workspaceSelector} session={session} time={time} preferences={data.preferences} onInspect={inspect} inspectorOpen={inspectorOpen} onToggleInspector={()=>setInspectorOpen(v=>!v)}/>
         <div className="sys-replay-controls" aria-label="Replay controls">
           <div className="sys-replay-transport">
             <Button tone="tool" icon="first_page" title="Inspect baseline" onClick={() => inspect(-1)} />

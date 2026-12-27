@@ -59,7 +59,7 @@ export function ReviewPlan({mine,trace,selected,onSelect,source,toolbarHost}:Pro
   })
   const toggleMeasure=()=>{setMeasure(v=>!v);setA(null);setB(null)}
   const planTools = <div className="review-plan-actions mxr-plan-tools" role="group" aria-label="Plan controls">
-      {trace&&<><label className="review-heat-control">Layer <select aria-label="Analysis layer" value={heatMode} disabled={!track?.available} onChange={e=>setHeatMode(e.target.value as HeatMode|'off')}><option value="off">Plan only</option>{HEAT_MODES.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+      {<><label className="review-heat-control">Layer <select aria-label="Analysis layer" value={heatMode} disabled={!track?.available} onChange={e=>setHeatMode(e.target.value as HeatMode|'off')}><option value="off">Plan only</option>{HEAT_MODES.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       {heatMode!=='off'&&track?.available&&<><select aria-label="Heatmap time range" value={heatScope} onChange={e=>setHeatScope(e.target.value as 'full'|'cursor')}><option value="full">Entire record</option><option value="cursor">Up to cursor</option></select><select aria-label="Heatmap grid cell size" value={resolution} onChange={e=>setResolution(Number(e.target.value))}>{[.5,1,2,4].map(n=><option key={n} value={n}>{n} {units==='m'?'m':'su'} grid</option>)}</select></>}</>}
       <div className="mxr-plan-tool-group" role="group" aria-label="Measurements and display">
         <button type="button" title="Measure between two points" aria-label="Measure between two points" aria-pressed={measure} onClick={toggleMeasure}><MoveHorizontal size={17} aria-hidden="true"/></button>

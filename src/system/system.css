@@ -1458,3 +1458,16 @@
 .debrief-workspace-v1 .review-plan.review-plan-analysis.review-plan-external-toolbar{grid-template-rows:minmax(0,1fr) auto auto;}
 .debrief-workspace-v1 .mxr-wb-layout .mxr-wb-select select{height:25px;min-height:0;max-width:150px;}
 .debrief-workspace-v1 .mxr-wb-error>.editor-header{overflow-x:auto;white-space:nowrap;}
+
+/* M14C shared Debrief workstation */
+.debrief-workspace-v1 .mxr-wb-geometry{min-width:0;color:#c2cdd6;}
+.debrief-workspace-v1 .mxr-wb-geometry .setup-scene-tree{max-height:none;min-height:0;flex:none;overflow:visible;}
+.debrief-workspace-v1 .mxr-wb-geometry .setup-tree-scroll{overflow:visible;flex:none;}
+.debrief-workspace-v1 .mxr-wb-geometry .setup-tree-item{white-space:normal;box-sizing:border-box;}
+.debrief-workspace-v1 .mxr-wb-geometry .shaft-inspection-note{padding:8px 12px;}
+.debrief-workspace-v1 .mxr-wb-geometry .shaft-inspection-note p{margin:4px 0 0;color:#a9b8c3;}
+.system-app .debrief-workspace-v1 .mxr-wb-layout .mxr-wb-select select{box-sizing:border-box;height:27px;min-height:27px;line-height:normal;padding:2px 5px;font-size:11px;}
+.debrief-workspace-v1 .mxr-wb-layout{min-height:32px;box-sizing:border-box;flex-wrap:nowrap;}
+.debrief-workspace-v1 .mxr-wb-layout>*{flex-shrink:0;}
+.debrief-workspace-v1 .mxr-inspection-transport input:disabled{opacity:.45;}
+.app-shell.system-app .debrief-workspace-v1 .mxr-wb-tools button:disabled{opacity:.45;cursor:default;}
