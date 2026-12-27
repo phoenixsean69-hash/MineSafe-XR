@@ -8,7 +8,7 @@ export function emptyMine(id: string): MineProject {
 export function validateEditorProject(project: MineProject): MineProject {
   const p=validateMineProject(project)
   if(p.levels.length!==1||p.shafts.length)throw Error('Mine editor supports one horizontal level only.')
-  if(p.tunnels.length>48)throw Error('Maximum 48 tunnels in this editor.')
+  if(p.tunnels.length>128)throw Error('Maximum 128 tunnels in this editor.')
   for(const t of p.tunnels)validateTunnelShape(t)
   mineFootprints(p)
   return p

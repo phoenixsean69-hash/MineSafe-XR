@@ -45,7 +45,7 @@ export function addPointObject(p:MineProject,kind:PointKind,id:string,point:[num
   const h=Math.max(...matches.map(f=>f.height)),name=labelFor(kind)
   const at=(offset:number):Vec3=>[point[0],level.elevation+Math.min(offset,h),point[1]]
   if(kind==='waypoint'){
-    if(p.waypoints.length>=200)throw Error('Maximum 200 waypoints.')
+    if(p.waypoints.length>=512)throw Error('Maximum 512 waypoints.')
     p.waypoints.push({id,name:(anchor?'Opening ':'Waypoint ')+(p.waypoints.length+1),levelId:level.id,position:at(0),...(anchor?{openingWidth:1.5}:{})});return 'node:'+id
   }
   if(kind==='fire'||kind==='rockfall'||kind==='ventilation'){
@@ -59,7 +59,7 @@ export function addPointObject(p:MineProject,kind:PointKind,id:string,point:[num
   p.equipment.push(e);return 'equipment:'+id
 }
 export function addConnection(p:MineProject,id:string,from:string,to:string,route:Connection['route']='primary'):string {
-  if(p.connections.length>=300)throw Error('Maximum 300 route connections.')
+  if(p.connections.length>=1024)throw Error('Maximum 1024 route connections.')
   const e:Connection={id,from,to,route};checkRoute(p,e);p.connections.push(e);return 'edge:'+id
 }
 export function updateObject(p:MineProject,obj:SceneObject):void {

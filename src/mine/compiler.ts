@@ -38,8 +38,8 @@ export function routeOnFloors(tunnels:CompiledTunnel[],a:Vec3,b:Vec3):boolean {
 export function compileMine(input: unknown): CompiledMine {
   const project=validateMineProject(input)
   check(project.levels.length===1 && project.shafts.length===0,'M03 supports a single horizontal level only; shafts and ramps come later.')
-  check(project.tunnels.length>0 && project.tunnels.length<=48,'Use 1–48 tunnels in an M03 preview.')
-  check(project.equipment.length<=64 && project.hazards.length<=32 && project.waypoints.length<=200 && project.connections.length<=300,'Project exceeds M03 preview object limits.')
+  check(project.tunnels.length>0 && project.tunnels.length<=128,'Use 1–128 tunnels in a mine preview.')
+  check(project.equipment.length<=64 && project.hazards.length<=32 && project.waypoints.length<=512 && project.connections.length<=1024,'Project exceeds M03 preview object limits.')
   const tunnels=project.tunnels.map(compileTunnel)
   const joined=joinGeometry(project)
   const nodes=new Map(project.waypoints.map(n=>[n.id,n.position]))
@@ -126,7 +126,7 @@ export function mineFootprints(project:MineProject):Footprint[]{
       result.push({tunnelId:a.t.id,height:Math.min(a.t.height,b.t.height),points:Array.from({length:16},(_,k)=>add(u,[r*Math.cos(k*Math.PI/8),r*Math.sin(k*Math.PI/8)]))})
     }
   }
-  check(result.length<=192,'Joined geometry exceeds 192 footprint pieces; use fewer curves.')
+  check(result.length<=1600,'Joined geometry exceeds 1600 footprint pieces; use fewer curves.')
   return result
 }
 export function footprintPath(p:Footprint){return 'M '+p.points.map(v=>v.join(' ')).join(' L ')+' Z'}
@@ -222,7 +222,7 @@ function cutWaypointOpenings(project:MineProject,walls:Boundary[]):Boundary[]{
 export function joinGeometry(project:MineProject,footprints=mineFootprints(project),withWaypoints=true):JoinedGeometry{
   const polyEdges=footprints.map(edgesOf),all=polyEdges.flat(),xs=all.map(e=>e.a[0]);
   for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const x=edgeCrossX(all[i],all[j]);if(x!==null)xs.push(x)}
-  xs.sort((a,b)=>a-b);const events=xs.filter((x,i)=>i===0||x-xs[i-1]>EPS);check(events.length<=4096,'Too many overlapping junctions for preview.')
+  xs.sort((a,b)=>a-b);const events=xs.filter((x,i)=>i===0||x-xs[i-1]>EPS);check(events.length<=16000,'Too many overlapping junctions for preview.')
   const floor:number[]=[],boundary:Boundary[]=[],y=project.levels[0].elevation
   const tri=(a:PlanXY,b:PlanXY,c:PlanXY)=>{if(Math.abs(cross(sub(b,a),sub(c,a)))>EPS){for(const p of [a,c,b])floor.push(p[0],y,p[1])}}
   let left:Band[]=[]
@@ -246,7 +246,7 @@ export function joinGeometry(project:MineProject,footprints=mineFootprints(proje
     cuts=cuts.filter(([a,b])=>b>a+EPS).sort((a,b)=>a[0]-b[0]);let start=0;const pieces:Boundary[]=[];for(const [a,b] of cuts){if(a>start+EPS)pieces.push({a:lerp(edge.a,edge.b,start),b:lerp(edge.a,edge.b,a),height:edge.height});start=Math.max(start,b)}if(start<1-EPS)pieces.push({a:lerp(edge.a,edge.b,start),b:edge.b,height:edge.height});return pieces
   })
   const finalWalls=withWaypoints?cutWaypointOpenings(project,walls):walls
-  check(floor.length>0&&finalWalls.length<=4096,'Joined floor or wall geometry exceeds preview limits.')
+  check(floor.length>0&&finalWalls.length<=16000,'Joined floor or wall geometry exceeds preview limits.')
   return {footprints,floor,boundary:merged,walls:finalWalls}
 }
 /* M11 wall waypoints and infrastructure */
