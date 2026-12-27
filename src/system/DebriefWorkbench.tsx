@@ -8,7 +8,9 @@ import { Maximize2, Minimize2, X, GripVertical, PanelLeft, PanelRight, PanelBott
 import { DockSplitter } from './DockSplitter'
 import { clampSplit, moveDock, type DockLayout, type DockEdge } from './dockingLayout'
 
-type PanelKind = 'events' | 'response' | 'movement' | 'summary' | 'properties' | 'none'
+import { ANALYSIS_KINDS, isAnalysisKind, restoreAnalysisKind, type AnalysisKind } from './debriefPanelKinds'
+
+type PanelKind = AnalysisKind | 'properties' | 'none'
 type Layout = DockLayout<PanelKind>
 const labels:Record<PanelKind,string> = {events:'Incident chronology',response:'Expected response',movement:'Movement analysis',summary:'Summary',properties:'Section properties',none:'Closed'}
 const defaults:Layout = {side:'events',bottom:'movement',width:29,height:27,edge:'right'}
@@ -20,8 +22,8 @@ function loadLayout(hasMovement:boolean,hasRecord:boolean):Layout {
 function timeLabel(ms:number){return ms<0?'Baseline':duration(ms)}
 export function DebriefWorkbench({session,track,time,units,onInspect,selector,inspectorOpen,onToggleInspector,renderPlan,properties,sectionSummary}:{session:TrainingSession|null; properties?:ReactNode; sectionSummary?:ReactNode;track?:ReplayTrack;time:number;units:'m'|'scene';onInspect:(ms:number)=>void;selector:ReactNode;inspectorOpen:boolean;onToggleInspector:()=>void;renderPlan:(toolbarHost:HTMLDivElement|null)=>ReactNode}) {
   const [initialLayout]=useState(()=>loadLayout(track?.available===true,session!==null))
-  const defaultBottom:PanelKind=!session?'summary':track?.available?'movement':'response'
-  const [analysisKind,setAnalysisKind]=useState<PanelKind>(initialLayout.bottom==='none'?defaultBottom:initialLayout.bottom)
+  const defaultBottom:AnalysisKind=!session?'summary':track?.available?'movement':'response'
+  const [analysisKind,setAnalysisKind]=useState<AnalysisKind>(()=>restoreAnalysisKind(initialLayout.bottom,defaultBottom))
   const [analysisOpen,setAnalysisOpen]=useState(false)
   const analysisToggle=useRef<HTMLButtonElement>(null)
   const [layout,setLayout]=useState<Layout>(()=>({...initialLayout,bottom:'none'}))
@@ -44,7 +46,8 @@ export function DebriefWorkbench({session,track,time,units,onInspect,selector,in
   const unit=units==='m'?'m':'su'
   const selectedEvent=[...(session?.events??[])].reverse().find(e=>e.atMs<=time)?.id
   const visibleEvents=(session?.events??[]).filter(e=>filter==='all'||e.kind===filter)
-  const setSlot=(kind:PanelKind)=>{setFocus(null);setLayout(l=>({...l,side:kind}))}
+  const lastSide=useRef<PanelKind>(initialLayout.side==='none'?'properties':initialLayout.side)
+  const setSlot=(kind:PanelKind)=>{if(kind!=='none')lastSide.current=kind;setFocus(null);setLayout(l=>({...l,side:kind}))}
   const openAnalysis=()=>{endDrag();setAnalysisOpen(true)}
   const closeAnalysis=()=>{setAnalysisOpen(false);requestAnimationFrame(()=>analysisToggle.current?.focus())}
   const controls=<div className="mxr-wb-tools">{selector}<span className="debrief-replay-time">{session?timeLabel(time):'No record'}</span><div className="mxr-toolbar-spacer"/><div className="mxr-plan-tool-host" ref={setToolbarHost} hidden={focus!==null&&focus!=='plan'}/><button type="button" title={focus==='plan'?'Restore workspace':'Maximize plan'} aria-label={focus==='plan'?'Restore workspace':'Maximize plan'} aria-pressed={focus==='plan'} onClick={()=>setFocus(f=>f==='plan'?null:'plan')}>{focus==='plan'?<Minimize2 size={15}/>:<Maximize2 size={15}/>}</button><Button tone="tool" icon="tune" title={inspectorOpen?'Hide review panel':'Show review panel'} aria-label={inspectorOpen?'Hide review panel':'Show review panel'} aria-expanded={inspectorOpen} aria-controls={session?'review-inspector':undefined} disabled={!session} onClick={onToggleInspector}/></div>
@@ -75,7 +78,7 @@ export function DebriefWorkbench({session,track,time,units,onInspect,selector,in
     onDragOver={e=>{if(!focus&&dragged&&e.dataTransfer.types.includes('application/x-mxr-dock')){e.preventDefault();e.dataTransfer.dropEffect='move'}}}
     onDrop={e=>{if(!focus&&dragged&&readDrag(e)){e.preventDefault();dockTo(layout.edge)}}}>
     <header draggable={focus===null} title="Drag panel to a docking target" onDragStart={e=>{if((e.target as HTMLElement).closest('button,select,option,label')){e.preventDefault();return}e.dataTransfer.setData('application/x-mxr-dock','side');e.dataTransfer.effectAllowed='move';setDragged(true)}} onDragEnd={endDrag}>
-      <GripVertical size={14} aria-hidden="true"/><strong>{labels[layout.side]}</strong>
+      <GripVertical size={14} aria-hidden="true"/><select className="mxr-side-panel-select" aria-label={layout.edge==='left'?'Left analysis panel':'Right analysis panel'} title={labels[layout.side]} value={layout.side} onChange={e=>setSlot(e.target.value as PanelKind)}>{Object.entries(labels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>
       <button type="button" aria-label={focus==='side'?'Restore workspace':'Maximize '+labels[layout.side]} title={focus==='side'?'Restore workspace':'Maximize panel'} onClick={()=>{endDrag();setFocus(f=>f==='side'?null:'side')}}>{focus==='side'?<Minimize2 size={14}/>:<Maximize2 size={14}/>}</button>
       <button type="button" title="Close panel" aria-label={'Close '+labels[layout.side]} onClick={()=>{endDrag();setSlot('none')}}><X size={14}/></button>
     </header><div className="mxr-wb-dock-content">{content(layout.side)}</div></section>
@@ -90,13 +93,13 @@ export function DebriefWorkbench({session,track,time,units,onInspect,selector,in
       {!focus&&dragged&&<div className="mxr-dock-targets" aria-label="Docking destinations">{(['left','right'] as const).map(target=><div key={target} className={'mxr-dock-target mxr-dock-target-'+target+(over===target?' over':'')} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect='move';setOver(target)}} onDragLeave={()=>setOver(null)} onDrop={e=>{e.preventDefault();e.stopPropagation();if(readDrag(e))dockTo(target);else endDrag()}}>Dock {target}</div>)}</div>}
     </div>
     <footer className="mxr-wb-layout"><span>Workspace layout</span>
-      <label className="mxr-wb-select">{layout.edge==='left'?'Left':'Right'} <select aria-label={layout.edge==='left'?'Left analysis panel':'Right analysis panel'} value={layout.side} onChange={e=>setSlot(e.target.value as PanelKind)}>{Object.entries(labels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+      {!sideOpen&&<button type="button" title="Reopen side panel" aria-label="Reopen side panel" onClick={()=>setSlot(lastSide.current)}>{layout.edge==='left'?<PanelLeft size={15}/>:<PanelRight size={15}/>}<span>Open side panel</span></button>}
       <button type="button" title={layout.edge==='left'?'Dock side panel right':'Dock side panel left'} aria-label={layout.edge==='left'?'Dock side panel right':'Dock side panel left'} onClick={()=>{setFocus(null);setLayout(l=>({...l,edge:l.edge==='left'?'right':'left'}))}}>{layout.edge==='left'?<PanelRight size={15}/>:<PanelLeft size={15}/>}</button>
-      <button type="button" onClick={()=>{endDrag();setAnalysisKind(defaultBottom);setAnalysisOpen(false);setLayout({...defaults,side:session?defaults.side:'properties',bottom:'none'});setFocus(null)}}>Reset layout</button>
+      <button type="button" onClick={()=>{endDrag();lastSide.current=session?defaults.side:'properties';setAnalysisKind(defaultBottom);setAnalysisOpen(false);setLayout({...defaults,side:session?defaults.side:'properties',bottom:'none'});setFocus(null)}}>Reset layout</button>
     </footer>
     {analysisOpen&&<Modal title={labels[analysisKind]} onClose={closeAnalysis} wide footer={<Button onClick={closeAnalysis}>Close</Button>}>
       <div className="mxr-analysis-popup">
-        <div className="mxr-analysis-popup-tools"><label>Analysis <select aria-label="Bottom analysis panel" value={analysisKind} onChange={e=>setAnalysisKind(e.target.value as PanelKind)}>{Object.entries(labels).filter(([id])=>id!=='none').map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label></div>
+        <div className="mxr-analysis-popup-tools"><label>Analysis <select aria-label="Bottom analysis panel" value={analysisKind} onChange={e=>{const value=e.target.value;if(isAnalysisKind(value))setAnalysisKind(value)}}>{ANALYSIS_KINDS.map(id=><option key={id} value={id}>{labels[id]}</option>)}</select></label></div>
         <div className="mxr-analysis-popup-content">{content(analysisKind)}</div>
       </div>
     </Modal>}

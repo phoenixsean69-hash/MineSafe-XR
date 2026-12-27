@@ -1526,3 +1526,9 @@
 .mxr-analysis-popup-content :is(.mxr-wb-values,.review-plan-properties)>div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;max-width:440px;align-items:baseline;justify-content:start;}
 .mxr-analysis-popup-content :is(.mxr-wb-values,.review-plan-properties) dd{text-align:left;overflow-wrap:anywhere;}
 .mxr-analysis-popup-content .mxr-wb-chart{height:clamp(140px,24vh,240px);}
+
+/* M14G: side selector lives in the inspector header, not the workspace footer. */
+.system-app .debrief-workspace-v1 .mxr-wb-dock>header .mxr-side-panel-select{flex:1 1 0;min-width:0;width:0;height:26px;min-height:26px;box-sizing:border-box;padding:1px 5px;color:#d6e0e8;background:#252d33;border:1px solid transparent;border-radius:0;box-shadow:none;font:inherit;font-weight:500;line-height:normal;text-overflow:ellipsis;cursor:pointer;}
+.system-app .debrief-workspace-v1 .mxr-wb-dock>header .mxr-side-panel-select:hover{background:#35414b;border-color:#485159;}
+.system-app .debrief-workspace-v1 .mxr-wb-dock>header .mxr-side-panel-select:focus-visible{outline:2px solid #8db9dc;outline-offset:-2px;}
+.debrief-workspace-v1 .mxr-wb-layout>button>span{margin-left:5px;}
