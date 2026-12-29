@@ -221,13 +221,28 @@ function cutWaypointOpenings(project:MineProject,walls:Boundary[]):Boundary[]{
 
 export function joinGeometry(project:MineProject,footprints=mineFootprints(project),withWaypoints=true):JoinedGeometry{
   const polyEdges=footprints.map(edgesOf),all=polyEdges.flat(),xs=all.map(e=>e.a[0]);
-  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const x=edgeCrossX(all[i],all[j]);if(x!==null)xs.push(x)}
+  // M15B: sweep bounding boxes before exact segment intersection. Keep the
+  // original pair argument order to preserve floating-point geometry results.
+  const boxes=all.map((edge,index)=>({edge,index,minX:Math.min(edge.a[0],edge.b[0]),maxX:Math.max(edge.a[0],edge.b[0]),minZ:Math.min(edge.a[1],edge.b[1]),maxZ:Math.max(edge.a[1],edge.b[1])})).sort((a,b)=>a.minX-b.minX||a.index-b.index)
+  let active:typeof boxes=[]
+  for(const b of boxes){
+    active=active.filter(a=>a.maxX+EPS>=b.minX)
+    for(const a of active){
+      if(a.maxZ+EPS<b.minZ||b.maxZ+EPS<a.minZ)continue
+      const x=a.index<b.index?edgeCrossX(a.edge,b.edge):edgeCrossX(b.edge,a.edge)
+      if(x!==null)xs.push(x)
+    }
+    active.push(b)
+  }
   xs.sort((a,b)=>a-b);const events=xs.filter((x,i)=>i===0||x-xs[i-1]>EPS);check(events.length<=16000,'Too many overlapping junctions for preview.')
   const floor:number[]=[],boundary:Boundary[]=[],y=project.levels[0].elevation
   const tri=(a:PlanXY,b:PlanXY,c:PlanXY)=>{if(Math.abs(cross(sub(b,a),sub(c,a)))>EPS){for(const p of [a,c,b])floor.push(p[0],y,p[1])}}
+  // M15B: only polygons crossing the current sweep slab can contribute a band.
+  // Preserve input order for equal-height/tied intervals.
+  const polygonBounds=polyEdges.map(edges=>({edges,min:Math.min(...edges.map(e=>e.a[0])),max:Math.max(...edges.map(e=>e.a[0]))}))
   let left:Band[]=[]
   for(let i=0;i<events.length;i++){
-    const x=events[i],next=events[i+1],right=next===undefined?[]:bandsAt(polyEdges,(x+next)/2)
+    const x=events[i],next=events[i+1],mid=(x+(next??x))/2,right=next===undefined?[]:bandsAt(polygonBounds.filter(p=>p.min<mid&&p.max>mid).map(p=>p.edges),mid)
     const l=left.map(b=>({lo:zAt(b.lo,x),hi:zAt(b.hi,x),height:Math.min(b.lo.height,b.hi.height)})),r=right.map(b=>({lo:zAt(b.lo,x),hi:zAt(b.hi,x),height:Math.min(b.lo.height,b.hi.height)}))
     const zs=[...l,...r].flatMap(b=>[b.lo,b.hi]).sort((a,b)=>a-b)
     for(let j=1;j<zs.length;j++){const lo=zs[j-1],hi=zs[j];if(hi-lo<EPS)continue;const m=(lo+hi)/2,a=l.find(b=>m>b.lo&&m<b.hi),b=r.find(b=>m>b.lo&&m<b.hi);if(!!a===!!b)continue;boundary.push(a?{a:[x,lo],b:[x,hi],height:a.height}:{a:[x,hi],b:[x,lo],height:b!.height})}
