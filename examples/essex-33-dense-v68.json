@@ -1,0 +1,9100 @@
+{
+  "schemaVersion": 1,
+  "id": "mine-2dcdc4e7-4197-40be-bbfe-8a8ba77606ee",
+  "name": "Essex 33 - Dense Interwoven District",
+  "version": 68,
+  "units": "m",
+  "levels": [
+    {
+      "id": "level-1",
+      "name": "Level 1",
+      "elevation": 0
+    }
+  ],
+  "tunnels": [
+    {
+      "id": "tunnel-39b0e256-c2c3-4d7d-8402-f2df94636702",
+      "name": "Original south crosscut",
+      "levelId": "level-1",
+      "from": [
+        -14,
+        0,
+        5
+      ],
+      "to": [
+        12,
+        0,
+        5
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-41090ae3-999f-4cfb-a374-3a64932413ff",
+      "name": "Original north crosscut",
+      "levelId": "level-1",
+      "from": [
+        -4,
+        0,
+        5
+      ],
+      "to": [
+        -4,
+        0,
+        -14
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-d6b1e75b-05ab-4dcb-bf93-ad1e8a412b35",
+      "name": "Tunnel 5",
+      "levelId": "level-1",
+      "from": [
+        -4,
+        0,
+        -3
+      ],
+      "to": [
+        9,
+        0,
+        -10
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        3.5,
+        0,
+        -3.5
+      ]
+    },
+    {
+      "id": "tunnel-12ae98db-d8a8-40b5-8188-daab01f5a013",
+      "name": "Haulage Drift 06",
+      "levelId": "level-1",
+      "from": [
+        -4,
+        0,
+        -8.498187065124512
+      ],
+      "to": [
+        -15,
+        0,
+        -1
+      ],
+      "width": 6,
+      "height": 3.2,
+      "profile": "rectangular",
+      "control": [
+        -12.5,
+        0,
+        -7.250906467437744
+      ]
+    },
+    {
+      "id": "tunnel-02af80ad-a32b-467e-9ac9-a35a513d08e8",
+      "name": "Tunnel 7",
+      "levelId": "level-1",
+      "from": [
+        -15,
+        0,
+        -1
+      ],
+      "to": [
+        -16,
+        0,
+        3
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-14550518-09e7-4175-8a73-4035c3853bfd",
+      "name": "Tunnel 8",
+      "levelId": "level-1",
+      "from": [
+        -16,
+        0,
+        3
+      ],
+      "to": [
+        -14,
+        0,
+        5
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -15,
+        0,
+        4
+      ]
+    },
+    {
+      "id": "tunnel-2674d25f-c8a1-4ba8-b0c8-f5ee713af01f",
+      "name": "Tunnel 9",
+      "levelId": "level-1",
+      "from": [
+        1.9845633506774902,
+        0,
+        5
+      ],
+      "to": [
+        2,
+        0,
+        13
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-3fc468a4-a209-4fbd-ba59-6c6fbc92d3a5",
+      "name": "Tunnel 11",
+      "levelId": "level-1",
+      "from": [
+        12,
+        0,
+        5
+      ],
+      "to": [
+        19,
+        0,
+        -4
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        18.5,
+        0,
+        3.5
+      ]
+    },
+    {
+      "id": "tunnel-f1eac928-e16e-41f0-89f7-94015758b891",
+      "name": "Tunnel 12",
+      "levelId": "level-1",
+      "from": [
+        9,
+        0,
+        -10
+      ],
+      "to": [
+        19,
+        0,
+        -4
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        18,
+        0,
+        -11
+      ]
+    },
+    {
+      "id": "tunnel-717410ff-1dfe-4a92-a95a-1d84f9e9f019",
+      "name": "Tunnel 14",
+      "levelId": "level-1",
+      "from": [
+        -11.851381748927544,
+        0,
+        -5.353944090168185
+      ],
+      "to": [
+        -18,
+        0,
+        -10
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-37082f3a-e4e0-471c-8d6e-d854ebb60ce3",
+      "name": "Tunnel 15",
+      "levelId": "level-1",
+      "from": [
+        9,
+        0,
+        -10
+      ],
+      "to": [
+        5,
+        0,
+        -14
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-37177116-aa2d-4ada-b74c-91ac3ae91276",
+      "name": "Tunnel 16",
+      "levelId": "level-1",
+      "from": [
+        12,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        0,
+        12
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-9dc97edd-d964-4743-8ad6-7ac86cfd1ff4",
+      "name": "Tunnel 17",
+      "levelId": "level-1",
+      "from": [
+        4.782440075011858,
+        0,
+        -6.108336317316162
+      ],
+      "to": [
+        6,
+        0,
+        5
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-77e5334e-9b18-42cc-b64b-5ca1babb5976",
+      "name": "Tunnel 18",
+      "levelId": "level-1",
+      "from": [
+        17.348785743953357,
+        0,
+        -7.881676158591584
+      ],
+      "to": [
+        23,
+        0,
+        -13
+      ],
+      "width": 4,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-ac10e6dd-fa79-48b4-a0fb-1791ad09d11f",
+      "name": "Perimeter haulage 01",
+      "levelId": "level-1",
+      "from": [
+        -104,
+        0,
+        -52
+      ],
+      "to": [
+        -78,
+        0,
+        -76
+      ],
+      "width": 7,
+      "height": 4,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-c808f88e-24e9-4963-be52-88b456286a07",
+      "name": "Perimeter haulage 02",
+      "levelId": "level-1",
+      "from": [
+        -78,
+        0,
+        -76
+      ],
+      "to": [
+        78,
+        0,
+        -76
+      ],
+      "width": 7,
+      "height": 4,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-41cb5c39-4416-42f3-a1b5-b4cc67709a18",
+      "name": "Perimeter haulage 03",
+      "levelId": "level-1",
+      "from": [
+        78,
+        0,
+        -76
+      ],
+      "to": [
+        104,
+        0,
+        -52
+      ],
+      "width": 7,
+      "height": 4,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-3ea5d665-9595-4415-a83a-1b3a7524028f",
+      "name": "Perimeter haulage 04",
+      "levelId": "level-1",
+      "from": [
+        104,
+        0,
+        -52
+      ],
+      "to": [
+        104,
+        0,
+        52
+      ],
+      "width": 7,
+      "height": 4,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-609bd319-f6c4-436e-ba01-9a24ee9531c5",
+      "name": "Perimeter haulage 05",
+      "levelId": "level-1",
+      "from": [
+        104,
+        0,
+        52
+      ],
+      "to": [
+        78,
+        0,
+        76
+      ],
+      "width": 7,
+      "height": 4,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-476b730f-036c-4b04-b69e-3eb95dfa26e7",
+      "name": "Perimeter haulage 06",
+      "levelId": "level-1",
+      "from": [
+        78,
+        0,
+        76
+      ],
+      "to": [
+        -78,
+        0,
+        76
+      ],
+      "width": 7,
+      "height": 4,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-a87114a3-a021-4d6c-9d84-2ea600b61bef",
+      "name": "Perimeter haulage 07",
+      "levelId": "level-1",
+      "from": [
+        -78,
+        0,
+        76
+      ],
+      "to": [
+        -104,
+        0,
+        52
+      ],
+      "width": 7,
+      "height": 4,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-b587b0a1-18f9-4adc-8c16-854bb1199bc0",
+      "name": "Perimeter haulage 08",
+      "levelId": "level-1",
+      "from": [
+        -104,
+        0,
+        52
+      ],
+      "to": [
+        -104,
+        0,
+        -52
+      ],
+      "width": 7,
+      "height": 4,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-baaf9e39-3f43-4d39-bda7-ebe3bec11779",
+      "name": "West main access",
+      "levelId": "level-1",
+      "from": [
+        -104,
+        0,
+        -15
+      ],
+      "to": [
+        -18,
+        0,
+        -10
+      ],
+      "width": 6,
+      "height": 3.2,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-8accb201-fccb-4744-8186-4d883b5d89c7",
+      "name": "East main access",
+      "levelId": "level-1",
+      "from": [
+        23,
+        0,
+        -13
+      ],
+      "to": [
+        104,
+        0,
+        -7
+      ],
+      "width": 6,
+      "height": 3.2,
+      "profile": "rectangular"
+    },
+    {
+      "id": "tunnel-5e181535-4236-4fcf-beda-583e053f9d9a",
+      "name": "North main access",
+      "levelId": "level-1",
+      "from": [
+        -4,
+        0,
+        -14
+      ],
+      "to": [
+        -10,
+        0,
+        -76
+      ],
+      "width": 5.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-173bbfae-4390-43d3-83d7-377f3e2f250f",
+      "name": "South main access",
+      "levelId": "level-1",
+      "from": [
+        2,
+        0,
+        13
+      ],
+      "to": [
+        -3,
+        0,
+        76
+      ],
+      "width": 5.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-04752700-d969-4bb6-8753-49d0c5100fab",
+      "name": "West upper winding drift",
+      "levelId": "level-1",
+      "from": [
+        -104,
+        0,
+        -52
+      ],
+      "to": [
+        -10,
+        0,
+        -35
+      ],
+      "width": 5,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -57,
+        0,
+        -40
+      ]
+    },
+    {
+      "id": "tunnel-3c949449-c92b-4991-a886-4a91fc47804d",
+      "name": "West inclined service drift",
+      "levelId": "level-1",
+      "from": [
+        -76,
+        0,
+        -76
+      ],
+      "to": [
+        -67,
+        0,
+        -13
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-9d46fd4a-0072-4830-bc93-f85b5dac653a",
+      "name": "West service return",
+      "levelId": "level-1",
+      "from": [
+        -40,
+        0,
+        -76
+      ],
+      "to": [
+        -51,
+        0,
+        -13
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-393878bb-3f4d-4a9b-bed3-b883d45376dd",
+      "name": "West upper diagonal",
+      "levelId": "level-1",
+      "from": [
+        -104,
+        0,
+        -29
+      ],
+      "to": [
+        -36,
+        0,
+        -76
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-9f9cb20b-06de-4c52-9f3f-46f99c3671a6",
+      "name": "West production bypass",
+      "levelId": "level-1",
+      "from": [
+        -90,
+        0,
+        -14
+      ],
+      "to": [
+        -16,
+        0,
+        -62
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-b7126c9b-3b1e-4170-9f03-62c7893ab38a",
+      "name": "North-east winding drift",
+      "levelId": "level-1",
+      "from": [
+        -7,
+        0,
+        -46
+      ],
+      "to": [
+        104,
+        0,
+        -43
+      ],
+      "width": 5,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        48,
+        0,
+        -40
+      ]
+    },
+    {
+      "id": "tunnel-3fc30bcf-67fa-4f9b-a51a-5c7fea610252",
+      "name": "North-east production rise",
+      "levelId": "level-1",
+      "from": [
+        20,
+        0,
+        -76
+      ],
+      "to": [
+        40,
+        0,
+        -12
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-17ba92b2-c368-4e9a-adc6-079b3b7c943b",
+      "name": "East drilling access",
+      "levelId": "level-1",
+      "from": [
+        64,
+        0,
+        -76
+      ],
+      "to": [
+        77,
+        0,
+        -8
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-eba26263-7208-4cd6-ade1-1bba8fea7be5",
+      "name": "North-east diagonal return",
+      "levelId": "level-1",
+      "from": [
+        12,
+        0,
+        -45
+      ],
+      "to": [
+        76,
+        0,
+        -76
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-7211a8be-17a7-4f91-9d77-cc4f6f568c26",
+      "name": "East production bypass",
+      "levelId": "level-1",
+      "from": [
+        37,
+        0,
+        -12
+      ],
+      "to": [
+        104,
+        0,
+        -52
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-da7c0819-b85c-49f5-b3f6-2372543a4568",
+      "name": "East service diagonal",
+      "levelId": "level-1",
+      "from": [
+        104,
+        0,
+        -24
+      ],
+      "to": [
+        64,
+        0,
+        -76
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-e514cf00-6f9b-46dc-8ad4-634a46176623",
+      "name": "South-west winding drift",
+      "levelId": "level-1",
+      "from": [
+        -104,
+        0,
+        19
+      ],
+      "to": [
+        -1,
+        0,
+        32
+      ],
+      "width": 5,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -54,
+        0,
+        30
+      ]
+    },
+    {
+      "id": "tunnel-1145e278-649e-4c3a-a57e-a27153cb0fa7",
+      "name": "South-west service return",
+      "levelId": "level-1",
+      "from": [
+        -104,
+        0,
+        42
+      ],
+      "to": [
+        -42,
+        0,
+        76
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-68964eb4-dd83-46dd-8876-f89f84a131ce",
+      "name": "West lower production access",
+      "levelId": "level-1",
+      "from": [
+        -79,
+        0,
+        -13
+      ],
+      "to": [
+        -63,
+        0,
+        76
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-4a984272-3458-4299-ab7b-86794acd470d",
+      "name": "West lower diagonal access",
+      "levelId": "level-1",
+      "from": [
+        -43,
+        0,
+        -11
+      ],
+      "to": [
+        -29,
+        0,
+        76
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-a602ce3f-83cd-4cc8-8802-5e136d9cdc09",
+      "name": "South-west escape bypass",
+      "levelId": "level-1",
+      "from": [
+        -104,
+        0,
+        6
+      ],
+      "to": [
+        -3,
+        0,
+        68
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-21186954-e753-4e37-baaa-b26f253e3b92",
+      "name": "South-east winding drift",
+      "levelId": "level-1",
+      "from": [
+        1,
+        0,
+        30
+      ],
+      "to": [
+        104,
+        0,
+        23
+      ],
+      "width": 5,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        55,
+        0,
+        31
+      ]
+    },
+    {
+      "id": "tunnel-3868f6ca-b6a7-4be4-a8e2-71047ce7c612",
+      "name": "South-east return",
+      "levelId": "level-1",
+      "from": [
+        0,
+        0,
+        57
+      ],
+      "to": [
+        91,
+        0,
+        64
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-b12637f9-5a6c-43f8-98e5-942ce4dfdd71",
+      "name": "South-east production access",
+      "levelId": "level-1",
+      "from": [
+        33,
+        0,
+        -12
+      ],
+      "to": [
+        20,
+        0,
+        76
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-93b11ad4-03cd-4d66-b57f-cdb263c48e17",
+      "name": "South-east inclined access",
+      "levelId": "level-1",
+      "from": [
+        72,
+        0,
+        -8
+      ],
+      "to": [
+        62,
+        0,
+        76
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-b17bbf74-9b15-41f8-a248-5472fa3ca44b",
+      "name": "South-east escape diagonal",
+      "levelId": "level-1",
+      "from": [
+        10,
+        0,
+        76
+      ],
+      "to": [
+        104,
+        0,
+        12
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-3911e5f8-909a-41db-a223-2367b03bb036",
+      "name": "South-east crosscut",
+      "levelId": "level-1",
+      "from": [
+        104,
+        0,
+        45
+      ],
+      "to": [
+        38,
+        0,
+        -12
+      ],
+      "width": 4.5,
+      "height": 3.2,
+      "profile": "arched"
+    },
+    {
+      "id": "tunnel-488454c6-dc8f-4eb7-8c7d-800b88251ede",
+      "name": "Winding working 01A",
+      "levelId": "level-1",
+      "from": [
+        -39.92499557939015,
+        0,
+        -38.901804029343616
+      ],
+      "to": [
+        -23.328227825259706,
+        0,
+        -42.489040014176034
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -31.789289909361838,
+        0,
+        -45.371799070182995
+      ]
+    },
+    {
+      "id": "tunnel-a12b5a43-a2f3-40a7-ba9b-6741940c4121",
+      "name": "Winding working 01B",
+      "levelId": "level-1",
+      "from": [
+        -23.328227825259706,
+        0,
+        -42.489040014176034
+      ],
+      "to": [
+        -6.522302376367522,
+        0,
+        -40.06379122246439
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -14.762586893776707,
+        0,
+        -36.600038569897045
+      ]
+    },
+    {
+      "id": "tunnel-6a7f44b2-1daa-4841-98ba-f89151e30925",
+      "name": "Winding working 02A",
+      "levelId": "level-1",
+      "from": [
+        -40.14428209074444,
+        0,
+        6.746247007516708
+      ],
+      "to": [
+        -19.630542399235843,
+        0,
+        13.515340005474297
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -30.814656719375968,
+        0,
+        16.026888312260187
+      ]
+    },
+    {
+      "id": "tunnel-7c6bf387-68e6-48e3-81aa-3082dac65917",
+      "name": "Winding working 02B",
+      "levelId": "level-1",
+      "from": [
+        -19.630542399235843,
+        0,
+        13.515340005474297
+      ],
+      "to": [
+        1.9706808075747366,
+        0,
+        13.369421824558318
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -7.902686321444727,
+        0,
+        7.546286109251622
+      ]
+    },
+    {
+      "id": "tunnel-1d435789-b779-4086-8e60-da6a00017db0",
+      "name": "Winding working 03A",
+      "levelId": "level-1",
+      "from": [
+        -73.6146148403268,
+        0,
+        -13.233407839553884
+      ],
+      "to": [
+        -59.431473073817315,
+        0,
+        10.207342896964395
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -71.21764367362162,
+        0,
+        2.2233740244405116
+      ]
+    },
+    {
+      "id": "tunnel-4d6ac625-4129-48f0-bde8-9d42e4849911",
+      "name": "Winding working 03B",
+      "levelId": "level-1",
+      "from": [
+        -59.431473073817315,
+        0,
+        10.207342896964395
+      ],
+      "to": [
+        -39.771298304666665,
+        0,
+        29.288952721791542
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -44.90678597269242,
+        0,
+        16.011741313642712
+      ]
+    },
+    {
+      "id": "tunnel-14a4c218-7ea2-4a4c-99f6-edb8b51fb9a8",
+      "name": "Winding working 04A",
+      "levelId": "level-1",
+      "from": [
+        26.421575620083246,
+        0,
+        -43.19485873723615
+      ],
+      "to": [
+        13.804700678862284,
+        0,
+        -24.054146233667666
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        24.559845924593898,
+        0,
+        -29.596253490829405
+      ]
+    },
+    {
+      "id": "tunnel-2ba6294b-99b2-4bf3-bd90-9032c06c81b8",
+      "name": "Winding working 04B",
+      "levelId": "level-1",
+      "from": [
+        13.804700678862284,
+        0,
+        -24.054146233667666
+      ],
+      "to": [
+        -4.0,
+        0,
+        -9.613057557158776
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        0.4556425643100086,
+        0,
+        -20.86185089003573
+      ]
+    },
+    {
+      "id": "tunnel-dcd5858d-fd44-4922-8d0b-642ca4fd3b34",
+      "name": "Winding working 05A",
+      "levelId": "level-1",
+      "from": [
+        32.11016573616817,
+        0,
+        -5.976506521753791
+      ],
+      "to": [
+        45.06536506589324,
+        0,
+        13.386701416180976
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        34.158821661100745,
+        0,
+        7.7528693464854825
+      ]
+    },
+    {
+      "id": "tunnel-177861ce-2f14-4671-aa2b-983679a5d9f6",
+      "name": "Winding working 05B",
+      "levelId": "level-1",
+      "from": [
+        45.06536506589324,
+        0,
+        13.386701416180976
+      ],
+      "to": [
+        63.187665425536615,
+        0,
+        28.027508804965205
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        58.55545898564489,
+        0,
+        16.6593332113012
+      ]
+    },
+    {
+      "id": "tunnel-2f838fcb-7873-4f0d-9c25-426dec734b6e",
+      "name": "Winding working 06A",
+      "levelId": "level-1",
+      "from": [
+        -70.17425779009973,
+        0,
+        36.09319104257025
+      ],
+      "to": [
+        -49.819268628105135,
+        0,
+        53.721110835774695
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -55.51262922733933,
+        0,
+        40.920605764011725
+      ]
+    },
+    {
+      "id": "tunnel-e2688472-ca96-44b3-8658-7115d29ecbac",
+      "name": "Winding working 06B",
+      "levelId": "level-1",
+      "from": [
+        -49.819268628105135,
+        0,
+        53.721110835774695
+      ],
+      "to": [
+        -34.69576911150082,
+        0,
+        76.0
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -46.74165285156609,
+        0,
+        68.8471005930481
+      ]
+    },
+    {
+      "id": "tunnel-d8b75206-ac05-4fef-b5ca-c30e9d4b1b55",
+      "name": "Winding working 07A",
+      "levelId": "level-1",
+      "from": [
+        -47.10572636203756,
+        0,
+        -35.303567199239424
+      ],
+      "to": [
+        -24.84339233522904,
+        0,
+        -24.54983749161822
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -32.62625361508764,
+        0,
+        -34.90554244275122
+      ]
+    },
+    {
+      "id": "tunnel-70f6451e-1904-44a4-a595-01aede46e8bc",
+      "name": "Winding working 07B",
+      "levelId": "level-1",
+      "from": [
+        -24.84339233522904,
+        0,
+        -24.54983749161822
+      ],
+      "to": [
+        -6.487414997557127,
+        0,
+        -7.9874610037875495
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -19.01370939993874,
+        0,
+        -11.289809150380488
+      ]
+    },
+    {
+      "id": "tunnel-b4f8fd59-9b0a-470a-9066-0db94631b32c",
+      "name": "Winding working 08A",
+      "levelId": "level-1",
+      "from": [
+        102.7715876637379,
+        0,
+        43.939098436864555
+      ],
+      "to": [
+        84.43598251697226,
+        0,
+        49.64131775491325
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        94.25518659137856,
+        0,
+        52.04142980716751
+      ]
+    },
+    {
+      "id": "tunnel-30cb1ca6-06db-41c8-8e61-b18cd1f9aeeb",
+      "name": "Winding working 08B",
+      "levelId": "level-1",
+      "from": [
+        84.43598251697226,
+        0,
+        49.64131775491325
+      ],
+      "to": [
+        65.26286115460499,
+        0,
+        48.591966301318024
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        74.19802033476515,
+        0,
+        43.865420316837024
+      ]
+    },
+    {
+      "id": "tunnel-e70e5fd8-7559-4165-8927-e69941b2f43c",
+      "name": "Winding working 09A",
+      "levelId": "level-1",
+      "from": [
+        -8.952260094890212,
+        0,
+        -65.17335431386552
+      ],
+      "to": [
+        -18.181832247047012,
+        0,
+        -55.12503425975403
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -16.74285017292514,
+        0,
+        -62.161829769061505
+      ]
+    },
+    {
+      "id": "tunnel-82852fbc-e0da-494a-960b-84829725b35f",
+      "name": "Winding working 09B",
+      "levelId": "level-1",
+      "from": [
+        -18.181832247047012,
+        0,
+        -55.12503425975403
+      ],
+      "to": [
+        -23.328227825259706,
+        0,
+        -42.489040014176034
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -17.57922603419683,
+        0,
+        -46.794401654713305
+      ]
+    },
+    {
+      "id": "tunnel-b8d6d89d-4f5d-4653-ad9e-8d78560f748f",
+      "name": "Winding working 10A",
+      "levelId": "level-1",
+      "from": [
+        -94.07549280153584,
+        0,
+        21.079686040709046
+      ],
+      "to": [
+        -84.8520323426535,
+        0,
+        42.78628969810635
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -94.57656049661429,
+        0,
+        35.072939681622
+      ]
+    },
+    {
+      "id": "tunnel-339e2d20-6262-4bd8-a722-0cb33ff38164",
+      "name": "Winding working 10B",
+      "levelId": "level-1",
+      "from": [
+        -84.8520323426535,
+        0,
+        42.78628969810635
+      ],
+      "to": [
+        -69.66364097183161,
+        0,
+        60.82961624125363
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -72.14503873272295,
+        0,
+        48.66800115746568
+      ]
+    },
+    {
+      "id": "tunnel-0898f463-48ca-4707-b2c2-474b065e081e",
+      "name": "Winding working 11A",
+      "levelId": "level-1",
+      "from": [
+        15.896266746034982,
+        0,
+        -76.0
+      ],
+      "to": [
+        8.2405293369624,
+        0,
+        -59.02092133642985
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        16.29959995973037,
+        0,
+        -64.6052378483929
+      ]
+    },
+    {
+      "id": "tunnel-7cd40c99-757c-4ba1-ac64-3cc0e5f55ccf",
+      "name": "Winding working 11B",
+      "levelId": "level-1",
+      "from": [
+        8.2405293369624,
+        0,
+        -59.02092133642985
+      ],
+      "to": [
+        -4.85532482412234,
+        0,
+        -45.77712915548801
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -2.5385996618116486,
+        0,
+        -55.30424806578095
+      ]
+    },
+    {
+      "id": "tunnel-777a164a-249a-4ef3-a832-c9f15f14cc73",
+      "name": "Winding working 12A",
+      "levelId": "level-1",
+      "from": [
+        71.63489676984081,
+        0,
+        -4.933132866662763
+      ],
+      "to": [
+        84.59075007469477,
+        0,
+        7.20599609717445
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        75.45301995141368,
+        0,
+        5.242835165368692
+      ]
+    },
+    {
+      "id": "tunnel-8a21953b-36e3-4425-b29e-e3d05e1cae39",
+      "name": "Winding working 12B",
+      "levelId": "level-1",
+      "from": [
+        84.59075007469477,
+        0,
+        7.20599609717445
+      ],
+      "to": [
+        100.9663506992183,
+        0,
+        14.065463353723715
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        95.43835385781064,
+        0,
+        6.529326175336233
+      ]
+    },
+    {
+      "id": "tunnel-17c7b4fa-783b-43ad-9eb5-d3256ec58b05",
+      "name": "Winding working 13A",
+      "levelId": "level-1",
+      "from": [
+        -28.888459607122062,
+        0,
+        30.300583197703595
+      ],
+      "to": [
+        -14.522689913876352,
+        0,
+        46.33004963231606
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -16.69064051832541,
+        0,
+        35.11934166880174
+      ]
+    },
+    {
+      "id": "tunnel-2c5eba18-24bc-419b-82fe-b9b104259e43",
+      "name": "Winding working 13B",
+      "levelId": "level-1",
+      "from": [
+        -14.522689913876352,
+        0,
+        46.33004963231606
+      ],
+      "to": [
+        -6.060068562778525,
+        0,
+        66.12154207037358
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -15.306313480501238,
+        0,
+        59.421770597552914
+      ]
+    },
+    {
+      "id": "tunnel-f5aac8e7-d2af-4022-a763-8157ec88351d",
+      "name": "Winding working 14A",
+      "levelId": "level-1",
+      "from": [
+        67.3189613502535,
+        0,
+        31.3207246578706
+      ],
+      "to": [
+        43.78692515636672,
+        0,
+        39.1141931916109
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        52.88129401955232,
+        0,
+        29.845095350692418
+      ]
+    },
+    {
+      "id": "tunnel-0a66b9b6-07ca-4594-a207-a6bf88cc0452",
+      "name": "Winding working 14B",
+      "levelId": "level-1",
+      "from": [
+        43.78692515636672,
+        0,
+        39.1141931916109
+      ],
+      "to": [
+        23.371813068530695,
+        0,
+        53.17541922840759
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        36.2510183462065,
+        0,
+        51.517169784057586
+      ]
+    },
+    {
+      "id": "tunnel-ebb1627b-495e-4d00-bde1-ac3417460000",
+      "name": "Winding working 15A",
+      "levelId": "level-1",
+      "from": [
+        30.94871464897072,
+        0,
+        1.88562391465973
+      ],
+      "to": [
+        15.731218630340638,
+        0,
+        13.691435016059518
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        19.39518854227976,
+        0,
+        4.237690637670866
+      ]
+    },
+    {
+      "id": "tunnel-ef5d4efd-68f2-4ee3-976e-4dcec8320732",
+      "name": "Winding working 15B",
+      "levelId": "level-1",
+      "from": [
+        15.731218630340638,
+        0,
+        13.691435016059518
+      ],
+      "to": [
+        5.585580165479591,
+        0,
+        30.062610324487707
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        14.603177495286031,
+        0,
+        25.42786149796237
+      ]
+    },
+    {
+      "id": "tunnel-81131a82-09c4-4b1e-98d4-e10a817aeb6e",
+      "name": "Winding working 16A",
+      "levelId": "level-1",
+      "from": [
+        84.63733997175474,
+        0,
+        -40.440202968211786
+      ],
+      "to": [
+        89.08665244134532,
+        0,
+        -24.601224862474744
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        91.37493616981402,
+        0,
+        -32.95419221344111
+      ]
+    },
+    {
+      "id": "tunnel-da438f15-5822-49cb-8d68-8f8ffaa26ba1",
+      "name": "Winding working 16B",
+      "levelId": "level-1",
+      "from": [
+        89.08665244134532,
+        0,
+        -24.601224862474744
+      ],
+      "to": [
+        87.7336135295965,
+        0,
+        -8.204917516326185
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        83.89719302220692,
+        0,
+        -15.969592891302618
+      ]
+    },
+    {
+      "id": "tunnel-c67b06b3-2436-4de7-924a-49e07ee2967b",
+      "name": "Winding working 17A",
+      "levelId": "level-1",
+      "from": [
+        -92.24508866912875,
+        0,
+        -14.316574922623765
+      ],
+      "to": [
+        -86.39951569006746,
+        0,
+        0.7653696710022976
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -84.94651627843577,
+        0,
+        -7.62472159773868
+      ]
+    },
+    {
+      "id": "tunnel-9460d34c-21ab-47ba-8457-8586170a515e",
+      "name": "Winding working 17B",
+      "levelId": "level-1",
+      "from": [
+        -86.39951569006746,
+        0,
+        0.7653696710022976
+      ],
+      "to": [
+        -86.17995315535771,
+        0,
+        16.939038657107147
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -90.66552032387492,
+        0,
+        9.701323135982667
+      ]
+    },
+    {
+      "id": "tunnel-1b9120e8-fb88-4406-b552-b0b9c0a88de2",
+      "name": "Winding working 18A",
+      "levelId": "level-1",
+      "from": [
+        66.18619947345366,
+        0,
+        -64.5644950619347
+      ],
+      "to": [
+        51.013887977024496,
+        0,
+        -50.771882254501904
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        61.63494376587306,
+        0,
+        -52.894185961039135
+      ]
+    },
+    {
+      "id": "tunnel-17bbd006-a572-45dc-bc2c-e5c4e1466aa8",
+      "name": "Winding working 18B",
+      "levelId": "level-1",
+      "from": [
+        51.013887977024496,
+        0,
+        -50.771882254501904
+      ],
+      "to": [
+        32.086180207888184,
+        0,
+        -42.886637628834784
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        38.51513405182236,
+        0,
+        -51.603262638847504
+      ]
+    },
+    {
+      "id": "tunnel-21a2fadf-8e5f-46c7-ad80-e17db61df468",
+      "name": "Winding working 19A",
+      "levelId": "level-1",
+      "from": [
+        -72.47311731424375,
+        0,
+        -8.017793589549926
+      ],
+      "to": [
+        -53.64925820942729,
+        0,
+        0.6813390638488896
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -59.817983397071224,
+        0,
+        -8.383543981915704
+      ]
+    },
+    {
+      "id": "tunnel-6cddd832-0a3a-4f29-9cd4-1ac6eed912b8",
+      "name": "Winding working 19B",
+      "levelId": "level-1",
+      "from": [
+        -53.64925820942729,
+        0,
+        0.6813390638488896
+      ],
+      "to": [
+        -38.79228360663528,
+        0,
+        15.147951873052165
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -49.46397527279558,
+        0,
+        12.629962187515714
+      ]
+    },
+    {
+      "id": "tunnel-585d16f5-86ef-4923-94f9-6d0ca3139dc2",
+      "name": "Winding working 20A",
+      "levelId": "level-1",
+      "from": [
+        70.95888763144812,
+        0,
+        -39.59966469704062
+      ],
+      "to": [
+        52.438273409060024,
+        0,
+        -33.02796707894659
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        59.012107941917485,
+        0,
+        -41.016022806161686
+      ]
+    },
+    {
+      "id": "tunnel-0527c912-997c-4981-98c9-ec123ccc2da5",
+      "name": "Winding working 20B",
+      "levelId": "level-1",
+      "from": [
+        52.438273409060024,
+        0,
+        -33.02796707894659
+      ],
+      "to": [
+        37.37169535881897,
+        0,
+        -20.41057485177931
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        47.59145696227608,
+        0,
+        -22.017064047194864
+      ]
+    },
+    {
+      "id": "tunnel-d0145b69-d638-4574-a210-1cdaddcb79c1",
+      "name": "Winding working 21A",
+      "levelId": "level-1",
+      "from": [
+        1.504049419255683,
+        0,
+        19.248977317378394
+      ],
+      "to": [
+        -18.36268104832162,
+        0,
+        18.490974704158674
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -9.187645793269999,
+        0,
+        13.442910416720782
+      ]
+    },
+    {
+      "id": "tunnel-b3e0b242-bc65-492f-b769-bc7d44fd6eda",
+      "name": "Winding working 21B",
+      "levelId": "level-1",
+      "from": [
+        -18.36268104832162,
+        0,
+        18.490974704158674
+      ],
+      "to": [
+        -37.260704823942525,
+        0,
+        24.665620022642898
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -27.05336295739504,
+        0,
+        27.005362957448536
+      ]
+    },
+    {
+      "id": "tunnel-2d87b0fa-a632-4a6e-b6dd-8ced38fce185",
+      "name": "Winding working 22A",
+      "levelId": "level-1",
+      "from": [
+        -73.3931093439695,
+        0,
+        -44.93641250068668
+      ],
+      "to": [
+        -84.4544387810319,
+        0,
+        -27.521763822962264
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -74.7058338231825,
+        0,
+        -32.40581428459966
+      ]
+    },
+    {
+      "id": "tunnel-3bd0204e-3637-44b3-a922-14e3a734a203",
+      "name": "Winding working 22B",
+      "levelId": "level-1",
+      "from": [
+        -84.4544387810319,
+        0,
+        -27.521763822962264
+      ],
+      "to": [
+        -100.70220846700387,
+        0,
+        -14.808267934128132
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -96.79626386333608,
+        0,
+        -24.988289755770012
+      ]
+    },
+    {
+      "id": "tunnel-8b9b1157-16a1-421d-b66d-a3446ff0c997",
+      "name": "Winding working 23A",
+      "levelId": "level-1",
+      "from": [
+        3.8815017683749935,
+        0,
+        30.03934327919682
+      ],
+      "to": [
+        11.226334452023835,
+        0,
+        44.30625273064505
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        4.043113112960356,
+        0,
+        39.86129605584564
+      ]
+    },
+    {
+      "id": "tunnel-e8827b5e-c48b-423f-9320-6b4bd5494acd",
+      "name": "Winding working 23B",
+      "levelId": "level-1",
+      "from": [
+        11.226334452023835,
+        0,
+        44.30625273064505
+      ],
+      "to": [
+        23.085059274980036,
+        0,
+        55.116521830904375
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        20.666501860740997,
+        0,
+        47.02288922985001
+      ]
+    },
+    {
+      "id": "tunnel-bb1b1fa8-1141-4efc-b326-6388d8002810",
+      "name": "Winding working 24A",
+      "levelId": "level-1",
+      "from": [
+        34.95151253339733,
+        0,
+        -28.15515989312855
+      ],
+      "to": [
+        19.47527826839534,
+        0,
+        -22.66015029084768
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        24.967555711246252,
+        0,
+        -29.336749542051656
+      ]
+    },
+    {
+      "id": "tunnel-75abc1be-dcf0-4199-a3b0-5bc7cf71cf3c",
+      "name": "Winding working 24B",
+      "levelId": "level-1",
+      "from": [
+        19.47527826839534,
+        0,
+        -22.66015029084768
+      ],
+      "to": [
+        6.886552175800595,
+        0,
+        -12.113447824199405
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        15.426754911748048,
+        0,
+        -13.45770460746
+      ]
+    },
+    {
+      "id": "tunnel-984f6909-93c5-4ee1-a6ce-792d5a1ff1e5",
+      "name": "Winding working 25A",
+      "levelId": "level-1",
+      "from": [
+        -42.4208693947793,
+        0,
+        -7.401116953271389
+      ],
+      "to": [
+        -26.771861121405507,
+        0,
+        -0.48874642404545776
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -31.957684741663403,
+        0,
+        -7.851691512245866
+      ]
+    },
+    {
+      "id": "tunnel-4a06fdf9-0973-40e7-a9c4-5b9a6effc731",
+      "name": "Winding working 25B",
+      "levelId": "level-1",
+      "from": [
+        -26.771861121405507,
+        0,
+        -0.48874642404545776
+      ],
+      "to": [
+        -14.515442083440426,
+        0,
+        11.446601021221472
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -23.28233211885197,
+        0,
+        9.385687122175451
+      ]
+    },
+    {
+      "id": "tunnel-4adf2e25-e729-41cf-b531-b1c4ef1b12ff",
+      "name": "Winding working 26A",
+      "levelId": "level-1",
+      "from": [
+        25.65300550563432,
+        0,
+        -39.2849055039137
+      ],
+      "to": [
+        8.973519075896997,
+        0,
+        -34.478133167366074
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        15.195340583779899,
+        0,
+        -41.1705496287089
+      ]
+    },
+    {
+      "id": "tunnel-4adf24ef-6a61-421d-a8ae-2edeb96aa4c3",
+      "name": "Winding working 26B",
+      "levelId": "level-1",
+      "from": [
+        8.973519075896997,
+        0,
+        -34.478133167366074
+      ],
+      "to": [
+        -4.982925159144351,
+        0,
+        -24.15689331115829
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        4.11321866536208,
+        0,
+        -25.02848294619317
+      ]
+    },
+    {
+      "id": "tunnel-8acb0ec0-7708-4287-8108-432d42f9fd7a",
+      "name": "Winding working 27A",
+      "levelId": "level-1",
+      "from": [
+        -20.420417163438202,
+        0,
+        -76.0
+      ],
+      "to": [
+        -30.13512716095077,
+        0,
+        -59.88845306963247
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -21.382371390566945,
+        0,
+        -64.52293559661976
+      ]
+    },
+    {
+      "id": "tunnel-96f7efde-cf0d-4f3f-8c1a-d05a6e3d428a",
+      "name": "Winding working 27B",
+      "levelId": "level-1",
+      "from": [
+        -30.13512716095077,
+        0,
+        -59.88845306963247
+      ],
+      "to": [
+        -44.85820957912732,
+        0,
+        -48.175708774088974
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -41.39206914166659,
+        0,
+        -57.4533718600572
+      ]
+    },
+    {
+      "id": "tunnel-70939078-2a82-4760-84fc-973b8cb316df",
+      "name": "Winding working 28A",
+      "levelId": "level-1",
+      "from": [
+        -42.41676872656512,
+        0,
+        43.803567712405574
+      ],
+      "to": [
+        -42.510197778485946,
+        0,
+        59.59633702968083
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -46.75124403618873,
+        0,
+        52.44558917756475
+      ]
+    },
+    {
+      "id": "tunnel-ebdd7555-c802-4225-814a-e254ac708af3",
+      "name": "Winding working 28B",
+      "levelId": "level-1",
+      "from": [
+        -42.510197778485946,
+        0,
+        59.59633702968083
+      ],
+      "to": [
+        -37.09079153712551,
+        0,
+        74.43043045285697
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -35.51273387414253,
+        0,
+        66.26774693474735
+      ]
+    },
+    {
+      "id": "tunnel-24cedda7-37f1-451a-9f31-8585844ab747",
+      "name": "Winding working 29A",
+      "levelId": "level-1",
+      "from": [
+        33.075911285496105,
+        0,
+        -1.5062804820296043
+      ],
+      "to": [
+        52.684505482850035,
+        0,
+        6.529872955528532
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        45.9633001618928,
+        0,
+        -2.4623127892054173
+      ]
+    },
+    {
+      "id": "tunnel-a1ecaeda-e2d7-4d22-ad1a-cf10c07c0029",
+      "name": "Winding working 29B",
+      "levelId": "level-1",
+      "from": [
+        52.684505482850035,
+        0,
+        6.529872955528532
+      ],
+      "to": [
+        68.60526147088811,
+        0,
+        20.515803644539876
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        57.56179169914934,
+        0,
+        18.496947325989083
+      ]
+    },
+    {
+      "id": "tunnel-2dc0e9b0-a10a-4091-aa00-2e9111167408",
+      "name": "Winding working 30A",
+      "levelId": "level-1",
+      "from": [
+        -47.58685373611182,
+        0,
+        -32.5480195113596
+      ],
+      "to": [
+        -35.95627968431475,
+        0,
+        -23.310658703350956
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -38.69849236068501,
+        0,
+        -30.632746458943366
+      ]
+    },
+    {
+      "id": "tunnel-2a741f6d-8b78-46e6-b997-eab89c5437e6",
+      "name": "Winding working 30B",
+      "levelId": "level-1",
+      "from": [
+        -35.95627968431475,
+        0,
+        -23.310658703350956
+      ],
+      "to": [
+        -28.27680122476832,
+        0,
+        -10.597488443300485
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -35.18961480406981,
+        0,
+        -14.250666221737632
+      ]
+    },
+    {
+      "id": "tunnel-83ff8e30-3fb7-4d72-ae71-4f5f5f64df2c",
+      "name": "Winding working 31A",
+      "levelId": "level-1",
+      "from": [
+        -76.04840542739348,
+        0,
+        3.418244810123813
+      ],
+      "to": [
+        -62.8281778879761,
+        0,
+        13.54958994393651
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -66.04515323705887,
+        0,
+        5.393018581705961
+      ]
+    },
+    {
+      "id": "tunnel-86e089f9-7676-4708-859b-0afa2459c395",
+      "name": "Winding working 31B",
+      "levelId": "level-1",
+      "from": [
+        -62.8281778879761,
+        0,
+        13.54958994393651
+      ],
+      "to": [
+        -53.97055688936347,
+        0,
+        27.654947814594607
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -61.7925058092957,
+        0,
+        23.69316767458976
+      ]
+    },
+    {
+      "id": "tunnel-1f8eae1b-2213-42eb-ba8a-95e30472c096",
+      "name": "Winding working 32A",
+      "levelId": "level-1",
+      "from": [
+        47.26050338304569,
+        0,
+        -76.0
+      ],
+      "to": [
+        38.28548417713137,
+        0,
+        -64.62599498325574
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        45.41962341657663,
+        0,
+        -67.32359877940401
+      ]
+    },
+    {
+      "id": "tunnel-b2500d1b-bc68-4356-b861-7414a185ae7c",
+      "name": "Winding working 32B",
+      "levelId": "level-1",
+      "from": [
+        38.28548417713137,
+        0,
+        -64.62599498325574
+      ],
+      "to": [
+        25.9076554385895,
+        0,
+        -57.0955025965136
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        29.449940171372337,
+        0,
+        -63.850147502108534
+      ]
+    },
+    {
+      "id": "tunnel-785cd8dd-b412-4263-8505-e9ac9ea0d9b7",
+      "name": "Winding working 33A",
+      "levelId": "level-1",
+      "from": [
+        29.974150139506463,
+        0,
+        8.482675978725496
+      ],
+      "to": [
+        40.895473464007424,
+        0,
+        17.158365349682793
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        38.32092931378997,
+        0,
+        10.28205128550982
+      ]
+    },
+    {
+      "id": "tunnel-8e1c9034-f9db-4059-a12d-6a5f1bd25c04",
+      "name": "Winding working 33B",
+      "levelId": "level-1",
+      "from": [
+        40.895473464007424,
+        0,
+        17.158365349682793
+      ],
+      "to": [
+        48.10607427303735,
+        0,
+        29.097801064675647
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        41.61465635648936,
+        0,
+        25.666552585873543
+      ]
+    },
+    {
+      "id": "tunnel-ce872c49-e679-48ae-9143-745f1a0a62be",
+      "name": "Winding working 34A",
+      "levelId": "level-1",
+      "from": [
+        78.36195919337335,
+        0,
+        29.455687357703248
+      ],
+      "to": [
+        83.70810581429431,
+        0,
+        40.88856065016442
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        78.19528169775604,
+        0,
+        37.1802002028857
+      ]
+    },
+    {
+      "id": "tunnel-7dc2d111-cfbc-4758-904b-29e6290e25b9",
+      "name": "Winding working 34B",
+      "levelId": "level-1",
+      "from": [
+        83.70810581429431,
+        0,
+        40.88856065016442
+      ],
+      "to": [
+        92.70536061445813,
+        0,
+        49.73962168683035
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        91.046484020454,
+        0,
+        43.306014969545515
+      ]
+    },
+    {
+      "id": "tunnel-cbd963a1-93a1-40af-9f7b-05aaf97737c7",
+      "name": "Winding working 35A",
+      "levelId": "level-1",
+      "from": [
+        58.37389374694207,
+        0,
+        61.49029951899554
+      ],
+      "to": [
+        40.4152895016975,
+        0,
+        69.74017959715442
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        50.75565522547791,
+        0,
+        70.88856390923355
+      ]
+    },
+    {
+      "id": "tunnel-7180b771-c743-4d7e-8102-f2bfea12f2d1",
+      "name": "Winding working 35B",
+      "levelId": "level-1",
+      "from": [
+        40.4152895016975,
+        0,
+        69.74017959715442
+      ],
+      "to": [
+        20.707291238666606,
+        0,
+        71.21218238441068
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        29.200226769023935,
+        0,
+        65.20285663962399
+      ]
+    },
+    {
+      "id": "tunnel-c5cfbcd1-68c2-41b6-bbff-e4c624e63be4",
+      "name": "Winding working 36A",
+      "levelId": "level-1",
+      "from": [
+        -47.884577735485166,
+        0,
+        -67.78565950635584
+      ],
+      "to": [
+        -51.82811861884416,
+        0,
+        -53.957764370903966
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -46.29856420060012,
+        0,
+        -59.12711937550777
+      ]
+    },
+    {
+      "id": "tunnel-e4cc3010-85b7-43b2-b850-22b1effa17d9",
+      "name": "Winding working 36B",
+      "levelId": "level-1",
+      "from": [
+        -51.82811861884416,
+        0,
+        -53.957764370903966
+      ],
+      "to": [
+        -60.34595318635756,
+        0,
+        -42.37291681660912
+      ],
+      "width": 4.2,
+      "height": 3.2,
+      "profile": "arched",
+      "control": [
+        -59.644819879165404,
+        0,
+        -49.90993315687867
+      ]
+    }
+  ],
+  "shafts": [],
+  "waypoints": [
+    {
+      "id": "wp-001",
+      "name": "Junction 001",
+      "levelId": "level-1",
+      "position": [
+        -14.0,
+        0,
+        5.0
+      ]
+    },
+    {
+      "id": "wp-002",
+      "name": "Junction 002",
+      "levelId": "level-1",
+      "position": [
+        -4.0,
+        0,
+        5.0
+      ]
+    },
+    {
+      "id": "wp-003",
+      "name": "Junction 003",
+      "levelId": "level-1",
+      "position": [
+        1.9845633506774902,
+        0,
+        5.0
+      ]
+    },
+    {
+      "id": "wp-004",
+      "name": "Junction 004",
+      "levelId": "level-1",
+      "position": [
+        6.0,
+        0,
+        5.0
+      ]
+    },
+    {
+      "id": "wp-005",
+      "name": "Junction 005",
+      "levelId": "level-1",
+      "position": [
+        12.0,
+        0,
+        5.0
+      ]
+    },
+    {
+      "id": "wp-006",
+      "name": "Junction 006",
+      "levelId": "level-1",
+      "position": [
+        -4.0,
+        0,
+        -3.0
+      ]
+    },
+    {
+      "id": "wp-007",
+      "name": "Junction 007",
+      "levelId": "level-1",
+      "position": [
+        -4.0,
+        0,
+        -8.49818706512451
+      ]
+    },
+    {
+      "id": "wp-008",
+      "name": "Junction 008",
+      "levelId": "level-1",
+      "position": [
+        -4.0,
+        0,
+        -9.613057557158776
+      ]
+    },
+    {
+      "id": "wp-009",
+      "name": "Junction 009",
+      "levelId": "level-1",
+      "position": [
+        -4.0,
+        0,
+        -14.0
+      ]
+    },
+    {
+      "id": "wp-010",
+      "name": "Junction 010",
+      "levelId": "level-1",
+      "position": [
+        9.0,
+        0,
+        -10.0
+      ]
+    },
+    {
+      "id": "wp-011",
+      "name": "Junction 011",
+      "levelId": "level-1",
+      "position": [
+        -15.0,
+        0,
+        -1.0
+      ]
+    },
+    {
+      "id": "wp-012",
+      "name": "Junction 012",
+      "levelId": "level-1",
+      "position": [
+        -16.0,
+        0,
+        3.0
+      ]
+    },
+    {
+      "id": "wp-013",
+      "name": "Junction 013",
+      "levelId": "level-1",
+      "position": [
+        2.0,
+        0,
+        13.0
+      ]
+    },
+    {
+      "id": "wp-014",
+      "name": "Junction 014",
+      "levelId": "level-1",
+      "position": [
+        17.13670657949511,
+        0,
+        1.808996302553905
+      ]
+    },
+    {
+      "id": "wp-015",
+      "name": "Junction 015",
+      "levelId": "level-1",
+      "position": [
+        19.0,
+        0,
+        -4.0
+      ]
+    },
+    {
+      "id": "wp-016",
+      "name": "Junction 016",
+      "levelId": "level-1",
+      "position": [
+        15.488781484109026,
+        0,
+        -9.26673038274276
+      ]
+    },
+    {
+      "id": "wp-017",
+      "name": "Junction 017",
+      "levelId": "level-1",
+      "position": [
+        -11.851381748927544,
+        0,
+        -5.353944090168185
+      ]
+    },
+    {
+      "id": "wp-018",
+      "name": "Junction 018",
+      "levelId": "level-1",
+      "position": [
+        -18.0,
+        0,
+        -10.0
+      ]
+    },
+    {
+      "id": "wp-019",
+      "name": "Junction 019",
+      "levelId": "level-1",
+      "position": [
+        6.886552175800595,
+        0,
+        -12.113447824199405
+      ]
+    },
+    {
+      "id": "wp-020",
+      "name": "Junction 020",
+      "levelId": "level-1",
+      "position": [
+        5.0,
+        0,
+        -14.0
+      ]
+    },
+    {
+      "id": "wp-021",
+      "name": "Junction 021",
+      "levelId": "level-1",
+      "position": [
+        16.0,
+        0,
+        12.0
+      ]
+    },
+    {
+      "id": "wp-022",
+      "name": "Junction 022",
+      "levelId": "level-1",
+      "position": [
+        4.782440075011858,
+        0,
+        -6.108336317316162
+      ]
+    },
+    {
+      "id": "wp-023",
+      "name": "Junction 023",
+      "levelId": "level-1",
+      "position": [
+        17.348785743953357,
+        0,
+        -7.881676158591584
+      ]
+    },
+    {
+      "id": "wp-024",
+      "name": "Junction 024",
+      "levelId": "level-1",
+      "position": [
+        23.0,
+        0,
+        -13.0
+      ]
+    },
+    {
+      "id": "wp-025",
+      "name": "Junction 025",
+      "levelId": "level-1",
+      "position": [
+        -104.0,
+        0,
+        -52.0
+      ]
+    },
+    {
+      "id": "wp-026",
+      "name": "Junction 026",
+      "levelId": "level-1",
+      "position": [
+        -78.0,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-027",
+      "name": "Junction 027",
+      "levelId": "level-1",
+      "position": [
+        -76.0,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-028",
+      "name": "Junction 028",
+      "levelId": "level-1",
+      "position": [
+        -40.0,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-029",
+      "name": "Junction 029",
+      "levelId": "level-1",
+      "position": [
+        -36.0,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-030",
+      "name": "Junction 030",
+      "levelId": "level-1",
+      "position": [
+        -20.420417163438202,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-031",
+      "name": "Junction 031",
+      "levelId": "level-1",
+      "position": [
+        -10.0,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-032",
+      "name": "Junction 032",
+      "levelId": "level-1",
+      "position": [
+        15.896266746034982,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-033",
+      "name": "Junction 033",
+      "levelId": "level-1",
+      "position": [
+        20.0,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-034",
+      "name": "Junction 034",
+      "levelId": "level-1",
+      "position": [
+        47.26050338304569,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-035",
+      "name": "Junction 035",
+      "levelId": "level-1",
+      "position": [
+        64.0,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-036",
+      "name": "Junction 036",
+      "levelId": "level-1",
+      "position": [
+        76.0,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-037",
+      "name": "Junction 037",
+      "levelId": "level-1",
+      "position": [
+        78.0,
+        0,
+        -76.0
+      ]
+    },
+    {
+      "id": "wp-038",
+      "name": "Junction 038",
+      "levelId": "level-1",
+      "position": [
+        104.0,
+        0,
+        -52.0
+      ]
+    },
+    {
+      "id": "wp-039",
+      "name": "Junction 039",
+      "levelId": "level-1",
+      "position": [
+        104.0,
+        0,
+        -43.0
+      ]
+    },
+    {
+      "id": "wp-040",
+      "name": "Junction 040",
+      "levelId": "level-1",
+      "position": [
+        104.0,
+        0,
+        -24.0
+      ]
+    },
+    {
+      "id": "wp-041",
+      "name": "Junction 041",
+      "levelId": "level-1",
+      "position": [
+        104.0,
+        0,
+        -7.0
+      ]
+    },
+    {
+      "id": "wp-042",
+      "name": "Junction 042",
+      "levelId": "level-1",
+      "position": [
+        104.0,
+        0,
+        12.0
+      ]
+    },
+    {
+      "id": "wp-043",
+      "name": "Junction 043",
+      "levelId": "level-1",
+      "position": [
+        104.0,
+        0,
+        23.0
+      ]
+    },
+    {
+      "id": "wp-044",
+      "name": "Junction 044",
+      "levelId": "level-1",
+      "position": [
+        104.0,
+        0,
+        43.939098436864555
+      ]
+    },
+    {
+      "id": "wp-045",
+      "name": "Junction 045",
+      "levelId": "level-1",
+      "position": [
+        104.0,
+        0,
+        45.0
+      ]
+    },
+    {
+      "id": "wp-046",
+      "name": "Junction 046",
+      "levelId": "level-1",
+      "position": [
+        104.0,
+        0,
+        52.0
+      ]
+    },
+    {
+      "id": "wp-047",
+      "name": "Junction 047",
+      "levelId": "level-1",
+      "position": [
+        91.0,
+        0,
+        64.0
+      ]
+    },
+    {
+      "id": "wp-048",
+      "name": "Junction 048",
+      "levelId": "level-1",
+      "position": [
+        78.0,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-049",
+      "name": "Junction 049",
+      "levelId": "level-1",
+      "position": [
+        62.0,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-050",
+      "name": "Junction 050",
+      "levelId": "level-1",
+      "position": [
+        20.0,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-051",
+      "name": "Junction 051",
+      "levelId": "level-1",
+      "position": [
+        10.0,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-052",
+      "name": "Junction 052",
+      "levelId": "level-1",
+      "position": [
+        -3.0,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-053",
+      "name": "Junction 053",
+      "levelId": "level-1",
+      "position": [
+        -29.0,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-054",
+      "name": "Junction 054",
+      "levelId": "level-1",
+      "position": [
+        -34.69576911150082,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-055",
+      "name": "Junction 055",
+      "levelId": "level-1",
+      "position": [
+        -37.09079153712551,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-056",
+      "name": "Junction 056",
+      "levelId": "level-1",
+      "position": [
+        -42.0,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-057",
+      "name": "Junction 057",
+      "levelId": "level-1",
+      "position": [
+        -63.0,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-058",
+      "name": "Junction 058",
+      "levelId": "level-1",
+      "position": [
+        -78.0,
+        0,
+        76.0
+      ]
+    },
+    {
+      "id": "wp-059",
+      "name": "Junction 059",
+      "levelId": "level-1",
+      "position": [
+        -104.0,
+        0,
+        52.0
+      ]
+    },
+    {
+      "id": "wp-060",
+      "name": "Junction 060",
+      "levelId": "level-1",
+      "position": [
+        -104.0,
+        0,
+        42.0
+      ]
+    },
+    {
+      "id": "wp-061",
+      "name": "Junction 061",
+      "levelId": "level-1",
+      "position": [
+        -104.0,
+        0,
+        19.0
+      ]
+    },
+    {
+      "id": "wp-062",
+      "name": "Junction 062",
+      "levelId": "level-1",
+      "position": [
+        -104.0,
+        0,
+        6.0
+      ]
+    },
+    {
+      "id": "wp-063",
+      "name": "Junction 063",
+      "levelId": "level-1",
+      "position": [
+        -104.0,
+        0,
+        -15.0
+      ]
+    },
+    {
+      "id": "wp-064",
+      "name": "Junction 064",
+      "levelId": "level-1",
+      "position": [
+        -104.0,
+        0,
+        -29.0
+      ]
+    },
+    {
+      "id": "wp-065",
+      "name": "Junction 065",
+      "levelId": "level-1",
+      "position": [
+        -100.70220846700387,
+        0,
+        -14.808267934128132
+      ]
+    },
+    {
+      "id": "wp-066",
+      "name": "Junction 066",
+      "levelId": "level-1",
+      "position": [
+        -92.24508866912875,
+        0,
+        -14.316574922623765
+      ]
+    },
+    {
+      "id": "wp-067",
+      "name": "Junction 067",
+      "levelId": "level-1",
+      "position": [
+        -89.98921978170058,
+        0,
+        -14.185419754750034
+      ]
+    },
+    {
+      "id": "wp-068",
+      "name": "Junction 068",
+      "levelId": "level-1",
+      "position": [
+        -89.73677189862161,
+        0,
+        -14.170742552245443
+      ]
+    },
+    {
+      "id": "wp-069",
+      "name": "Junction 069",
+      "levelId": "level-1",
+      "position": [
+        -78.96833310874545,
+        0,
+        -13.544670529578225
+      ]
+    },
+    {
+      "id": "wp-070",
+      "name": "Junction 070",
+      "levelId": "level-1",
+      "position": [
+        -73.6146148403268,
+        0,
+        -13.233407839553884
+      ]
+    },
+    {
+      "id": "wp-071",
+      "name": "Junction 071",
+      "levelId": "level-1",
+      "position": [
+        -67.00875892736828,
+        0,
+        -12.849346449265598
+      ]
+    },
+    {
+      "id": "wp-072",
+      "name": "Junction 072",
+      "levelId": "level-1",
+      "position": [
+        -51.06266001886539,
+        0,
+        -11.922247675515429
+      ]
+    },
+    {
+      "id": "wp-073",
+      "name": "Junction 073",
+      "levelId": "level-1",
+      "position": [
+        -42.973723217895156,
+        0,
+        -11.451960652203207
+      ]
+    },
+    {
+      "id": "wp-074",
+      "name": "Junction 074",
+      "levelId": "level-1",
+      "position": [
+        33.01909959072306,
+        0,
+        -12.257844474761255
+      ]
+    },
+    {
+      "id": "wp-075",
+      "name": "Junction 075",
+      "levelId": "level-1",
+      "position": [
+        37.99181446111869,
+        0,
+        -11.88949522510232
+      ]
+    },
+    {
+      "id": "wp-076",
+      "name": "Junction 076",
+      "levelId": "level-1",
+      "position": [
+        38.140724946695094,
+        0,
+        -11.878464818763327
+      ]
+    },
+    {
+      "id": "wp-077",
+      "name": "Junction 077",
+      "levelId": "level-1",
+      "position": [
+        39.98090040927694,
+        0,
+        -11.742155525238745
+      ]
+    },
+    {
+      "id": "wp-078",
+      "name": "Junction 078",
+      "levelId": "level-1",
+      "position": [
+        72.10095497953616,
+        0,
+        -9.362892223738061
+      ]
+    },
+    {
+      "id": "wp-079",
+      "name": "Junction 079",
+      "levelId": "level-1",
+      "position": [
+        76.80607734806628,
+        0,
+        -9.01436464088398
+      ]
+    },
+    {
+      "id": "wp-080",
+      "name": "Junction 080",
+      "levelId": "level-1",
+      "position": [
+        77.07366984993179,
+        0,
+        -8.994542974079128
+      ]
+    },
+    {
+      "id": "wp-081",
+      "name": "Junction 081",
+      "levelId": "level-1",
+      "position": [
+        87.7336135295965,
+        0,
+        -8.204917516326185
+      ]
+    },
+    {
+      "id": "wp-082",
+      "name": "Junction 082",
+      "levelId": "level-1",
+      "position": [
+        -4.982925159144351,
+        0,
+        -24.15689331115829
+      ]
+    },
+    {
+      "id": "wp-083",
+      "name": "Junction 083",
+      "levelId": "level-1",
+      "position": [
+        0.6529794692038056,
+        0,
+        29.97245868803205
+      ]
+    },
+    {
+      "id": "wp-084",
+      "name": "Junction 084",
+      "levelId": "level-1",
+      "position": [
+        0.48272408612919393,
+        0,
+        32.11767651477216
+      ]
+    },
+    {
+      "id": "wp-085",
+      "name": "Junction 085",
+      "levelId": "level-1",
+      "position": [
+        -1.4827240861291937,
+        0,
+        56.882323485227836
+      ]
+    },
+    {
+      "id": "wp-086",
+      "name": "Junction 086",
+      "levelId": "level-1",
+      "position": [
+        -2.369053580370556,
+        0,
+        68.050075112669
+      ]
+    },
+    {
+      "id": "wp-087",
+      "name": "Junction 087",
+      "levelId": "level-1",
+      "position": [
+        -79.17608888014945,
+        0,
+        -46.15770327401436
+      ]
+    },
+    {
+      "id": "wp-088",
+      "name": "Junction 088",
+      "levelId": "level-1",
+      "position": [
+        -71.50643248685535,
+        0,
+        -44.54502740798746
+      ]
+    },
+    {
+      "id": "wp-089",
+      "name": "Junction 089",
+      "levelId": "level-1",
+      "position": [
+        -60.34595318635756,
+        0,
+        -42.37291681660912
+      ]
+    },
+    {
+      "id": "wp-090",
+      "name": "Junction 090",
+      "levelId": "level-1",
+      "position": [
+        -49.28907176936865,
+        0,
+        -40.40708858203115
+      ]
+    },
+    {
+      "id": "wp-091",
+      "name": "Junction 091",
+      "levelId": "level-1",
+      "position": [
+        -46.30067413095727,
+        0,
+        -39.91432088633566
+      ]
+    },
+    {
+      "id": "wp-092",
+      "name": "Junction 092",
+      "levelId": "level-1",
+      "position": [
+        -39.92499557939015,
+        0,
+        -38.901804029343616
+      ]
+    },
+    {
+      "id": "wp-093",
+      "name": "Junction 093",
+      "levelId": "level-1",
+      "position": [
+        -10.0,
+        0,
+        -35.0
+      ]
+    },
+    {
+      "id": "wp-094",
+      "name": "Junction 094",
+      "levelId": "level-1",
+      "position": [
+        -72.40535372848949,
+        0,
+        -50.8374760994264
+      ]
+    },
+    {
+      "id": "wp-095",
+      "name": "Junction 095",
+      "levelId": "level-1",
+      "position": [
+        -71.59895993697552,
+        0,
+        -45.19271955882868
+      ]
+    },
+    {
+      "id": "wp-096",
+      "name": "Junction 096",
+      "levelId": "level-1",
+      "position": [
+        -69.08127208480565,
+        0,
+        -27.568904593639573
+      ]
+    },
+    {
+      "id": "wp-097",
+      "name": "Junction 097",
+      "levelId": "level-1",
+      "position": [
+        -67.0,
+        0,
+        -13.0
+      ]
+    },
+    {
+      "id": "wp-098",
+      "name": "Junction 098",
+      "levelId": "level-1",
+      "position": [
+        -40.54897796655163,
+        0,
+        -72.8558534642952
+      ]
+    },
+    {
+      "id": "wp-099",
+      "name": "Junction 099",
+      "levelId": "level-1",
+      "position": [
+        -45.82196419932269,
+        0,
+        -42.65602322206095
+      ]
+    },
+    {
+      "id": "wp-100",
+      "name": "Junction 100",
+      "levelId": "level-1",
+      "position": [
+        -47.58685373611182,
+        0,
+        -32.5480195113596
+      ]
+    },
+    {
+      "id": "wp-101",
+      "name": "Junction 101",
+      "levelId": "level-1",
+      "position": [
+        -51.0,
+        0,
+        -13.0
+      ]
+    },
+    {
+      "id": "wp-102",
+      "name": "Junction 102",
+      "levelId": "level-1",
+      "position": [
+        -47.884577735485166,
+        0,
+        -67.78565950635584
+      ]
+    },
+    {
+      "id": "wp-103",
+      "name": "Junction 103",
+      "levelId": "level-1",
+      "position": [
+        -90.0,
+        0,
+        -14.0
+      ]
+    },
+    {
+      "id": "wp-104",
+      "name": "Junction 104",
+      "levelId": "level-1",
+      "position": [
+        -16.0,
+        0,
+        -62.0
+      ]
+    },
+    {
+      "id": "wp-105",
+      "name": "Junction 105",
+      "levelId": "level-1",
+      "position": [
+        -7.0,
+        0,
+        -46.0
+      ]
+    },
+    {
+      "id": "wp-106",
+      "name": "Junction 106",
+      "levelId": "level-1",
+      "position": [
+        11.934216713412312,
+        0,
+        -44.21015305559682
+      ]
+    },
+    {
+      "id": "wp-107",
+      "name": "Junction 107",
+      "levelId": "level-1",
+      "position": [
+        30.318924688744573,
+        0,
+        -42.97944099601737
+      ]
+    },
+    {
+      "id": "wp-108",
+      "name": "Junction 108",
+      "levelId": "level-1",
+      "position": [
+        70.49700261036405,
+        0,
+        -42.01567865348035
+      ]
+    },
+    {
+      "id": "wp-109",
+      "name": "Junction 109",
+      "levelId": "level-1",
+      "position": [
+        84.58609834766172,
+        0,
+        -42.235669286922636
+      ]
+    },
+    {
+      "id": "wp-110",
+      "name": "Junction 110",
+      "levelId": "level-1",
+      "position": [
+        87.79830083892864,
+        0,
+        -42.32734378443501
+      ]
+    },
+    {
+      "id": "wp-111",
+      "name": "Junction 111",
+      "levelId": "level-1",
+      "position": [
+        89.85685101722758,
+        0,
+        -42.386093677604144
+      ]
+    },
+    {
+      "id": "wp-112",
+      "name": "Junction 112",
+      "levelId": "level-1",
+      "position": [
+        25.9076554385895,
+        0,
+        -57.0955025965136
+      ]
+    },
+    {
+      "id": "wp-113",
+      "name": "Junction 113",
+      "levelId": "level-1",
+      "position": [
+        27.36217133163698,
+        0,
+        -52.441051738761665
+      ]
+    },
+    {
+      "id": "wp-114",
+      "name": "Junction 114",
+      "levelId": "level-1",
+      "position": [
+        30.502574714912534,
+        0,
+        -42.3917609122799
+      ]
+    },
+    {
+      "id": "wp-115",
+      "name": "Junction 115",
+      "levelId": "level-1",
+      "position": [
+        39.52830188679245,
+        0,
+        -13.509433962264154
+      ]
+    },
+    {
+      "id": "wp-116",
+      "name": "Junction 116",
+      "levelId": "level-1",
+      "position": [
+        39.8220640569395,
+        0,
+        -12.569395017793596
+      ]
+    },
+    {
+      "id": "wp-117",
+      "name": "Junction 117",
+      "levelId": "level-1",
+      "position": [
+        40.0,
+        0,
+        -12.0
+      ]
+    },
+    {
+      "id": "wp-118",
+      "name": "Junction 118",
+      "levelId": "level-1",
+      "position": [
+        65.01703470031546,
+        0,
+        -70.6801261829653
+      ]
+    },
+    {
+      "id": "wp-119",
+      "name": "Junction 119",
+      "levelId": "level-1",
+      "position": [
+        70.95888763144812,
+        0,
+        -39.59966469704062
+      ]
+    },
+    {
+      "id": "wp-120",
+      "name": "Junction 120",
+      "levelId": "level-1",
+      "position": [
+        72.21591804570528,
+        0,
+        -33.024428684003155
+      ]
+    },
+    {
+      "id": "wp-121",
+      "name": "Junction 121",
+      "levelId": "level-1",
+      "position": [
+        77.0,
+        0,
+        -8.0
+      ]
+    },
+    {
+      "id": "wp-122",
+      "name": "Junction 122",
+      "levelId": "level-1",
+      "position": [
+        12.0,
+        0,
+        -45.0
+      ]
+    },
+    {
+      "id": "wp-123",
+      "name": "Junction 123",
+      "levelId": "level-1",
+      "position": [
+        67.25744308231174,
+        0,
+        -71.76532399299475
+      ]
+    },
+    {
+      "id": "wp-124",
+      "name": "Junction 124",
+      "levelId": "level-1",
+      "position": [
+        37.0,
+        0,
+        -12.0
+      ]
+    },
+    {
+      "id": "wp-125",
+      "name": "Junction 125",
+      "levelId": "level-1",
+      "position": [
+        37.737231072425686,
+        0,
+        -12.440137953686977
+      ]
+    },
+    {
+      "id": "wp-126",
+      "name": "Junction 126",
+      "levelId": "level-1",
+      "position": [
+        39.21169321727706,
+        0,
+        -13.32041386106093
+      ]
+    },
+    {
+      "id": "wp-127",
+      "name": "Junction 127",
+      "levelId": "level-1",
+      "position": [
+        89.23996852871754,
+        0,
+        -43.18804091266719
+      ]
+    },
+    {
+      "id": "wp-128",
+      "name": "Junction 128",
+      "levelId": "level-1",
+      "position": [
+        -73.27732881651089,
+        0,
+        24.859461518577472
+      ]
+    },
+    {
+      "id": "wp-129",
+      "name": "Junction 129",
+      "levelId": "level-1",
+      "position": [
+        -72.16099625590103,
+        0,
+        25.041958326550546
+      ]
+    },
+    {
+      "id": "wp-130",
+      "name": "Junction 130",
+      "levelId": "level-1",
+      "position": [
+        -53.97055688936347,
+        0,
+        27.654947814594607
+      ]
+    },
+    {
+      "id": "wp-131",
+      "name": "Junction 131",
+      "levelId": "level-1",
+      "position": [
+        -39.771298304666665,
+        0,
+        29.288952721791542
+      ]
+    },
+    {
+      "id": "wp-132",
+      "name": "Junction 132",
+      "levelId": "level-1",
+      "position": [
+        -36.46456435789578,
+        0,
+        29.613064347361988
+      ]
+    },
+    {
+      "id": "wp-133",
+      "name": "Junction 133",
+      "levelId": "level-1",
+      "position": [
+        -28.888459607122062,
+        0,
+        30.300583197703595
+      ]
+    },
+    {
+      "id": "wp-134",
+      "name": "Junction 134",
+      "levelId": "level-1",
+      "position": [
+        -1.0,
+        0,
+        32.0
+      ]
+    },
+    {
+      "id": "wp-135",
+      "name": "Junction 135",
+      "levelId": "level-1",
+      "position": [
+        -65.29674306393245,
+        0,
+        63.224366706875756
+      ]
+    },
+    {
+      "id": "wp-136",
+      "name": "Junction 136",
+      "levelId": "level-1",
+      "position": [
+        -79.0,
+        0,
+        -13.0
+      ]
+    },
+    {
+      "id": "wp-137",
+      "name": "Junction 137",
+      "levelId": "level-1",
+      "position": [
+        -76.04840542739348,
+        0,
+        3.418244810123813
+      ]
+    },
+    {
+      "id": "wp-138",
+      "name": "Junction 138",
+      "levelId": "level-1",
+      "position": [
+        -72.05939727397774,
+        0,
+        25.6071026634988
+      ]
+    },
+    {
+      "id": "wp-139",
+      "name": "Junction 139",
+      "levelId": "level-1",
+      "position": [
+        -43.0,
+        0,
+        -11.0
+      ]
+    },
+    {
+      "id": "wp-140",
+      "name": "Junction 140",
+      "levelId": "level-1",
+      "position": [
+        -40.14428209074444,
+        0,
+        6.746247007516708
+      ]
+    },
+    {
+      "id": "wp-141",
+      "name": "Junction 141",
+      "levelId": "level-1",
+      "position": [
+        -38.79228360663529,
+        0,
+        15.147951873052161
+      ]
+    },
+    {
+      "id": "wp-142",
+      "name": "Junction 142",
+      "levelId": "level-1",
+      "position": [
+        -37.260704823942525,
+        0,
+        24.665620022642898
+      ]
+    },
+    {
+      "id": "wp-143",
+      "name": "Junction 143",
+      "levelId": "level-1",
+      "position": [
+        -33.278317969440586,
+        0,
+        49.4133097613335
+      ]
+    },
+    {
+      "id": "wp-144",
+      "name": "Junction 144",
+      "levelId": "level-1",
+      "position": [
+        -6.060068562778525,
+        0,
+        66.12154207037358
+      ]
+    },
+    {
+      "id": "wp-145",
+      "name": "Junction 145",
+      "levelId": "level-1",
+      "position": [
+        -3.0,
+        0,
+        68.0
+      ]
+    },
+    {
+      "id": "wp-146",
+      "name": "Junction 146",
+      "levelId": "level-1",
+      "position": [
+        1.0,
+        0,
+        30.0
+      ]
+    },
+    {
+      "id": "wp-147",
+      "name": "Junction 147",
+      "levelId": "level-1",
+      "position": [
+        26.802130351685253,
+        0,
+        29.954809927053677
+      ]
+    },
+    {
+      "id": "wp-148",
+      "name": "Junction 148",
+      "levelId": "level-1",
+      "position": [
+        67.75974905929951,
+        0,
+        27.618107901884184
+      ]
+    },
+    {
+      "id": "wp-149",
+      "name": "Junction 149",
+      "levelId": "level-1",
+      "position": [
+        82.10372712077492,
+        0,
+        26.089582513396508
+      ]
+    },
+    {
+      "id": "wp-150",
+      "name": "Junction 150",
+      "levelId": "level-1",
+      "position": [
+        83.5706524534089,
+        0,
+        25.909343010445006
+      ]
+    },
+    {
+      "id": "wp-151",
+      "name": "Junction 151",
+      "levelId": "level-1",
+      "position": [
+        0.0,
+        0,
+        57.0
+      ]
+    },
+    {
+      "id": "wp-152",
+      "name": "Junction 152",
+      "levelId": "level-1",
+      "position": [
+        22.55056179775281,
+        0,
+        58.73465859982714
+      ]
+    },
+    {
+      "id": "wp-153",
+      "name": "Junction 153",
+      "levelId": "level-1",
+      "position": [
+        34.05831533477322,
+        0,
+        59.61987041036717
+      ]
+    },
+    {
+      "id": "wp-154",
+      "name": "Junction 154",
+      "levelId": "level-1",
+      "position": [
+        58.37389374694207,
+        0,
+        61.49029951899554
+      ]
+    },
+    {
+      "id": "wp-155",
+      "name": "Junction 155",
+      "levelId": "level-1",
+      "position": [
+        63.67876588021779,
+        0,
+        61.8983666061706
+      ]
+    },
+    {
+      "id": "wp-156",
+      "name": "Junction 156",
+      "levelId": "level-1",
+      "position": [
+        33.0,
+        0,
+        -12.0
+      ]
+    },
+    {
+      "id": "wp-157",
+      "name": "Junction 157",
+      "levelId": "level-1",
+      "position": [
+        32.11016573616817,
+        0,
+        -5.976506521753779
+      ]
+    },
+    {
+      "id": "wp-158",
+      "name": "Junction 158",
+      "levelId": "level-1",
+      "position": [
+        31.484520899619703,
+        0,
+        -1.7413722435795265
+      ]
+    },
+    {
+      "id": "wp-159",
+      "name": "Junction 159",
+      "levelId": "level-1",
+      "position": [
+        23.371813068530695,
+        0,
+        53.17541922840759
+      ]
+    },
+    {
+      "id": "wp-160",
+      "name": "Junction 160",
+      "levelId": "level-1",
+      "position": [
+        23.085059274980036,
+        0,
+        55.116521830904375
+      ]
+    },
+    {
+      "id": "wp-161",
+      "name": "Junction 161",
+      "levelId": "level-1",
+      "position": [
+        21.118279569892472,
+        0,
+        68.43010752688171
+      ]
+    },
+    {
+      "id": "wp-162",
+      "name": "Junction 162",
+      "levelId": "level-1",
+      "position": [
+        72.0,
+        0,
+        -8.0
+      ]
+    },
+    {
+      "id": "wp-163",
+      "name": "Junction 163",
+      "levelId": "level-1",
+      "position": [
+        69.26202158979392,
+        0,
+        14.999018645731109
+      ]
+    },
+    {
+      "id": "wp-164",
+      "name": "Junction 164",
+      "levelId": "level-1",
+      "position": [
+        67.3189613502535,
+        0,
+        31.3207246578706
+      ]
+    },
+    {
+      "id": "wp-165",
+      "name": "Junction 165",
+      "levelId": "level-1",
+      "position": [
+        66.58654906284454,
+        0,
+        37.47298787210584
+      ]
+    },
+    {
+      "id": "wp-166",
+      "name": "Junction 166",
+      "levelId": "level-1",
+      "position": [
+        65.26286115460499,
+        0,
+        48.591966301318024
+      ]
+    },
+    {
+      "id": "wp-167",
+      "name": "Junction 167",
+      "levelId": "level-1",
+      "position": [
+        19.543236634723435,
+        0,
+        69.50247718486915
+      ]
+    },
+    {
+      "id": "wp-168",
+      "name": "Junction 168",
+      "levelId": "level-1",
+      "position": [
+        78.36195919337335,
+        0,
+        29.455687357703248
+      ]
+    },
+    {
+      "id": "wp-169",
+      "name": "Junction 169",
+      "levelId": "level-1",
+      "position": [
+        82.63368816530996,
+        0,
+        26.547276142767686
+      ]
+    },
+    {
+      "id": "wp-170",
+      "name": "Junction 170",
+      "levelId": "level-1",
+      "position": [
+        100.9663506992183,
+        0,
+        14.065463353723715
+      ]
+    },
+    {
+      "id": "wp-171",
+      "name": "Junction 171",
+      "levelId": "level-1",
+      "position": [
+        39.14556213017751,
+        0,
+        -11.010650887573966
+      ]
+    },
+    {
+      "id": "wp-172",
+      "name": "Junction 172",
+      "levelId": "level-1",
+      "position": [
+        38.0,
+        0,
+        -12.0
+      ]
+    },
+    {
+      "id": "wp-173",
+      "name": "Junction 173",
+      "levelId": "level-1",
+      "position": [
+        -32.084058893653435,
+        0,
+        -42.93895559984804
+      ]
+    },
+    {
+      "id": "wp-174",
+      "name": "Junction 174",
+      "levelId": "level-1",
+      "position": [
+        -23.328227825259706,
+        0,
+        -42.489040014176034
+      ]
+    },
+    {
+      "id": "wp-175",
+      "name": "Junction 175",
+      "levelId": "level-1",
+      "position": [
+        -15.225702496885674,
+        0,
+        -39.00651733427638
+      ]
+    },
+    {
+      "id": "wp-176",
+      "name": "Junction 176",
+      "levelId": "level-1",
+      "position": [
+        -6.522302376367522,
+        0,
+        -40.06379122246439
+      ]
+    },
+    {
+      "id": "wp-177",
+      "name": "Junction 177",
+      "levelId": "level-1",
+      "position": [
+        -30.775943993113522,
+        0,
+        12.924283864456525
+      ]
+    },
+    {
+      "id": "wp-178",
+      "name": "Junction 178",
+      "levelId": "level-1",
+      "position": [
+        -19.630542399235843,
+        0,
+        13.515340005474297
+      ]
+    },
+    {
+      "id": "wp-179",
+      "name": "Junction 179",
+      "levelId": "level-1",
+      "position": [
+        -8.818146895863098,
+        0,
+        10.511009531662443
+      ]
+    },
+    {
+      "id": "wp-180",
+      "name": "Junction 180",
+      "levelId": "level-1",
+      "position": [
+        1.8365650810111438,
+        0,
+        13.295159670574337
+      ]
+    },
+    {
+      "id": "wp-181",
+      "name": "Junction 181",
+      "levelId": "level-1",
+      "position": [
+        1.9706808075747366,
+        0,
+        13.369421824558318
+      ]
+    },
+    {
+      "id": "wp-182",
+      "name": "Junction 182",
+      "levelId": "level-1",
+      "position": [
+        -72.47311731424375,
+        0,
+        -8.017793589549928
+      ]
+    },
+    {
+      "id": "wp-183",
+      "name": "Junction 183",
+      "levelId": "level-1",
+      "position": [
+        -59.431473073817315,
+        0,
+        10.207342896964395
+      ]
+    },
+    {
+      "id": "wp-184",
+      "name": "Junction 184",
+      "levelId": "level-1",
+      "position": [
+        -47.52333231890693,
+        0,
+        17.630914355233262
+      ]
+    },
+    {
+      "id": "wp-185",
+      "name": "Junction 185",
+      "levelId": "level-1",
+      "position": [
+        26.421575620083246,
+        0,
+        -43.19485873723615
+      ]
+    },
+    {
+      "id": "wp-186",
+      "name": "Junction 186",
+      "levelId": "level-1",
+      "position": [
+        22.563282220967906,
+        0,
+        -31.97683083290632
+      ]
+    },
+    {
+      "id": "wp-187",
+      "name": "Junction 187",
+      "levelId": "level-1",
+      "position": [
+        13.804700678862284,
+        0,
+        -24.054146233667666
+      ]
+    },
+    {
+      "id": "wp-188",
+      "name": "Junction 188",
+      "levelId": "level-1",
+      "position": [
+        3.021325352343907,
+        0,
+        -19.109513326826704
+      ]
+    },
+    {
+      "id": "wp-189",
+      "name": "Junction 189",
+      "levelId": "level-1",
+      "position": [
+        -2.3155838580843513,
+        0,
+        -13.053712020714533
+      ]
+    },
+    {
+      "id": "wp-190",
+      "name": "Junction 190",
+      "levelId": "level-1",
+      "position": [
+        36.14710496174138,
+        0,
+        5.369404548167754
+      ]
+    },
+    {
+      "id": "wp-191",
+      "name": "Junction 191",
+      "levelId": "level-1",
+      "position": [
+        45.06536506589324,
+        0,
+        13.386701416180976
+      ]
+    },
+    {
+      "id": "wp-192",
+      "name": "Junction 192",
+      "levelId": "level-1",
+      "position": [
+        56.003160447056146,
+        0,
+        18.42567040967074
+      ]
+    },
+    {
+      "id": "wp-193",
+      "name": "Junction 193",
+      "levelId": "level-1",
+      "position": [
+        63.187665425536615,
+        0,
+        28.027508804965205
+      ]
+    },
+    {
+      "id": "wp-194",
+      "name": "Junction 194",
+      "levelId": "level-1",
+      "position": [
+        -70.17425779009973,
+        0,
+        36.09319104257025
+      ]
+    },
+    {
+      "id": "wp-195",
+      "name": "Junction 195",
+      "levelId": "level-1",
+      "position": [
+        -58.04226162182328,
+        0,
+        42.67689809422572
+      ]
+    },
+    {
+      "id": "wp-196",
+      "name": "Junction 196",
+      "levelId": "level-1",
+      "position": [
+        -49.819268628105135,
+        0,
+        53.721110835774695
+      ]
+    },
+    {
+      "id": "wp-197",
+      "name": "Junction 197",
+      "levelId": "level-1",
+      "position": [
+        -45.46386932923756,
+        0,
+        65.32861011486933
+      ]
+    },
+    {
+      "id": "wp-198",
+      "name": "Junction 198",
+      "levelId": "level-1",
+      "position": [
+        -37.09079153712551,
+        0,
+        74.43043045285697
+      ]
+    },
+    {
+      "id": "wp-199",
+      "name": "Junction 199",
+      "levelId": "level-1",
+      "position": [
+        -47.10572636203756,
+        0,
+        -35.303567199239424
+      ]
+    },
+    {
+      "id": "wp-200",
+      "name": "Junction 200",
+      "levelId": "level-1",
+      "position": [
+        -34.66757104466186,
+        0,
+        -32.58159073829523
+      ]
+    },
+    {
+      "id": "wp-201",
+      "name": "Junction 201",
+      "levelId": "level-1",
+      "position": [
+        -24.84339233522904,
+        0,
+        -24.54983749161822
+      ]
+    },
+    {
+      "id": "wp-202",
+      "name": "Junction 202",
+      "levelId": "level-1",
+      "position": [
+        -17.631283994021356,
+        0,
+        -14.056870474240435
+      ]
+    },
+    {
+      "id": "wp-203",
+      "name": "Junction 203",
+      "levelId": "level-1",
+      "position": [
+        -6.487414997557127,
+        0,
+        -7.9874610037875495
+      ]
+    },
+    {
+      "id": "wp-204",
+      "name": "Junction 204",
+      "levelId": "level-1",
+      "position": [
+        102.7715876637379,
+        0,
+        43.939098436864555
+      ]
+    },
+    {
+      "id": "wp-205",
+      "name": "Junction 205",
+      "levelId": "level-1",
+      "position": [
+        92.70536061445813,
+        0,
+        49.73962168683035
+      ]
+    },
+    {
+      "id": "wp-206",
+      "name": "Junction 206",
+      "levelId": "level-1",
+      "position": [
+        84.43598251697226,
+        0,
+        49.64131775491325
+      ]
+    },
+    {
+      "id": "wp-207",
+      "name": "Junction 207",
+      "levelId": "level-1",
+      "position": [
+        74.96113395941681,
+        0,
+        46.52399440585976
+      ]
+    },
+    {
+      "id": "wp-208",
+      "name": "Junction 208",
+      "levelId": "level-1",
+      "position": [
+        -8.952260094890212,
+        0,
+        -65.17335431386552
+      ]
+    },
+    {
+      "id": "wp-209",
+      "name": "Junction 209",
+      "levelId": "level-1",
+      "position": [
+        -15.151873545364374,
+        0,
+        -61.158611275723864
+      ]
+    },
+    {
+      "id": "wp-210",
+      "name": "Junction 210",
+      "levelId": "level-1",
+      "position": [
+        -18.181832247047012,
+        0,
+        -55.12503425975403
+      ]
+    },
+    {
+      "id": "wp-211",
+      "name": "Junction 211",
+      "levelId": "level-1",
+      "position": [
+        -94.07549280153584,
+        0,
+        21.079686040709046
+      ]
+    },
+    {
+      "id": "wp-212",
+      "name": "Junction 212",
+      "levelId": "level-1",
+      "position": [
+        -92.17365514859983,
+        0,
+        33.111833674919986
+      ]
+    },
+    {
+      "id": "wp-213",
+      "name": "Junction 213",
+      "levelId": "level-1",
+      "position": [
+        -84.8520323426535,
+        0,
+        42.78628969810635
+      ]
+    },
+    {
+      "id": "wp-214",
+      "name": "Junction 214",
+      "levelId": "level-1",
+      "position": [
+        -74.98086174783317,
+        0,
+        49.924185343009505
+      ]
+    },
+    {
+      "id": "wp-215",
+      "name": "Junction 215",
+      "levelId": "level-1",
+      "position": [
+        -69.66364097183161,
+        0,
+        60.82961624125363
+      ]
+    },
+    {
+      "id": "wp-216",
+      "name": "Junction 216",
+      "levelId": "level-1",
+      "position": [
+        14.350885487882715,
+        0,
+        -66.44923586341591
+      ]
+    },
+    {
+      "id": "wp-217",
+      "name": "Junction 217",
+      "levelId": "level-1",
+      "position": [
+        8.2405293369624,
+        0,
+        -59.02092133642985
+      ]
+    },
+    {
+      "id": "wp-218",
+      "name": "Junction 218",
+      "levelId": "level-1",
+      "position": [
+        -0.11768109453302657,
+        0,
+        -54.14797384968734
+      ]
+    },
+    {
+      "id": "wp-219",
+      "name": "Junction 219",
+      "levelId": "level-1",
+      "position": [
+        -4.85532482412234,
+        0,
+        -45.77712915548801
+      ]
+    },
+    {
+      "id": "wp-220",
+      "name": "Junction 220",
+      "levelId": "level-1",
+      "position": [
+        71.63489676984081,
+        0,
+        -4.933132866662763
+      ]
+    },
+    {
+      "id": "wp-221",
+      "name": "Junction 221",
+      "levelId": "level-1",
+      "position": [
+        76.49650575411299,
+        0,
+        2.9025582978066384
+      ]
+    },
+    {
+      "id": "wp-222",
+      "name": "Junction 222",
+      "levelId": "level-1",
+      "position": [
+        84.59075007469477,
+        0,
+        7.20599609717445
+      ]
+    },
+    {
+      "id": "wp-223",
+      "name": "Junction 223",
+      "levelId": "level-1",
+      "position": [
+        93.7293571418442,
+        0,
+        8.43853770423946
+      ]
+    },
+    {
+      "id": "wp-224",
+      "name": "Junction 224",
+      "levelId": "level-1",
+      "position": [
+        -19.50985462285754,
+        0,
+        36.38988557182782
+      ]
+    },
+    {
+      "id": "wp-225",
+      "name": "Junction 225",
+      "levelId": "level-1",
+      "position": [
+        -14.522689913876352,
+        0,
+        46.33004963231606
+      ]
+    },
+    {
+      "id": "wp-226",
+      "name": "Junction 226",
+      "levelId": "level-1",
+      "position": [
+        -12.963993390901596,
+        0,
+        57.402912857500986
+      ]
+    },
+    {
+      "id": "wp-227",
+      "name": "Junction 227",
+      "levelId": "level-1",
+      "position": [
+        54.60172829271839,
+        0,
+        32.41512154093809
+      ]
+    },
+    {
+      "id": "wp-228",
+      "name": "Junction 228",
+      "levelId": "level-1",
+      "position": [
+        43.78692515636672,
+        0,
+        39.1141931916109
+      ]
+    },
+    {
+      "id": "wp-229",
+      "name": "Junction 229",
+      "levelId": "level-1",
+      "position": [
+        35.23991213471719,
+        0,
+        48.59439833628393
+      ]
+    },
+    {
+      "id": "wp-230",
+      "name": "Junction 230",
+      "levelId": "level-1",
+      "position": [
+        30.94871464897072,
+        0,
+        1.88562391465973
+      ]
+    },
+    {
+      "id": "wp-231",
+      "name": "Junction 231",
+      "levelId": "level-1",
+      "position": [
+        21.720677783230954,
+        0,
+        5.750611212774385
+      ]
+    },
+    {
+      "id": "wp-232",
+      "name": "Junction 232",
+      "levelId": "level-1",
+      "position": [
+        16.39214303455729,
+        0,
+        12.193696761966173
+      ]
+    },
+    {
+      "id": "wp-233",
+      "name": "Junction 233",
+      "levelId": "level-1",
+      "position": [
+        15.731218630340638,
+        0,
+        13.691435016059518
+      ]
+    },
+    {
+      "id": "wp-234",
+      "name": "Junction 234",
+      "levelId": "level-1",
+      "position": [
+        12.854828370820863,
+        0,
+        23.273771384867473
+      ]
+    },
+    {
+      "id": "wp-235",
+      "name": "Junction 235",
+      "levelId": "level-1",
+      "position": [
+        5.585580165479591,
+        0,
+        30.062610324487707
+      ]
+    },
+    {
+      "id": "wp-236",
+      "name": "Junction 236",
+      "levelId": "level-1",
+      "position": [
+        84.63733997175474,
+        0,
+        -40.440202968211786
+      ]
+    },
+    {
+      "id": "wp-237",
+      "name": "Junction 237",
+      "levelId": "level-1",
+      "position": [
+        89.00471484252284,
+        0,
+        -33.095599382075726
+      ]
+    },
+    {
+      "id": "wp-238",
+      "name": "Junction 238",
+      "levelId": "level-1",
+      "position": [
+        89.08665244134532,
+        0,
+        -24.601224862474744
+      ]
+    },
+    {
+      "id": "wp-239",
+      "name": "Junction 239",
+      "levelId": "level-1",
+      "position": [
+        86.19716199009697,
+        0,
+        -16.559582615306322
+      ]
+    },
+    {
+      "id": "wp-240",
+      "name": "Junction 240",
+      "levelId": "level-1",
+      "position": [
+        -90.98959306432275,
+        0,
+        -13.073613195280663
+      ]
+    },
+    {
+      "id": "wp-241",
+      "name": "Junction 241",
+      "levelId": "level-1",
+      "position": [
+        -87.27702434453327,
+        0,
+        -7.541142667097365
+      ]
+    },
+    {
+      "id": "wp-242",
+      "name": "Junction 242",
+      "levelId": "level-1",
+      "position": [
+        -86.39951569006746,
+        0,
+        0.7653696710022976
+      ]
+    },
+    {
+      "id": "wp-243",
+      "name": "Junction 243",
+      "levelId": "level-1",
+      "position": [
+        -88.47289486006382,
+        0,
+        8.90719036418703
+      ]
+    },
+    {
+      "id": "wp-244",
+      "name": "Junction 244",
+      "levelId": "level-1",
+      "position": [
+        -86.17995315535771,
+        0,
+        16.939038657107147
+      ]
+    },
+    {
+      "id": "wp-245",
+      "name": "Junction 245",
+      "levelId": "level-1",
+      "position": [
+        66.18619947345366,
+        0,
+        -64.5644950619347
+      ]
+    },
+    {
+      "id": "wp-246",
+      "name": "Junction 246",
+      "levelId": "level-1",
+      "position": [
+        60.445201675448004,
+        0,
+        -55.59212775987958
+      ]
+    },
+    {
+      "id": "wp-247",
+      "name": "Junction 247",
+      "levelId": "level-1",
+      "position": [
+        51.013887977024496,
+        0,
+        -50.771882254501904
+      ]
+    },
+    {
+      "id": "wp-248",
+      "name": "Junction 248",
+      "levelId": "level-1",
+      "position": [
+        40.4532061134345,
+        0,
+        -49.38104463071736
+      ]
+    },
+    {
+      "id": "wp-249",
+      "name": "Junction 249",
+      "levelId": "level-1",
+      "position": [
+        32.086180207888184,
+        0,
+        -42.886637628834784
+      ]
+    },
+    {
+      "id": "wp-250",
+      "name": "Junction 250",
+      "levelId": "level-1",
+      "position": [
+        -61.853768658235644,
+        0,
+        -6.206542372393854
+      ]
+    },
+    {
+      "id": "wp-251",
+      "name": "Junction 251",
+      "levelId": "level-1",
+      "position": [
+        -53.64925820942729,
+        0,
+        0.6813390638488896
+      ]
+    },
+    {
+      "id": "wp-252",
+      "name": "Junction 252",
+      "levelId": "level-1",
+      "position": [
+        -48.15923275184056,
+        0,
+        9.950147904501506
+      ]
+    },
+    {
+      "id": "wp-253",
+      "name": "Junction 253",
+      "levelId": "level-1",
+      "position": [
+        60.78143013824254,
+        0,
+        -38.80632353624868
+      ]
+    },
+    {
+      "id": "wp-254",
+      "name": "Junction 254",
+      "levelId": "level-1",
+      "position": [
+        52.438273409060024,
+        0,
+        -33.02796707894659
+      ]
+    },
+    {
+      "id": "wp-255",
+      "name": "Junction 255",
+      "levelId": "level-1",
+      "position": [
+        46.58641396311733,
+        0,
+        -24.663412563113468
+      ]
+    },
+    {
+      "id": "wp-256",
+      "name": "Junction 256",
+      "levelId": "level-1",
+      "position": [
+        37.37169535881897,
+        0,
+        -20.41057485177931
+      ]
+    },
+    {
+      "id": "wp-257",
+      "name": "Junction 257",
+      "levelId": "level-1",
+      "position": [
+        1.504049419255683,
+        0,
+        19.248977317378394
+      ]
+    },
+    {
+      "id": "wp-258",
+      "name": "Junction 258",
+      "levelId": "level-1",
+      "position": [
+        -8.357854769725577,
+        0,
+        16.182975895528536
+      ]
+    },
+    {
+      "id": "wp-259",
+      "name": "Junction 259",
+      "levelId": "level-1",
+      "position": [
+        -18.36268104832162,
+        0,
+        18.490974704158674
+      ]
+    },
+    {
+      "id": "wp-260",
+      "name": "Junction 260",
+      "levelId": "level-1",
+      "position": [
+        -27.006434555712303,
+        0,
+        24.14279248739468
+      ]
+    },
+    {
+      "id": "wp-261",
+      "name": "Junction 261",
+      "levelId": "level-1",
+      "position": [
+        -73.3931093439695,
+        0,
+        -44.93641250068668
+      ]
+    },
+    {
+      "id": "wp-262",
+      "name": "Junction 262",
+      "levelId": "level-1",
+      "position": [
+        -76.5808085990785,
+        0,
+        -34.70395056971087
+      ]
+    },
+    {
+      "id": "wp-263",
+      "name": "Junction 263",
+      "levelId": "level-1",
+      "position": [
+        -84.4544387810319,
+        0,
+        -27.521763822962264
+      ]
+    },
+    {
+      "id": "wp-264",
+      "name": "Junction 264",
+      "levelId": "level-1",
+      "position": [
+        -94.32556598488786,
+        0,
+        -23.347371479735973
+      ]
+    },
+    {
+      "id": "wp-265",
+      "name": "Junction 265",
+      "levelId": "level-1",
+      "position": [
+        3.8815017683749935,
+        0,
+        30.03934327919682
+      ]
+    },
+    {
+      "id": "wp-266",
+      "name": "Junction 266",
+      "levelId": "level-1",
+      "position": [
+        5.639342624469537,
+        0,
+        38.18673381873177
+      ]
+    },
+    {
+      "id": "wp-267",
+      "name": "Junction 267",
+      "levelId": "level-1",
+      "position": [
+        11.226334452023835,
+        0,
+        44.30625273064505
+      ]
+    },
+    {
+      "id": "wp-268",
+      "name": "Junction 268",
+      "levelId": "level-1",
+      "position": [
+        18.633705602098907,
+        0,
+        48.127355938371096
+      ]
+    },
+    {
+      "id": "wp-269",
+      "name": "Junction 269",
+      "levelId": "level-1",
+      "position": [
+        22.512150973332556,
+        0,
+        53.53047310901709
+      ]
+    },
+    {
+      "id": "wp-270",
+      "name": "Junction 270",
+      "levelId": "level-1",
+      "position": [
+        34.95151253339733,
+        0,
+        -28.15515989312855
+      ]
+    },
+    {
+      "id": "wp-271",
+      "name": "Junction 271",
+      "levelId": "level-1",
+      "position": [
+        26.447990450414746,
+        0,
+        -27.48573681695882
+      ]
+    },
+    {
+      "id": "wp-272",
+      "name": "Junction 272",
+      "levelId": "level-1",
+      "position": [
+        19.47527826839534,
+        0,
+        -22.66015029084768
+      ]
+    },
+    {
+      "id": "wp-273",
+      "name": "Junction 273",
+      "levelId": "level-1",
+      "position": [
+        14.583095200621482,
+        0,
+        -15.67269296345972
+      ]
+    },
+    {
+      "id": "wp-274",
+      "name": "Junction 274",
+      "levelId": "level-1",
+      "position": [
+        -42.4208693947793,
+        0,
+        -7.401116953271389
+      ]
+    },
+    {
+      "id": "wp-275",
+      "name": "Junction 275",
+      "levelId": "level-1",
+      "position": [
+        -33.639574181666866,
+        0,
+        -6.0440684088863845
+      ]
+    },
+    {
+      "id": "wp-276",
+      "name": "Junction 276",
+      "levelId": "level-1",
+      "position": [
+        -26.771861121405507,
+        0,
+        -0.48874642404545776
+      ]
+    },
+    {
+      "id": "wp-277",
+      "name": "Junction 277",
+      "levelId": "level-1",
+      "position": [
+        -22.23359800963414,
+        0,
+        7.150422005828577
+      ]
+    },
+    {
+      "id": "wp-278",
+      "name": "Junction 278",
+      "levelId": "level-1",
+      "position": [
+        -14.515442083440426,
+        0,
+        11.446601021221472
+      ]
+    },
+    {
+      "id": "wp-279",
+      "name": "Junction 279",
+      "levelId": "level-1",
+      "position": [
+        25.65300550563432,
+        0,
+        -39.2849055039137
+      ]
+    },
+    {
+      "id": "wp-280",
+      "name": "Junction 280",
+      "levelId": "level-1",
+      "position": [
+        16.63875451535792,
+        0,
+        -39.12293250489038
+      ]
+    },
+    {
+      "id": "wp-281",
+      "name": "Junction 281",
+      "levelId": "level-1",
+      "position": [
+        8.973519075896997,
+        0,
+        -34.478133167366074
+      ]
+    },
+    {
+      "id": "wp-282",
+      "name": "Junction 282",
+      "levelId": "level-1",
+      "position": [
+        3.3649133446492283,
+        0,
+        -27.41934446677967
+      ]
+    },
+    {
+      "id": "wp-283",
+      "name": "Junction 283",
+      "levelId": "level-1",
+      "position": [
+        -23.11575223536634,
+        0,
+        -66.60611976954506
+      ]
+    },
+    {
+      "id": "wp-284",
+      "name": "Junction 284",
+      "levelId": "level-1",
+      "position": [
+        -30.13512716095077,
+        0,
+        -59.88845306963247
+      ]
+    },
+    {
+      "id": "wp-285",
+      "name": "Junction 285",
+      "levelId": "level-1",
+      "position": [
+        -39.1026044117846,
+        0,
+        -56.00333161852238
+      ]
+    },
+    {
+      "id": "wp-286",
+      "name": "Junction 286",
+      "levelId": "level-1",
+      "position": [
+        -44.85820957912732,
+        0,
+        -48.175708774088974
+      ]
+    },
+    {
+      "id": "wp-287",
+      "name": "Junction 287",
+      "levelId": "level-1",
+      "position": [
+        -42.41676872656512,
+        0,
+        43.803567712405574
+      ]
+    },
+    {
+      "id": "wp-288",
+      "name": "Junction 288",
+      "levelId": "level-1",
+      "position": [
+        -44.595711304705745,
+        0,
+        51.71208668447097
+      ]
+    },
+    {
+      "id": "wp-289",
+      "name": "Junction 289",
+      "levelId": "level-1",
+      "position": [
+        -42.510197778485946,
+        0,
+        59.59633702968083
+      ]
+    },
+    {
+      "id": "wp-290",
+      "name": "Junction 290",
+      "levelId": "level-1",
+      "position": [
+        -37.78934544927716,
+        0,
+        66.30498938139473
+      ]
+    },
+    {
+      "id": "wp-291",
+      "name": "Junction 291",
+      "levelId": "level-1",
+      "position": [
+        33.075911285496105,
+        0,
+        -1.5062804820296043
+      ]
+    },
+    {
+      "id": "wp-292",
+      "name": "Junction 292",
+      "levelId": "level-1",
+      "position": [
+        43.998582310005276,
+        0,
+        -0.1339857220854665
+      ]
+    },
+    {
+      "id": "wp-293",
+      "name": "Junction 293",
+      "levelId": "level-1",
+      "position": [
+        52.684505482850035,
+        0,
+        6.529872955528532
+      ]
+    },
+    {
+      "id": "wp-294",
+      "name": "Junction 294",
+      "levelId": "level-1",
+      "position": [
+        58.772918035535916,
+        0,
+        15.701523178150383
+      ]
+    },
+    {
+      "id": "wp-295",
+      "name": "Junction 295",
+      "levelId": "level-1",
+      "position": [
+        68.60526147088811,
+        0,
+        20.515803644539876
+      ]
+    },
+    {
+      "id": "wp-296",
+      "name": "Junction 296",
+      "levelId": "level-1",
+      "position": [
+        -35.95627968431475,
+        0,
+        -23.310658703350956
+      ]
+    },
+    {
+      "id": "wp-297",
+      "name": "Junction 297",
+      "levelId": "level-1",
+      "position": [
+        -28.27680122476832,
+        0,
+        -10.597488443300485
+      ]
+    },
+    {
+      "id": "wp-298",
+      "name": "Junction 298",
+      "levelId": "level-1",
+      "position": [
+        -68.05130399952961,
+        0,
+        6.7173608904309825
+      ]
+    },
+    {
+      "id": "wp-299",
+      "name": "Junction 299",
+      "levelId": "level-1",
+      "position": [
+        -62.8281778879761,
+        0,
+        13.54958994393651
+      ]
+    },
+    {
+      "id": "wp-300",
+      "name": "Junction 300",
+      "levelId": "level-1",
+      "position": [
+        -60.28728654442119,
+        0,
+        21.818910916007397
+      ]
+    },
+    {
+      "id": "wp-301",
+      "name": "Junction 301",
+      "levelId": "level-1",
+      "position": [
+        38.28548417713137,
+        0,
+        -64.62599498325574
+      ]
+    },
+    {
+      "id": "wp-302",
+      "name": "Junction 302",
+      "levelId": "level-1",
+      "position": [
+        29.974150139506463,
+        0,
+        8.482675978725496
+      ]
+    },
+    {
+      "id": "wp-303",
+      "name": "Junction 303",
+      "levelId": "level-1",
+      "position": [
+        40.895473464007424,
+        0,
+        17.158365349682793
+      ]
+    },
+    {
+      "id": "wp-304",
+      "name": "Junction 304",
+      "levelId": "level-1",
+      "position": [
+        48.10607427303735,
+        0,
+        29.097801064675647
+      ]
+    },
+    {
+      "id": "wp-305",
+      "name": "Junction 305",
+      "levelId": "level-1",
+      "position": [
+        83.70810581429431,
+        0,
+        40.88856065016442
+      ]
+    },
+    {
+      "id": "wp-306",
+      "name": "Junction 306",
+      "levelId": "level-1",
+      "position": [
+        50.48129793609887,
+        0,
+        68.05510686435295
+      ]
+    },
+    {
+      "id": "wp-307",
+      "name": "Junction 307",
+      "levelId": "level-1",
+      "position": [
+        40.4152895016975,
+        0,
+        69.74017959715442
+      ]
+    },
+    {
+      "id": "wp-308",
+      "name": "Junction 308",
+      "levelId": "level-1",
+      "position": [
+        30.331438536851433,
+        0,
+        67.81515652358593
+      ]
+    },
+    {
+      "id": "wp-309",
+      "name": "Junction 309",
+      "levelId": "level-1",
+      "position": [
+        20.707291238666606,
+        0,
+        71.21218238441068
+      ]
+    },
+    {
+      "id": "wp-310",
+      "name": "Junction 310",
+      "levelId": "level-1",
+      "position": [
+        -51.82811861884416,
+        0,
+        -53.957764370903966
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "route-001",
+      "from": "wp-001",
+      "to": "wp-002",
+      "route": "alternate"
+    },
+    {
+      "id": "route-002",
+      "from": "wp-002",
+      "to": "wp-003",
+      "route": "alternate"
+    },
+    {
+      "id": "route-003",
+      "from": "wp-003",
+      "to": "wp-004",
+      "route": "alternate"
+    },
+    {
+      "id": "route-004",
+      "from": "wp-004",
+      "to": "wp-005",
+      "route": "alternate"
+    },
+    {
+      "id": "route-005",
+      "from": "wp-002",
+      "to": "wp-006",
+      "route": "alternate"
+    },
+    {
+      "id": "route-006",
+      "from": "wp-006",
+      "to": "wp-007",
+      "route": "alternate"
+    },
+    {
+      "id": "route-007",
+      "from": "wp-007",
+      "to": "wp-008",
+      "route": "alternate"
+    },
+    {
+      "id": "route-008",
+      "from": "wp-008",
+      "to": "wp-009",
+      "route": "alternate"
+    },
+    {
+      "id": "route-009",
+      "from": "wp-006",
+      "to": "wp-010",
+      "route": "alternate"
+    },
+    {
+      "id": "route-010",
+      "from": "wp-007",
+      "to": "wp-011",
+      "route": "primary"
+    },
+    {
+      "id": "route-011",
+      "from": "wp-011",
+      "to": "wp-012",
+      "route": "alternate"
+    },
+    {
+      "id": "route-012",
+      "from": "wp-001",
+      "to": "wp-012",
+      "route": "alternate"
+    },
+    {
+      "id": "route-013",
+      "from": "wp-003",
+      "to": "wp-013",
+      "route": "alternate"
+    },
+    {
+      "id": "route-014",
+      "from": "wp-005",
+      "to": "wp-014",
+      "route": "alternate"
+    },
+    {
+      "id": "route-015",
+      "from": "wp-014",
+      "to": "wp-015",
+      "route": "alternate"
+    },
+    {
+      "id": "route-016",
+      "from": "wp-010",
+      "to": "wp-016",
+      "route": "alternate"
+    },
+    {
+      "id": "route-017",
+      "from": "wp-015",
+      "to": "wp-016",
+      "route": "alternate"
+    },
+    {
+      "id": "route-018",
+      "from": "wp-017",
+      "to": "wp-018",
+      "route": "alternate"
+    },
+    {
+      "id": "route-019",
+      "from": "wp-010",
+      "to": "wp-019",
+      "route": "alternate"
+    },
+    {
+      "id": "route-020",
+      "from": "wp-019",
+      "to": "wp-020",
+      "route": "alternate"
+    },
+    {
+      "id": "route-021",
+      "from": "wp-005",
+      "to": "wp-021",
+      "route": "alternate"
+    },
+    {
+      "id": "route-022",
+      "from": "wp-004",
+      "to": "wp-022",
+      "route": "alternate"
+    },
+    {
+      "id": "route-023",
+      "from": "wp-023",
+      "to": "wp-024",
+      "route": "alternate"
+    },
+    {
+      "id": "route-024",
+      "from": "wp-025",
+      "to": "wp-026",
+      "route": "primary"
+    },
+    {
+      "id": "route-025",
+      "from": "wp-026",
+      "to": "wp-027",
+      "route": "primary"
+    },
+    {
+      "id": "route-026",
+      "from": "wp-027",
+      "to": "wp-028",
+      "route": "primary"
+    },
+    {
+      "id": "route-027",
+      "from": "wp-028",
+      "to": "wp-029",
+      "route": "primary"
+    },
+    {
+      "id": "route-028",
+      "from": "wp-029",
+      "to": "wp-030",
+      "route": "primary"
+    },
+    {
+      "id": "route-029",
+      "from": "wp-030",
+      "to": "wp-031",
+      "route": "primary"
+    },
+    {
+      "id": "route-030",
+      "from": "wp-031",
+      "to": "wp-032",
+      "route": "primary"
+    },
+    {
+      "id": "route-031",
+      "from": "wp-032",
+      "to": "wp-033",
+      "route": "primary"
+    },
+    {
+      "id": "route-032",
+      "from": "wp-033",
+      "to": "wp-034",
+      "route": "primary"
+    },
+    {
+      "id": "route-033",
+      "from": "wp-034",
+      "to": "wp-035",
+      "route": "primary"
+    },
+    {
+      "id": "route-034",
+      "from": "wp-035",
+      "to": "wp-036",
+      "route": "primary"
+    },
+    {
+      "id": "route-035",
+      "from": "wp-036",
+      "to": "wp-037",
+      "route": "primary"
+    },
+    {
+      "id": "route-036",
+      "from": "wp-037",
+      "to": "wp-038",
+      "route": "primary"
+    },
+    {
+      "id": "route-037",
+      "from": "wp-038",
+      "to": "wp-039",
+      "route": "primary"
+    },
+    {
+      "id": "route-038",
+      "from": "wp-039",
+      "to": "wp-040",
+      "route": "primary"
+    },
+    {
+      "id": "route-039",
+      "from": "wp-040",
+      "to": "wp-041",
+      "route": "primary"
+    },
+    {
+      "id": "route-040",
+      "from": "wp-041",
+      "to": "wp-042",
+      "route": "primary"
+    },
+    {
+      "id": "route-041",
+      "from": "wp-042",
+      "to": "wp-043",
+      "route": "primary"
+    },
+    {
+      "id": "route-042",
+      "from": "wp-043",
+      "to": "wp-044",
+      "route": "primary"
+    },
+    {
+      "id": "route-043",
+      "from": "wp-044",
+      "to": "wp-045",
+      "route": "primary"
+    },
+    {
+      "id": "route-044",
+      "from": "wp-045",
+      "to": "wp-046",
+      "route": "primary"
+    },
+    {
+      "id": "route-045",
+      "from": "wp-046",
+      "to": "wp-047",
+      "route": "primary"
+    },
+    {
+      "id": "route-046",
+      "from": "wp-047",
+      "to": "wp-048",
+      "route": "primary"
+    },
+    {
+      "id": "route-047",
+      "from": "wp-048",
+      "to": "wp-049",
+      "route": "primary"
+    },
+    {
+      "id": "route-048",
+      "from": "wp-049",
+      "to": "wp-050",
+      "route": "primary"
+    },
+    {
+      "id": "route-049",
+      "from": "wp-050",
+      "to": "wp-051",
+      "route": "primary"
+    },
+    {
+      "id": "route-050",
+      "from": "wp-051",
+      "to": "wp-052",
+      "route": "primary"
+    },
+    {
+      "id": "route-051",
+      "from": "wp-052",
+      "to": "wp-053",
+      "route": "primary"
+    },
+    {
+      "id": "route-052",
+      "from": "wp-053",
+      "to": "wp-054",
+      "route": "primary"
+    },
+    {
+      "id": "route-053",
+      "from": "wp-054",
+      "to": "wp-055",
+      "route": "primary"
+    },
+    {
+      "id": "route-054",
+      "from": "wp-055",
+      "to": "wp-056",
+      "route": "primary"
+    },
+    {
+      "id": "route-055",
+      "from": "wp-056",
+      "to": "wp-057",
+      "route": "primary"
+    },
+    {
+      "id": "route-056",
+      "from": "wp-057",
+      "to": "wp-058",
+      "route": "primary"
+    },
+    {
+      "id": "route-057",
+      "from": "wp-058",
+      "to": "wp-059",
+      "route": "primary"
+    },
+    {
+      "id": "route-058",
+      "from": "wp-059",
+      "to": "wp-060",
+      "route": "primary"
+    },
+    {
+      "id": "route-059",
+      "from": "wp-060",
+      "to": "wp-061",
+      "route": "primary"
+    },
+    {
+      "id": "route-060",
+      "from": "wp-061",
+      "to": "wp-062",
+      "route": "primary"
+    },
+    {
+      "id": "route-061",
+      "from": "wp-062",
+      "to": "wp-063",
+      "route": "primary"
+    },
+    {
+      "id": "route-062",
+      "from": "wp-063",
+      "to": "wp-064",
+      "route": "primary"
+    },
+    {
+      "id": "route-063",
+      "from": "wp-025",
+      "to": "wp-064",
+      "route": "primary"
+    },
+    {
+      "id": "route-064",
+      "from": "wp-063",
+      "to": "wp-065",
+      "route": "primary"
+    },
+    {
+      "id": "route-065",
+      "from": "wp-065",
+      "to": "wp-066",
+      "route": "primary"
+    },
+    {
+      "id": "route-066",
+      "from": "wp-066",
+      "to": "wp-067",
+      "route": "primary"
+    },
+    {
+      "id": "route-067",
+      "from": "wp-067",
+      "to": "wp-068",
+      "route": "primary"
+    },
+    {
+      "id": "route-068",
+      "from": "wp-068",
+      "to": "wp-069",
+      "route": "primary"
+    },
+    {
+      "id": "route-069",
+      "from": "wp-069",
+      "to": "wp-070",
+      "route": "primary"
+    },
+    {
+      "id": "route-070",
+      "from": "wp-070",
+      "to": "wp-071",
+      "route": "primary"
+    },
+    {
+      "id": "route-071",
+      "from": "wp-071",
+      "to": "wp-072",
+      "route": "primary"
+    },
+    {
+      "id": "route-072",
+      "from": "wp-072",
+      "to": "wp-073",
+      "route": "primary"
+    },
+    {
+      "id": "route-073",
+      "from": "wp-018",
+      "to": "wp-073",
+      "route": "primary"
+    },
+    {
+      "id": "route-074",
+      "from": "wp-024",
+      "to": "wp-074",
+      "route": "primary"
+    },
+    {
+      "id": "route-075",
+      "from": "wp-074",
+      "to": "wp-075",
+      "route": "primary"
+    },
+    {
+      "id": "route-076",
+      "from": "wp-075",
+      "to": "wp-076",
+      "route": "primary"
+    },
+    {
+      "id": "route-077",
+      "from": "wp-076",
+      "to": "wp-077",
+      "route": "primary"
+    },
+    {
+      "id": "route-078",
+      "from": "wp-077",
+      "to": "wp-078",
+      "route": "primary"
+    },
+    {
+      "id": "route-079",
+      "from": "wp-078",
+      "to": "wp-079",
+      "route": "primary"
+    },
+    {
+      "id": "route-080",
+      "from": "wp-079",
+      "to": "wp-080",
+      "route": "primary"
+    },
+    {
+      "id": "route-081",
+      "from": "wp-080",
+      "to": "wp-081",
+      "route": "primary"
+    },
+    {
+      "id": "route-082",
+      "from": "wp-041",
+      "to": "wp-081",
+      "route": "primary"
+    },
+    {
+      "id": "route-083",
+      "from": "wp-009",
+      "to": "wp-082",
+      "route": "alternate"
+    },
+    {
+      "id": "route-084",
+      "from": "wp-031",
+      "to": "wp-082",
+      "route": "alternate"
+    },
+    {
+      "id": "route-085",
+      "from": "wp-013",
+      "to": "wp-083",
+      "route": "alternate"
+    },
+    {
+      "id": "route-086",
+      "from": "wp-083",
+      "to": "wp-084",
+      "route": "alternate"
+    },
+    {
+      "id": "route-087",
+      "from": "wp-084",
+      "to": "wp-085",
+      "route": "alternate"
+    },
+    {
+      "id": "route-088",
+      "from": "wp-085",
+      "to": "wp-086",
+      "route": "alternate"
+    },
+    {
+      "id": "route-089",
+      "from": "wp-052",
+      "to": "wp-086",
+      "route": "alternate"
+    },
+    {
+      "id": "route-090",
+      "from": "wp-025",
+      "to": "wp-087",
+      "route": "alternate"
+    },
+    {
+      "id": "route-091",
+      "from": "wp-087",
+      "to": "wp-088",
+      "route": "alternate"
+    },
+    {
+      "id": "route-092",
+      "from": "wp-088",
+      "to": "wp-089",
+      "route": "alternate"
+    },
+    {
+      "id": "route-093",
+      "from": "wp-089",
+      "to": "wp-090",
+      "route": "alternate"
+    },
+    {
+      "id": "route-094",
+      "from": "wp-090",
+      "to": "wp-091",
+      "route": "alternate"
+    },
+    {
+      "id": "route-095",
+      "from": "wp-091",
+      "to": "wp-092",
+      "route": "alternate"
+    },
+    {
+      "id": "route-096",
+      "from": "wp-092",
+      "to": "wp-093",
+      "route": "alternate"
+    },
+    {
+      "id": "route-097",
+      "from": "wp-027",
+      "to": "wp-094",
+      "route": "alternate"
+    },
+    {
+      "id": "route-098",
+      "from": "wp-094",
+      "to": "wp-095",
+      "route": "alternate"
+    },
+    {
+      "id": "route-099",
+      "from": "wp-088",
+      "to": "wp-095",
+      "route": "alternate"
+    },
+    {
+      "id": "route-100",
+      "from": "wp-088",
+      "to": "wp-096",
+      "route": "alternate"
+    },
+    {
+      "id": "route-101",
+      "from": "wp-096",
+      "to": "wp-097",
+      "route": "alternate"
+    },
+    {
+      "id": "route-102",
+      "from": "wp-028",
+      "to": "wp-098",
+      "route": "alternate"
+    },
+    {
+      "id": "route-103",
+      "from": "wp-098",
+      "to": "wp-099",
+      "route": "alternate"
+    },
+    {
+      "id": "route-104",
+      "from": "wp-091",
+      "to": "wp-099",
+      "route": "alternate"
+    },
+    {
+      "id": "route-105",
+      "from": "wp-091",
+      "to": "wp-100",
+      "route": "alternate"
+    },
+    {
+      "id": "route-106",
+      "from": "wp-100",
+      "to": "wp-101",
+      "route": "alternate"
+    },
+    {
+      "id": "route-107",
+      "from": "wp-064",
+      "to": "wp-087",
+      "route": "alternate"
+    },
+    {
+      "id": "route-108",
+      "from": "wp-087",
+      "to": "wp-094",
+      "route": "alternate"
+    },
+    {
+      "id": "route-109",
+      "from": "wp-094",
+      "to": "wp-102",
+      "route": "alternate"
+    },
+    {
+      "id": "route-110",
+      "from": "wp-098",
+      "to": "wp-102",
+      "route": "alternate"
+    },
+    {
+      "id": "route-111",
+      "from": "wp-029",
+      "to": "wp-098",
+      "route": "alternate"
+    },
+    {
+      "id": "route-112",
+      "from": "wp-068",
+      "to": "wp-103",
+      "route": "alternate"
+    },
+    {
+      "id": "route-113",
+      "from": "wp-068",
+      "to": "wp-096",
+      "route": "alternate"
+    },
+    {
+      "id": "route-114",
+      "from": "wp-090",
+      "to": "wp-096",
+      "route": "alternate"
+    },
+    {
+      "id": "route-115",
+      "from": "wp-090",
+      "to": "wp-099",
+      "route": "alternate"
+    },
+    {
+      "id": "route-116",
+      "from": "wp-099",
+      "to": "wp-104",
+      "route": "alternate"
+    },
+    {
+      "id": "route-117",
+      "from": "wp-105",
+      "to": "wp-106",
+      "route": "alternate"
+    },
+    {
+      "id": "route-118",
+      "from": "wp-106",
+      "to": "wp-107",
+      "route": "alternate"
+    },
+    {
+      "id": "route-119",
+      "from": "wp-107",
+      "to": "wp-108",
+      "route": "alternate"
+    },
+    {
+      "id": "route-120",
+      "from": "wp-108",
+      "to": "wp-109",
+      "route": "alternate"
+    },
+    {
+      "id": "route-121",
+      "from": "wp-109",
+      "to": "wp-110",
+      "route": "alternate"
+    },
+    {
+      "id": "route-122",
+      "from": "wp-110",
+      "to": "wp-111",
+      "route": "alternate"
+    },
+    {
+      "id": "route-123",
+      "from": "wp-039",
+      "to": "wp-111",
+      "route": "alternate"
+    },
+    {
+      "id": "route-124",
+      "from": "wp-033",
+      "to": "wp-112",
+      "route": "alternate"
+    },
+    {
+      "id": "route-125",
+      "from": "wp-112",
+      "to": "wp-113",
+      "route": "alternate"
+    },
+    {
+      "id": "route-126",
+      "from": "wp-107",
+      "to": "wp-113",
+      "route": "alternate"
+    },
+    {
+      "id": "route-127",
+      "from": "wp-107",
+      "to": "wp-114",
+      "route": "alternate"
+    },
+    {
+      "id": "route-128",
+      "from": "wp-114",
+      "to": "wp-115",
+      "route": "alternate"
+    },
+    {
+      "id": "route-129",
+      "from": "wp-115",
+      "to": "wp-116",
+      "route": "alternate"
+    },
+    {
+      "id": "route-130",
+      "from": "wp-116",
+      "to": "wp-117",
+      "route": "alternate"
+    },
+    {
+      "id": "route-131",
+      "from": "wp-035",
+      "to": "wp-118",
+      "route": "alternate"
+    },
+    {
+      "id": "route-132",
+      "from": "wp-108",
+      "to": "wp-118",
+      "route": "alternate"
+    },
+    {
+      "id": "route-133",
+      "from": "wp-108",
+      "to": "wp-119",
+      "route": "alternate"
+    },
+    {
+      "id": "route-134",
+      "from": "wp-119",
+      "to": "wp-120",
+      "route": "alternate"
+    },
+    {
+      "id": "route-135",
+      "from": "wp-079",
+      "to": "wp-120",
+      "route": "alternate"
+    },
+    {
+      "id": "route-136",
+      "from": "wp-079",
+      "to": "wp-121",
+      "route": "alternate"
+    },
+    {
+      "id": "route-137",
+      "from": "wp-113",
+      "to": "wp-122",
+      "route": "alternate"
+    },
+    {
+      "id": "route-138",
+      "from": "wp-113",
+      "to": "wp-118",
+      "route": "alternate"
+    },
+    {
+      "id": "route-139",
+      "from": "wp-118",
+      "to": "wp-123",
+      "route": "alternate"
+    },
+    {
+      "id": "route-140",
+      "from": "wp-036",
+      "to": "wp-123",
+      "route": "alternate"
+    },
+    {
+      "id": "route-141",
+      "from": "wp-124",
+      "to": "wp-125",
+      "route": "alternate"
+    },
+    {
+      "id": "route-142",
+      "from": "wp-125",
+      "to": "wp-126",
+      "route": "alternate"
+    },
+    {
+      "id": "route-143",
+      "from": "wp-115",
+      "to": "wp-126",
+      "route": "alternate"
+    },
+    {
+      "id": "route-144",
+      "from": "wp-115",
+      "to": "wp-120",
+      "route": "alternate"
+    },
+    {
+      "id": "route-145",
+      "from": "wp-110",
+      "to": "wp-120",
+      "route": "alternate"
+    },
+    {
+      "id": "route-146",
+      "from": "wp-110",
+      "to": "wp-127",
+      "route": "alternate"
+    },
+    {
+      "id": "route-147",
+      "from": "wp-038",
+      "to": "wp-127",
+      "route": "alternate"
+    },
+    {
+      "id": "route-148",
+      "from": "wp-040",
+      "to": "wp-111",
+      "route": "alternate"
+    },
+    {
+      "id": "route-149",
+      "from": "wp-111",
+      "to": "wp-127",
+      "route": "alternate"
+    },
+    {
+      "id": "route-150",
+      "from": "wp-123",
+      "to": "wp-127",
+      "route": "alternate"
+    },
+    {
+      "id": "route-151",
+      "from": "wp-035",
+      "to": "wp-123",
+      "route": "alternate"
+    },
+    {
+      "id": "route-152",
+      "from": "wp-061",
+      "to": "wp-128",
+      "route": "alternate"
+    },
+    {
+      "id": "route-153",
+      "from": "wp-128",
+      "to": "wp-129",
+      "route": "alternate"
+    },
+    {
+      "id": "route-154",
+      "from": "wp-129",
+      "to": "wp-130",
+      "route": "alternate"
+    },
+    {
+      "id": "route-155",
+      "from": "wp-130",
+      "to": "wp-131",
+      "route": "alternate"
+    },
+    {
+      "id": "route-156",
+      "from": "wp-131",
+      "to": "wp-132",
+      "route": "alternate"
+    },
+    {
+      "id": "route-157",
+      "from": "wp-132",
+      "to": "wp-133",
+      "route": "alternate"
+    },
+    {
+      "id": "route-158",
+      "from": "wp-133",
+      "to": "wp-134",
+      "route": "alternate"
+    },
+    {
+      "id": "route-159",
+      "from": "wp-060",
+      "to": "wp-135",
+      "route": "alternate"
+    },
+    {
+      "id": "route-160",
+      "from": "wp-056",
+      "to": "wp-135",
+      "route": "alternate"
+    },
+    {
+      "id": "route-161",
+      "from": "wp-136",
+      "to": "wp-137",
+      "route": "alternate"
+    },
+    {
+      "id": "route-162",
+      "from": "wp-129",
+      "to": "wp-137",
+      "route": "alternate"
+    },
+    {
+      "id": "route-163",
+      "from": "wp-129",
+      "to": "wp-138",
+      "route": "alternate"
+    },
+    {
+      "id": "route-164",
+      "from": "wp-135",
+      "to": "wp-138",
+      "route": "alternate"
+    },
+    {
+      "id": "route-165",
+      "from": "wp-057",
+      "to": "wp-135",
+      "route": "alternate"
+    },
+    {
+      "id": "route-166",
+      "from": "wp-139",
+      "to": "wp-140",
+      "route": "alternate"
+    },
+    {
+      "id": "route-167",
+      "from": "wp-140",
+      "to": "wp-141",
+      "route": "alternate"
+    },
+    {
+      "id": "route-168",
+      "from": "wp-141",
+      "to": "wp-142",
+      "route": "alternate"
+    },
+    {
+      "id": "route-169",
+      "from": "wp-132",
+      "to": "wp-142",
+      "route": "alternate"
+    },
+    {
+      "id": "route-170",
+      "from": "wp-132",
+      "to": "wp-143",
+      "route": "alternate"
+    },
+    {
+      "id": "route-171",
+      "from": "wp-053",
+      "to": "wp-143",
+      "route": "alternate"
+    },
+    {
+      "id": "route-172",
+      "from": "wp-062",
+      "to": "wp-128",
+      "route": "alternate"
+    },
+    {
+      "id": "route-173",
+      "from": "wp-128",
+      "to": "wp-138",
+      "route": "alternate"
+    },
+    {
+      "id": "route-174",
+      "from": "wp-138",
+      "to": "wp-143",
+      "route": "alternate"
+    },
+    {
+      "id": "route-175",
+      "from": "wp-143",
+      "to": "wp-144",
+      "route": "alternate"
+    },
+    {
+      "id": "route-176",
+      "from": "wp-144",
+      "to": "wp-145",
+      "route": "alternate"
+    },
+    {
+      "id": "route-177",
+      "from": "wp-146",
+      "to": "wp-147",
+      "route": "alternate"
+    },
+    {
+      "id": "route-178",
+      "from": "wp-147",
+      "to": "wp-148",
+      "route": "alternate"
+    },
+    {
+      "id": "route-179",
+      "from": "wp-148",
+      "to": "wp-149",
+      "route": "alternate"
+    },
+    {
+      "id": "route-180",
+      "from": "wp-149",
+      "to": "wp-150",
+      "route": "alternate"
+    },
+    {
+      "id": "route-181",
+      "from": "wp-043",
+      "to": "wp-150",
+      "route": "alternate"
+    },
+    {
+      "id": "route-182",
+      "from": "wp-151",
+      "to": "wp-152",
+      "route": "alternate"
+    },
+    {
+      "id": "route-183",
+      "from": "wp-152",
+      "to": "wp-153",
+      "route": "alternate"
+    },
+    {
+      "id": "route-184",
+      "from": "wp-153",
+      "to": "wp-154",
+      "route": "alternate"
+    },
+    {
+      "id": "route-185",
+      "from": "wp-154",
+      "to": "wp-155",
+      "route": "alternate"
+    },
+    {
+      "id": "route-186",
+      "from": "wp-047",
+      "to": "wp-155",
+      "route": "alternate"
+    },
+    {
+      "id": "route-187",
+      "from": "wp-156",
+      "to": "wp-157",
+      "route": "alternate"
+    },
+    {
+      "id": "route-188",
+      "from": "wp-157",
+      "to": "wp-158",
+      "route": "alternate"
+    },
+    {
+      "id": "route-189",
+      "from": "wp-147",
+      "to": "wp-158",
+      "route": "alternate"
+    },
+    {
+      "id": "route-190",
+      "from": "wp-147",
+      "to": "wp-159",
+      "route": "alternate"
+    },
+    {
+      "id": "route-191",
+      "from": "wp-159",
+      "to": "wp-160",
+      "route": "alternate"
+    },
+    {
+      "id": "route-192",
+      "from": "wp-152",
+      "to": "wp-160",
+      "route": "alternate"
+    },
+    {
+      "id": "route-193",
+      "from": "wp-152",
+      "to": "wp-161",
+      "route": "alternate"
+    },
+    {
+      "id": "route-194",
+      "from": "wp-050",
+      "to": "wp-161",
+      "route": "alternate"
+    },
+    {
+      "id": "route-195",
+      "from": "wp-162",
+      "to": "wp-163",
+      "route": "alternate"
+    },
+    {
+      "id": "route-196",
+      "from": "wp-148",
+      "to": "wp-163",
+      "route": "alternate"
+    },
+    {
+      "id": "route-197",
+      "from": "wp-148",
+      "to": "wp-164",
+      "route": "alternate"
+    },
+    {
+      "id": "route-198",
+      "from": "wp-164",
+      "to": "wp-165",
+      "route": "alternate"
+    },
+    {
+      "id": "route-199",
+      "from": "wp-165",
+      "to": "wp-166",
+      "route": "alternate"
+    },
+    {
+      "id": "route-200",
+      "from": "wp-155",
+      "to": "wp-166",
+      "route": "alternate"
+    },
+    {
+      "id": "route-201",
+      "from": "wp-049",
+      "to": "wp-155",
+      "route": "alternate"
+    },
+    {
+      "id": "route-202",
+      "from": "wp-051",
+      "to": "wp-167",
+      "route": "alternate"
+    },
+    {
+      "id": "route-203",
+      "from": "wp-161",
+      "to": "wp-167",
+      "route": "alternate"
+    },
+    {
+      "id": "route-204",
+      "from": "wp-153",
+      "to": "wp-161",
+      "route": "alternate"
+    },
+    {
+      "id": "route-205",
+      "from": "wp-153",
+      "to": "wp-165",
+      "route": "alternate"
+    },
+    {
+      "id": "route-206",
+      "from": "wp-165",
+      "to": "wp-168",
+      "route": "alternate"
+    },
+    {
+      "id": "route-207",
+      "from": "wp-168",
+      "to": "wp-169",
+      "route": "alternate"
+    },
+    {
+      "id": "route-208",
+      "from": "wp-150",
+      "to": "wp-169",
+      "route": "alternate"
+    },
+    {
+      "id": "route-209",
+      "from": "wp-150",
+      "to": "wp-170",
+      "route": "alternate"
+    },
+    {
+      "id": "route-210",
+      "from": "wp-042",
+      "to": "wp-170",
+      "route": "alternate"
+    },
+    {
+      "id": "route-211",
+      "from": "wp-045",
+      "to": "wp-169",
+      "route": "alternate"
+    },
+    {
+      "id": "route-212",
+      "from": "wp-149",
+      "to": "wp-169",
+      "route": "alternate"
+    },
+    {
+      "id": "route-213",
+      "from": "wp-149",
+      "to": "wp-163",
+      "route": "alternate"
+    },
+    {
+      "id": "route-214",
+      "from": "wp-163",
+      "to": "wp-171",
+      "route": "alternate"
+    },
+    {
+      "id": "route-215",
+      "from": "wp-076",
+      "to": "wp-171",
+      "route": "alternate"
+    },
+    {
+      "id": "route-216",
+      "from": "wp-076",
+      "to": "wp-172",
+      "route": "alternate"
+    },
+    {
+      "id": "route-217",
+      "from": "wp-092",
+      "to": "wp-173",
+      "route": "alternate"
+    },
+    {
+      "id": "route-218",
+      "from": "wp-173",
+      "to": "wp-174",
+      "route": "alternate"
+    },
+    {
+      "id": "route-219",
+      "from": "wp-174",
+      "to": "wp-175",
+      "route": "alternate"
+    },
+    {
+      "id": "route-220",
+      "from": "wp-175",
+      "to": "wp-176",
+      "route": "alternate"
+    },
+    {
+      "id": "route-221",
+      "from": "wp-140",
+      "to": "wp-177",
+      "route": "alternate"
+    },
+    {
+      "id": "route-222",
+      "from": "wp-177",
+      "to": "wp-178",
+      "route": "alternate"
+    },
+    {
+      "id": "route-223",
+      "from": "wp-178",
+      "to": "wp-179",
+      "route": "alternate"
+    },
+    {
+      "id": "route-224",
+      "from": "wp-179",
+      "to": "wp-180",
+      "route": "alternate"
+    },
+    {
+      "id": "route-225",
+      "from": "wp-180",
+      "to": "wp-181",
+      "route": "alternate"
+    },
+    {
+      "id": "route-226",
+      "from": "wp-070",
+      "to": "wp-182",
+      "route": "alternate"
+    },
+    {
+      "id": "route-227",
+      "from": "wp-182",
+      "to": "wp-183",
+      "route": "alternate"
+    },
+    {
+      "id": "route-228",
+      "from": "wp-183",
+      "to": "wp-184",
+      "route": "alternate"
+    },
+    {
+      "id": "route-229",
+      "from": "wp-131",
+      "to": "wp-184",
+      "route": "alternate"
+    },
+    {
+      "id": "route-230",
+      "from": "wp-185",
+      "to": "wp-186",
+      "route": "alternate"
+    },
+    {
+      "id": "route-231",
+      "from": "wp-186",
+      "to": "wp-187",
+      "route": "alternate"
+    },
+    {
+      "id": "route-232",
+      "from": "wp-187",
+      "to": "wp-188",
+      "route": "alternate"
+    },
+    {
+      "id": "route-233",
+      "from": "wp-188",
+      "to": "wp-189",
+      "route": "alternate"
+    },
+    {
+      "id": "route-234",
+      "from": "wp-008",
+      "to": "wp-189",
+      "route": "alternate"
+    },
+    {
+      "id": "route-235",
+      "from": "wp-157",
+      "to": "wp-190",
+      "route": "alternate"
+    },
+    {
+      "id": "route-236",
+      "from": "wp-190",
+      "to": "wp-191",
+      "route": "alternate"
+    },
+    {
+      "id": "route-237",
+      "from": "wp-191",
+      "to": "wp-192",
+      "route": "alternate"
+    },
+    {
+      "id": "route-238",
+      "from": "wp-192",
+      "to": "wp-193",
+      "route": "alternate"
+    },
+    {
+      "id": "route-239",
+      "from": "wp-194",
+      "to": "wp-195",
+      "route": "alternate"
+    },
+    {
+      "id": "route-240",
+      "from": "wp-195",
+      "to": "wp-196",
+      "route": "alternate"
+    },
+    {
+      "id": "route-241",
+      "from": "wp-196",
+      "to": "wp-197",
+      "route": "alternate"
+    },
+    {
+      "id": "route-242",
+      "from": "wp-197",
+      "to": "wp-198",
+      "route": "alternate"
+    },
+    {
+      "id": "route-243",
+      "from": "wp-054",
+      "to": "wp-198",
+      "route": "alternate"
+    },
+    {
+      "id": "route-244",
+      "from": "wp-199",
+      "to": "wp-200",
+      "route": "alternate"
+    },
+    {
+      "id": "route-245",
+      "from": "wp-200",
+      "to": "wp-201",
+      "route": "alternate"
+    },
+    {
+      "id": "route-246",
+      "from": "wp-201",
+      "to": "wp-202",
+      "route": "alternate"
+    },
+    {
+      "id": "route-247",
+      "from": "wp-202",
+      "to": "wp-203",
+      "route": "alternate"
+    },
+    {
+      "id": "route-248",
+      "from": "wp-204",
+      "to": "wp-205",
+      "route": "alternate"
+    },
+    {
+      "id": "route-249",
+      "from": "wp-205",
+      "to": "wp-206",
+      "route": "alternate"
+    },
+    {
+      "id": "route-250",
+      "from": "wp-206",
+      "to": "wp-207",
+      "route": "alternate"
+    },
+    {
+      "id": "route-251",
+      "from": "wp-166",
+      "to": "wp-207",
+      "route": "alternate"
+    },
+    {
+      "id": "route-252",
+      "from": "wp-208",
+      "to": "wp-209",
+      "route": "alternate"
+    },
+    {
+      "id": "route-253",
+      "from": "wp-209",
+      "to": "wp-210",
+      "route": "alternate"
+    },
+    {
+      "id": "route-254",
+      "from": "wp-174",
+      "to": "wp-210",
+      "route": "alternate"
+    },
+    {
+      "id": "route-255",
+      "from": "wp-211",
+      "to": "wp-212",
+      "route": "alternate"
+    },
+    {
+      "id": "route-256",
+      "from": "wp-212",
+      "to": "wp-213",
+      "route": "alternate"
+    },
+    {
+      "id": "route-257",
+      "from": "wp-213",
+      "to": "wp-214",
+      "route": "alternate"
+    },
+    {
+      "id": "route-258",
+      "from": "wp-214",
+      "to": "wp-215",
+      "route": "alternate"
+    },
+    {
+      "id": "route-259",
+      "from": "wp-032",
+      "to": "wp-216",
+      "route": "alternate"
+    },
+    {
+      "id": "route-260",
+      "from": "wp-216",
+      "to": "wp-217",
+      "route": "alternate"
+    },
+    {
+      "id": "route-261",
+      "from": "wp-217",
+      "to": "wp-218",
+      "route": "alternate"
+    },
+    {
+      "id": "route-262",
+      "from": "wp-218",
+      "to": "wp-219",
+      "route": "alternate"
+    },
+    {
+      "id": "route-263",
+      "from": "wp-220",
+      "to": "wp-221",
+      "route": "alternate"
+    },
+    {
+      "id": "route-264",
+      "from": "wp-221",
+      "to": "wp-222",
+      "route": "alternate"
+    },
+    {
+      "id": "route-265",
+      "from": "wp-222",
+      "to": "wp-223",
+      "route": "alternate"
+    },
+    {
+      "id": "route-266",
+      "from": "wp-170",
+      "to": "wp-223",
+      "route": "alternate"
+    },
+    {
+      "id": "route-267",
+      "from": "wp-133",
+      "to": "wp-224",
+      "route": "alternate"
+    },
+    {
+      "id": "route-268",
+      "from": "wp-224",
+      "to": "wp-225",
+      "route": "alternate"
+    },
+    {
+      "id": "route-269",
+      "from": "wp-225",
+      "to": "wp-226",
+      "route": "alternate"
+    },
+    {
+      "id": "route-270",
+      "from": "wp-144",
+      "to": "wp-226",
+      "route": "alternate"
+    },
+    {
+      "id": "route-271",
+      "from": "wp-164",
+      "to": "wp-227",
+      "route": "alternate"
+    },
+    {
+      "id": "route-272",
+      "from": "wp-227",
+      "to": "wp-228",
+      "route": "alternate"
+    },
+    {
+      "id": "route-273",
+      "from": "wp-228",
+      "to": "wp-229",
+      "route": "alternate"
+    },
+    {
+      "id": "route-274",
+      "from": "wp-159",
+      "to": "wp-229",
+      "route": "alternate"
+    },
+    {
+      "id": "route-275",
+      "from": "wp-230",
+      "to": "wp-231",
+      "route": "alternate"
+    },
+    {
+      "id": "route-276",
+      "from": "wp-231",
+      "to": "wp-232",
+      "route": "alternate"
+    },
+    {
+      "id": "route-277",
+      "from": "wp-232",
+      "to": "wp-233",
+      "route": "alternate"
+    },
+    {
+      "id": "route-278",
+      "from": "wp-233",
+      "to": "wp-234",
+      "route": "alternate"
+    },
+    {
+      "id": "route-279",
+      "from": "wp-234",
+      "to": "wp-235",
+      "route": "alternate"
+    },
+    {
+      "id": "route-280",
+      "from": "wp-236",
+      "to": "wp-237",
+      "route": "alternate"
+    },
+    {
+      "id": "route-281",
+      "from": "wp-237",
+      "to": "wp-238",
+      "route": "alternate"
+    },
+    {
+      "id": "route-282",
+      "from": "wp-238",
+      "to": "wp-239",
+      "route": "alternate"
+    },
+    {
+      "id": "route-283",
+      "from": "wp-081",
+      "to": "wp-239",
+      "route": "alternate"
+    },
+    {
+      "id": "route-284",
+      "from": "wp-066",
+      "to": "wp-240",
+      "route": "alternate"
+    },
+    {
+      "id": "route-285",
+      "from": "wp-240",
+      "to": "wp-241",
+      "route": "alternate"
+    },
+    {
+      "id": "route-286",
+      "from": "wp-241",
+      "to": "wp-242",
+      "route": "alternate"
+    },
+    {
+      "id": "route-287",
+      "from": "wp-242",
+      "to": "wp-243",
+      "route": "alternate"
+    },
+    {
+      "id": "route-288",
+      "from": "wp-243",
+      "to": "wp-244",
+      "route": "alternate"
+    },
+    {
+      "id": "route-289",
+      "from": "wp-245",
+      "to": "wp-246",
+      "route": "alternate"
+    },
+    {
+      "id": "route-290",
+      "from": "wp-246",
+      "to": "wp-247",
+      "route": "alternate"
+    },
+    {
+      "id": "route-291",
+      "from": "wp-247",
+      "to": "wp-248",
+      "route": "alternate"
+    },
+    {
+      "id": "route-292",
+      "from": "wp-248",
+      "to": "wp-249",
+      "route": "alternate"
+    },
+    {
+      "id": "route-293",
+      "from": "wp-182",
+      "to": "wp-250",
+      "route": "alternate"
+    },
+    {
+      "id": "route-294",
+      "from": "wp-250",
+      "to": "wp-251",
+      "route": "alternate"
+    },
+    {
+      "id": "route-295",
+      "from": "wp-251",
+      "to": "wp-252",
+      "route": "alternate"
+    },
+    {
+      "id": "route-296",
+      "from": "wp-141",
+      "to": "wp-252",
+      "route": "alternate"
+    },
+    {
+      "id": "route-297",
+      "from": "wp-119",
+      "to": "wp-253",
+      "route": "alternate"
+    },
+    {
+      "id": "route-298",
+      "from": "wp-253",
+      "to": "wp-254",
+      "route": "alternate"
+    },
+    {
+      "id": "route-299",
+      "from": "wp-254",
+      "to": "wp-255",
+      "route": "alternate"
+    },
+    {
+      "id": "route-300",
+      "from": "wp-255",
+      "to": "wp-256",
+      "route": "alternate"
+    },
+    {
+      "id": "route-301",
+      "from": "wp-257",
+      "to": "wp-258",
+      "route": "alternate"
+    },
+    {
+      "id": "route-302",
+      "from": "wp-258",
+      "to": "wp-259",
+      "route": "alternate"
+    },
+    {
+      "id": "route-303",
+      "from": "wp-259",
+      "to": "wp-260",
+      "route": "alternate"
+    },
+    {
+      "id": "route-304",
+      "from": "wp-142",
+      "to": "wp-260",
+      "route": "alternate"
+    },
+    {
+      "id": "route-305",
+      "from": "wp-261",
+      "to": "wp-262",
+      "route": "alternate"
+    },
+    {
+      "id": "route-306",
+      "from": "wp-262",
+      "to": "wp-263",
+      "route": "alternate"
+    },
+    {
+      "id": "route-307",
+      "from": "wp-263",
+      "to": "wp-264",
+      "route": "alternate"
+    },
+    {
+      "id": "route-308",
+      "from": "wp-065",
+      "to": "wp-264",
+      "route": "alternate"
+    },
+    {
+      "id": "route-309",
+      "from": "wp-265",
+      "to": "wp-266",
+      "route": "alternate"
+    },
+    {
+      "id": "route-310",
+      "from": "wp-266",
+      "to": "wp-267",
+      "route": "alternate"
+    },
+    {
+      "id": "route-311",
+      "from": "wp-267",
+      "to": "wp-268",
+      "route": "alternate"
+    },
+    {
+      "id": "route-312",
+      "from": "wp-268",
+      "to": "wp-269",
+      "route": "alternate"
+    },
+    {
+      "id": "route-313",
+      "from": "wp-160",
+      "to": "wp-269",
+      "route": "alternate"
+    },
+    {
+      "id": "route-314",
+      "from": "wp-270",
+      "to": "wp-271",
+      "route": "alternate"
+    },
+    {
+      "id": "route-315",
+      "from": "wp-271",
+      "to": "wp-272",
+      "route": "alternate"
+    },
+    {
+      "id": "route-316",
+      "from": "wp-272",
+      "to": "wp-273",
+      "route": "alternate"
+    },
+    {
+      "id": "route-317",
+      "from": "wp-019",
+      "to": "wp-273",
+      "route": "alternate"
+    },
+    {
+      "id": "route-318",
+      "from": "wp-274",
+      "to": "wp-275",
+      "route": "alternate"
+    },
+    {
+      "id": "route-319",
+      "from": "wp-275",
+      "to": "wp-276",
+      "route": "alternate"
+    },
+    {
+      "id": "route-320",
+      "from": "wp-276",
+      "to": "wp-277",
+      "route": "alternate"
+    },
+    {
+      "id": "route-321",
+      "from": "wp-277",
+      "to": "wp-278",
+      "route": "alternate"
+    },
+    {
+      "id": "route-322",
+      "from": "wp-279",
+      "to": "wp-280",
+      "route": "alternate"
+    },
+    {
+      "id": "route-323",
+      "from": "wp-280",
+      "to": "wp-281",
+      "route": "alternate"
+    },
+    {
+      "id": "route-324",
+      "from": "wp-281",
+      "to": "wp-282",
+      "route": "alternate"
+    },
+    {
+      "id": "route-325",
+      "from": "wp-082",
+      "to": "wp-282",
+      "route": "alternate"
+    },
+    {
+      "id": "route-326",
+      "from": "wp-030",
+      "to": "wp-283",
+      "route": "alternate"
+    },
+    {
+      "id": "route-327",
+      "from": "wp-283",
+      "to": "wp-284",
+      "route": "alternate"
+    },
+    {
+      "id": "route-328",
+      "from": "wp-284",
+      "to": "wp-285",
+      "route": "alternate"
+    },
+    {
+      "id": "route-329",
+      "from": "wp-285",
+      "to": "wp-286",
+      "route": "alternate"
+    },
+    {
+      "id": "route-330",
+      "from": "wp-287",
+      "to": "wp-288",
+      "route": "alternate"
+    },
+    {
+      "id": "route-331",
+      "from": "wp-288",
+      "to": "wp-289",
+      "route": "alternate"
+    },
+    {
+      "id": "route-332",
+      "from": "wp-289",
+      "to": "wp-290",
+      "route": "alternate"
+    },
+    {
+      "id": "route-333",
+      "from": "wp-198",
+      "to": "wp-290",
+      "route": "alternate"
+    },
+    {
+      "id": "route-334",
+      "from": "wp-291",
+      "to": "wp-292",
+      "route": "alternate"
+    },
+    {
+      "id": "route-335",
+      "from": "wp-292",
+      "to": "wp-293",
+      "route": "alternate"
+    },
+    {
+      "id": "route-336",
+      "from": "wp-293",
+      "to": "wp-294",
+      "route": "alternate"
+    },
+    {
+      "id": "route-337",
+      "from": "wp-294",
+      "to": "wp-295",
+      "route": "alternate"
+    },
+    {
+      "id": "route-338",
+      "from": "wp-100",
+      "to": "wp-296",
+      "route": "alternate"
+    },
+    {
+      "id": "route-339",
+      "from": "wp-296",
+      "to": "wp-297",
+      "route": "alternate"
+    },
+    {
+      "id": "route-340",
+      "from": "wp-137",
+      "to": "wp-298",
+      "route": "alternate"
+    },
+    {
+      "id": "route-341",
+      "from": "wp-298",
+      "to": "wp-299",
+      "route": "alternate"
+    },
+    {
+      "id": "route-342",
+      "from": "wp-299",
+      "to": "wp-300",
+      "route": "alternate"
+    },
+    {
+      "id": "route-343",
+      "from": "wp-130",
+      "to": "wp-300",
+      "route": "alternate"
+    },
+    {
+      "id": "route-344",
+      "from": "wp-034",
+      "to": "wp-301",
+      "route": "alternate"
+    },
+    {
+      "id": "route-345",
+      "from": "wp-112",
+      "to": "wp-301",
+      "route": "alternate"
+    },
+    {
+      "id": "route-346",
+      "from": "wp-302",
+      "to": "wp-303",
+      "route": "alternate"
+    },
+    {
+      "id": "route-347",
+      "from": "wp-303",
+      "to": "wp-304",
+      "route": "alternate"
+    },
+    {
+      "id": "route-348",
+      "from": "wp-168",
+      "to": "wp-305",
+      "route": "alternate"
+    },
+    {
+      "id": "route-349",
+      "from": "wp-205",
+      "to": "wp-305",
+      "route": "alternate"
+    },
+    {
+      "id": "route-350",
+      "from": "wp-154",
+      "to": "wp-306",
+      "route": "alternate"
+    },
+    {
+      "id": "route-351",
+      "from": "wp-306",
+      "to": "wp-307",
+      "route": "alternate"
+    },
+    {
+      "id": "route-352",
+      "from": "wp-307",
+      "to": "wp-308",
+      "route": "alternate"
+    },
+    {
+      "id": "route-353",
+      "from": "wp-308",
+      "to": "wp-309",
+      "route": "alternate"
+    },
+    {
+      "id": "route-354",
+      "from": "wp-102",
+      "to": "wp-310",
+      "route": "alternate"
+    },
+    {
+      "id": "route-355",
+      "from": "wp-089",
+      "to": "wp-310",
+      "route": "alternate"
+    },
+    {
+      "id": "route-356",
+      "from": "wp-009",
+      "to": "wp-189",
+      "route": "approach"
+    },
+    {
+      "id": "route-357",
+      "from": "wp-013",
+      "to": "wp-180",
+      "route": "approach"
+    },
+    {
+      "id": "route-358",
+      "from": "wp-021",
+      "to": "wp-232",
+      "route": "approach"
+    },
+    {
+      "id": "route-359",
+      "from": "wp-021",
+      "to": "wp-233",
+      "route": "approach"
+    },
+    {
+      "id": "route-360",
+      "from": "wp-071",
+      "to": "wp-097",
+      "route": "approach"
+    },
+    {
+      "id": "route-361",
+      "from": "wp-072",
+      "to": "wp-101",
+      "route": "approach"
+    },
+    {
+      "id": "route-362",
+      "from": "wp-067",
+      "to": "wp-103",
+      "route": "approach"
+    },
+    {
+      "id": "route-363",
+      "from": "wp-103",
+      "to": "wp-240",
+      "route": "approach"
+    },
+    {
+      "id": "route-364",
+      "from": "wp-104",
+      "to": "wp-209",
+      "route": "approach"
+    },
+    {
+      "id": "route-365",
+      "from": "wp-077",
+      "to": "wp-117",
+      "route": "approach"
+    },
+    {
+      "id": "route-366",
+      "from": "wp-117",
+      "to": "wp-126",
+      "route": "approach"
+    },
+    {
+      "id": "route-367",
+      "from": "wp-117",
+      "to": "wp-171",
+      "route": "approach"
+    },
+    {
+      "id": "route-368",
+      "from": "wp-080",
+      "to": "wp-121",
+      "route": "approach"
+    },
+    {
+      "id": "route-369",
+      "from": "wp-106",
+      "to": "wp-122",
+      "route": "approach"
+    },
+    {
+      "id": "route-370",
+      "from": "wp-124",
+      "to": "wp-172",
+      "route": "approach"
+    },
+    {
+      "id": "route-371",
+      "from": "wp-084",
+      "to": "wp-134",
+      "route": "approach"
+    },
+    {
+      "id": "route-372",
+      "from": "wp-069",
+      "to": "wp-136",
+      "route": "approach"
+    },
+    {
+      "id": "route-373",
+      "from": "wp-073",
+      "to": "wp-139",
+      "route": "approach"
+    },
+    {
+      "id": "route-374",
+      "from": "wp-086",
+      "to": "wp-145",
+      "route": "approach"
+    },
+    {
+      "id": "route-375",
+      "from": "wp-083",
+      "to": "wp-146",
+      "route": "approach"
+    },
+    {
+      "id": "route-376",
+      "from": "wp-085",
+      "to": "wp-151",
+      "route": "approach"
+    },
+    {
+      "id": "route-377",
+      "from": "wp-074",
+      "to": "wp-156",
+      "route": "approach"
+    },
+    {
+      "id": "route-378",
+      "from": "wp-078",
+      "to": "wp-162",
+      "route": "approach"
+    },
+    {
+      "id": "route-379",
+      "from": "wp-045",
+      "to": "wp-204",
+      "route": "approach"
+    },
+    {
+      "id": "route-380",
+      "from": "wp-075",
+      "to": "wp-172",
+      "route": "approach"
+    },
+    {
+      "id": "route-381",
+      "from": "wp-116",
+      "to": "wp-172",
+      "route": "approach"
+    },
+    {
+      "id": "route-382",
+      "from": "wp-125",
+      "to": "wp-172",
+      "route": "approach"
+    },
+    {
+      "id": "route-383",
+      "from": "wp-013",
+      "to": "wp-181",
+      "route": "approach"
+    },
+    {
+      "id": "route-384",
+      "from": "wp-044",
+      "to": "wp-204",
+      "route": "approach"
+    },
+    {
+      "id": "route-385",
+      "from": "wp-159",
+      "to": "wp-269",
+      "route": "approach"
+    },
+    {
+      "id": "route-386",
+      "from": "wp-235",
+      "to": "wp-265",
+      "route": "approach"
+    },
+    {
+      "id": "route-387",
+      "from": "wp-109",
+      "to": "wp-236",
+      "route": "approach"
+    },
+    {
+      "id": "route-388",
+      "from": "wp-114",
+      "to": "wp-249",
+      "route": "approach"
+    },
+    {
+      "id": "route-389",
+      "from": "wp-095",
+      "to": "wp-261",
+      "route": "approach"
+    },
+    {
+      "id": "route-390",
+      "from": "wp-055",
+      "to": "wp-198",
+      "route": "approach"
+    },
+    {
+      "id": "route-391",
+      "from": "wp-158",
+      "to": "wp-291",
+      "route": "approach"
+    },
+    {
+      "id": "route-392",
+      "from": "wp-167",
+      "to": "wp-309",
+      "route": "approach"
+    },
+    {
+      "id": "route-393",
+      "from": "wp-007",
+      "to": "wp-203",
+      "route": "approach"
+    },
+    {
+      "id": "route-394",
+      "from": "wp-139",
+      "to": "wp-274",
+      "route": "approach"
+    },
+    {
+      "id": "route-395",
+      "from": "wp-135",
+      "to": "wp-215",
+      "route": "approach"
+    },
+    {
+      "id": "route-396",
+      "from": "wp-230",
+      "to": "wp-302",
+      "route": "approach"
+    }
+  ],
+  "equipment": [
+    {
+      "id": "object-096c12c6-b383-4847-b2d9-0e32022832e6",
+      "name": "Refuge chamber",
+      "levelId": "level-1",
+      "kind": "refuge",
+      "position": [
+        2.25,
+        1,
+        -6.5
+      ],
+      "focusSize": 3,
+      "yaw": 0.5235987755982988,
+      "scale": [
+        0.7000000000000001,
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "object-2111fe9b-1665-4a6d-8495-3b92cbc95327",
+      "name": "LHD loader",
+      "levelId": "level-1",
+      "kind": "loader",
+      "position": [
+        6.25,
+        0,
+        -7
+      ],
+      "focusSize": 4,
+      "yaw": -2.8797932657906435,
+      "scale": [
+        0.9,
+        1,
+        1.3
+      ]
+    },
+    {
+      "id": "object-10cc4729-25cd-44b8-a2af-14db6b52a911",
+      "name": "Ventilation fan",
+      "levelId": "level-1",
+      "kind": "fan",
+      "position": [
+        8,
+        1.2,
+        -13
+      ],
+      "focusSize": 2,
+      "yaw": -0.7853981633974484
+    },
+    {
+      "id": "essex64-equipment-004",
+      "name": "Refuge 02 - South-west",
+      "levelId": "level-1",
+      "kind": "refuge",
+      "position": [
+        -96.72,
+        1,
+        58.72
+      ],
+      "focusSize": 3,
+      "yaw": 2.396173177315644,
+      "scale": [
+        0.7,
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "essex64-equipment-005",
+      "name": "Refuge 03 - East return",
+      "levelId": "level-1",
+      "kind": "refuge",
+      "position": [
+        -98.28,
+        1,
+        -57.28
+      ],
+      "focusSize": 3,
+      "yaw": 0.7454194762741362,
+      "scale": [
+        0.7,
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "essex64-equipment-006",
+      "name": "Refuge 04 - North return",
+      "levelId": "level-1",
+      "kind": "refuge",
+      "position": [
+        98.28,
+        1,
+        57.28
+      ],
+      "focusSize": 3,
+      "yaw": -2.396173177315657,
+      "scale": [
+        0.7,
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "essex64-equipment-007",
+      "name": "Refuge 05 - South services",
+      "levelId": "level-1",
+      "kind": "refuge",
+      "position": [
+        96.72,
+        1,
+        -58.72
+      ],
+      "focusSize": 3,
+      "yaw": -0.7454194762741493,
+      "scale": [
+        0.7,
+        1,
+        0.5
+      ]
+    },
+    {
+      "id": "essex64-equipment-008",
+      "name": "Workshop electrical",
+      "levelId": "level-1",
+      "kind": "electrical",
+      "position": [
+        7.799999999999997,
+        0,
+        76.0
+      ],
+      "focusSize": 2,
+      "yaw": -3.141592653589793
+    },
+    {
+      "id": "essex64-equipment-009",
+      "name": "Electrical bay",
+      "levelId": "level-1",
+      "kind": "electrical",
+      "position": [
+        -21.11362268810439,
+        0,
+        -71.726535047792
+      ],
+      "focusSize": 2,
+      "yaw": -1.8203379258166792
+    },
+    {
+      "id": "essex64-equipment-010",
+      "name": "South electrical bay",
+      "levelId": "level-1",
+      "kind": "electrical",
+      "position": [
+        -69.74367390762755,
+        0,
+        -1.193883423051507
+      ],
+      "focusSize": 2,
+      "yaw": -1.0982713178605812
+    },
+    {
+      "id": "essex64-equipment-011",
+      "name": "Workshop pump",
+      "levelId": "level-1",
+      "kind": "pump",
+      "position": [
+        73.35885324907679,
+        0,
+        -1.2290250089376122
+      ],
+      "focusSize": 2,
+      "yaw": -1.0344109984583119
+    },
+    {
+      "id": "essex64-equipment-012",
+      "name": "South-west drainage pump",
+      "levelId": "level-1",
+      "kind": "pump",
+      "position": [
+        34.9954491602943,
+        0,
+        -64.08373571569253
+      ],
+      "focusSize": 2,
+      "yaw": -2.897756847984897
+    },
+    {
+      "id": "essex64-equipment-013",
+      "name": "South production pump",
+      "levelId": "level-1",
+      "kind": "pump",
+      "position": [
+        -43.79568372925571,
+        0,
+        47.16647721660566
+      ],
+      "focusSize": 2,
+      "yaw": -1.8798803233907986
+    },
+    {
+      "id": "essex64-equipment-014",
+      "name": "North production loader",
+      "levelId": "level-1",
+      "kind": "loader",
+      "position": [
+        52.300000000000004,
+        0,
+        47.2
+      ],
+      "focusSize": 4,
+      "yaw": 0.5977583915930911,
+      "scale": [
+        0.8,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "essex64-equipment-015",
+      "name": "Loading bay loader",
+      "levelId": "level-1",
+      "kind": "loader",
+      "position": [
+        -41.499836216161455,
+        0,
+        -34.723275939474604
+      ],
+      "focusSize": 4,
+      "yaw": -0.17532160531624036,
+      "scale": [
+        0.8,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "essex64-equipment-016",
+      "name": "South machinery loader",
+      "levelId": "level-1",
+      "kind": "loader",
+      "position": [
+        4.221576199611491,
+        0,
+        33.716624405208954
+      ],
+      "focusSize": 4,
+      "yaw": -1.3986202222737238,
+      "scale": [
+        0.8,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "essex64-equipment-017",
+      "name": "Workshop loader",
+      "levelId": "level-1",
+      "kind": "loader",
+      "position": [
+        -31.83103872028908,
+        0,
+        12.516776258138053
+      ],
+      "focusSize": 4,
+      "yaw": -0.40803686999679006,
+      "scale": [
+        0.8,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "essex64-equipment-018",
+      "name": "North ventilation fan",
+      "levelId": "level-1",
+      "kind": "fan",
+      "position": [
+        61.76833946412479,
+        1.2,
+        -39.09650717145391
+      ],
+      "focusSize": 2,
+      "yaw": -2.8636266429356736
+    },
+    {
+      "id": "essex64-equipment-019",
+      "name": "East ventilation fan",
+      "levelId": "level-1",
+      "kind": "fan",
+      "position": [
+        38.915187796562186,
+        1.2,
+        13.5986008298487
+      ],
+      "focusSize": 2,
+      "yaw": -0.8975224914958482
+    },
+    {
+      "id": "essex64-equipment-020",
+      "name": "South ventilation fan",
+      "levelId": "level-1",
+      "kind": "fan",
+      "position": [
+        104.0,
+        1.2,
+        22.879999999999995
+      ],
+      "focusSize": 2,
+      "yaw": -1.5707963267948966
+    },
+    {
+      "id": "essex64-equipment-021",
+      "name": "West ventilation fan",
+      "levelId": "level-1",
+      "kind": "fan",
+      "position": [
+        -104.0,
+        1.2,
+        -22.879999999999995
+      ],
+      "focusSize": 2,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "id": "essex64-equipment-022",
+      "name": "Ventilation duct 01",
+      "levelId": "level-1",
+      "kind": "duct",
+      "position": [
+        -6.7,
+        2.8,
+        -41.900000000000006
+      ],
+      "focusSize": 2,
+      "yaw": 1.6672701019774818,
+      "axis": "z",
+      "length": 5
+    },
+    {
+      "id": "essex64-equipment-023",
+      "name": "Ventilation duct 02",
+      "levelId": "level-1",
+      "kind": "duct",
+      "position": [
+        -93.85371372130138,
+        2.8,
+        26.469298384935552
+      ],
+      "focusSize": 2,
+      "yaw": -1.454874300125301,
+      "axis": "z",
+      "length": 5
+    },
+    {
+      "id": "essex64-equipment-024",
+      "name": "Ventilation duct 03",
+      "levelId": "level-1",
+      "kind": "duct",
+      "position": [
+        -55.04,
+        2.8,
+        -62.839999999999996
+      ],
+      "focusSize": 2,
+      "yaw": 0.604779552813188,
+      "axis": "x",
+      "length": 5
+    },
+    {
+      "id": "essex64-equipment-025",
+      "name": "Ventilation duct 04",
+      "levelId": "level-1",
+      "kind": "duct",
+      "position": [
+        -76.05178253880172,
+        2.8,
+        -35.64564450606208
+      ],
+      "focusSize": 2,
+      "yaw": -2.0734734945569344,
+      "axis": "z",
+      "length": 5
+    },
+    {
+      "id": "essex64-equipment-026",
+      "name": "Phone 01",
+      "levelId": "level-1",
+      "kind": "phone",
+      "position": [
+        104.0,
+        1.3,
+        -29.12
+      ],
+      "focusSize": 1,
+      "yaw": -1.5707963267948966
+    },
+    {
+      "id": "essex64-equipment-027",
+      "name": "Sign 01",
+      "levelId": "level-1",
+      "kind": "sign",
+      "position": [
+        -34.31999999999999,
+        1.8,
+        76.0
+      ],
+      "focusSize": 1,
+      "yaw": -3.141592653589793
+    },
+    {
+      "id": "essex64-equipment-028",
+      "name": "Extinguisher 01",
+      "levelId": "level-1",
+      "kind": "extinguisher",
+      "position": [
+        43.68,
+        0.8,
+        76.0
+      ],
+      "focusSize": 1,
+      "yaw": -3.141592653589793
+    },
+    {
+      "id": "essex64-equipment-029",
+      "name": "Phone 02",
+      "levelId": "level-1",
+      "kind": "phone",
+      "position": [
+        34.4,
+        1.3,
+        -29.92
+      ],
+      "focusSize": 1,
+      "yaw": -1.2679114584199338
+    },
+    {
+      "id": "essex64-equipment-030",
+      "name": "Sign 02",
+      "levelId": "level-1",
+      "kind": "sign",
+      "position": [
+        -13.354825085875556,
+        1.8,
+        56.345837413152346
+      ],
+      "focusSize": 1,
+      "yaw": -1.2560219795175973
+    },
+    {
+      "id": "essex64-equipment-031",
+      "name": "Extinguisher 02",
+      "levelId": "level-1",
+      "kind": "extinguisher",
+      "position": [
+        75.31695919307963,
+        0.8,
+        26.86336966686391
+      ],
+      "focusSize": 1,
+      "yaw": 0.11117037058362628
+    },
+    {
+      "id": "essex64-equipment-032",
+      "name": "Phone 03",
+      "levelId": "level-1",
+      "kind": "phone",
+      "position": [
+        -57.93066302988987,
+        1.3,
+        24.83146077512278
+      ],
+      "focusSize": 1,
+      "yaw": -0.7670686345088914
+    },
+    {
+      "id": "essex64-equipment-033",
+      "name": "Sign 03",
+      "levelId": "level-1",
+      "kind": "sign",
+      "position": [
+        23.64,
+        1.8,
+        51.359999999999985
+      ],
+      "focusSize": 1,
+      "yaw": -1.7174628205920917
+    },
+    {
+      "id": "essex64-equipment-034",
+      "name": "Extinguisher 03",
+      "levelId": "level-1",
+      "kind": "extinguisher",
+      "position": [
+        -71.93545050700483,
+        0.8,
+        54.367256625715974
+      ],
+      "focusSize": 1,
+      "yaw": -1.070026521086659
+    },
+    {
+      "id": "essex64-equipment-035",
+      "name": "Phone 04",
+      "levelId": "level-1",
+      "kind": "phone",
+      "position": [
+        -22.191648483046425,
+        1.3,
+        -19.57681056466499
+      ],
+      "focusSize": 1,
+      "yaw": -1.0087486876941347
+    },
+    {
+      "id": "essex64-equipment-036",
+      "name": "Sign 04",
+      "levelId": "level-1",
+      "kind": "sign",
+      "position": [
+        104.0,
+        1.8,
+        -5.199999999999996
+      ],
+      "focusSize": 1,
+      "yaw": -1.5707963267948966
+    },
+    {
+      "id": "essex64-equipment-037",
+      "name": "Extinguisher 04",
+      "levelId": "level-1",
+      "kind": "extinguisher",
+      "position": [
+        -104.0,
+        0.8,
+        5.199999999999996
+      ],
+      "focusSize": 1,
+      "yaw": 1.5707963267948966
+    },
+    {
+      "id": "essex64-equipment-038",
+      "name": "Phone 05",
+      "levelId": "level-1",
+      "kind": "phone",
+      "position": [
+        58.08,
+        1.3,
+        -67.32
+      ],
+      "focusSize": 1,
+      "yaw": 0.4510696559885265
+    },
+    {
+      "id": "essex64-equipment-039",
+      "name": "Sign 05",
+      "levelId": "level-1",
+      "kind": "sign",
+      "position": [
+        12.201141184012583,
+        1.8,
+        -62.74972528027516
+      ],
+      "focusSize": 1,
+      "yaw": -2.2354325534334514
+    },
+    {
+      "id": "essex64-equipment-040",
+      "name": "Extinguisher 05",
+      "levelId": "level-1",
+      "kind": "extinguisher",
+      "position": [
+        -20.302969694770873,
+        0.8,
+        35.589181886595256
+      ],
+      "focusSize": 1,
+      "yaw": -0.7507920151368856
+    },
+    {
+      "id": "essex64-equipment-041",
+      "name": "Phone 06",
+      "levelId": "level-1",
+      "kind": "phone",
+      "position": [
+        -42.080000000000005,
+        1.3,
+        -11.4
+      ],
+      "focusSize": 1,
+      "yaw": -0.05807415956295063
+    },
+    {
+      "id": "essex64-equipment-042",
+      "name": "Sign 06",
+      "levelId": "level-1",
+      "kind": "sign",
+      "position": [
+        85.24,
+        1.8,
+        -40.8
+      ],
+      "focusSize": 1,
+      "yaw": 0.5382217016114913
+    },
+    {
+      "id": "essex64-equipment-043",
+      "name": "Extinguisher 06",
+      "levelId": "level-1",
+      "kind": "extinguisher",
+      "position": [
+        -9.94739119961578,
+        0.8,
+        10.574998866423744
+      ],
+      "focusSize": 1,
+      "yaw": 0.09606368674772274
+    },
+    {
+      "id": "essex64-equipment-044",
+      "name": "Phone 07",
+      "levelId": "level-1",
+      "kind": "phone",
+      "position": [
+        86.31002679882987,
+        1.3,
+        -17.413176863459462
+      ],
+      "focusSize": 1,
+      "yaw": -1.752676946026064
+    },
+    {
+      "id": "essex64-equipment-045",
+      "name": "Sign 07",
+      "levelId": "level-1",
+      "kind": "sign",
+      "position": [
+        80.43159504789716,
+        1.8,
+        47.77340798089809
+      ],
+      "focusSize": 1,
+      "yaw": 2.7938611599154717
+    },
+    {
+      "id": "essex64-equipment-046",
+      "name": "Extinguisher 07",
+      "levelId": "level-1",
+      "kind": "extinguisher",
+      "position": [
+        12.942484625321656,
+        0.8,
+        -37.630751047718704
+      ],
+      "focusSize": 1,
+      "yaw": -2.6180089174210135
+    },
+    {
+      "id": "essex64-equipment-047",
+      "name": "Phone 08",
+      "levelId": "level-1",
+      "kind": "phone",
+      "position": [
+        18.521555964933054,
+        1.3,
+        8.80718530287696
+      ],
+      "focusSize": 1,
+      "yaw": -2.2403148271664977
+    },
+    {
+      "id": "essex64-equipment-048",
+      "name": "Sign 08",
+      "levelId": "level-1",
+      "kind": "sign",
+      "position": [
+        -85.08,
+        1.8,
+        -13.9
+      ],
+      "focusSize": 1,
+      "yaw": -0.05807415956295166
+    },
+    {
+      "id": "essex64-equipment-049",
+      "name": "Extinguisher 08",
+      "levelId": "level-1",
+      "kind": "extinguisher",
+      "position": [
+        65.52,
+        0.8,
+        62.04
+      ],
+      "focusSize": 1,
+      "yaw": -0.07677189126977531
+    },
+    {
+      "id": "essex64-equipment-050",
+      "name": "Lamp 01",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        23.741747869755685,
+        3,
+        30.01085404514519
+      ],
+      "focusSize": 1,
+      "yaw": 0.016100774025039358
+    },
+    {
+      "id": "essex64-equipment-051",
+      "name": "Lamp 02",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        51.74,
+        3,
+        -20.8
+      ],
+      "focusSize": 1,
+      "yaw": 0.5382217016114822
+    },
+    {
+      "id": "essex64-equipment-052",
+      "name": "Lamp 03",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        57.97720123822495,
+        3,
+        14.928367392269584
+      ],
+      "focusSize": 1,
+      "yaw": -0.8099833018371789
+    },
+    {
+      "id": "essex64-equipment-053",
+      "name": "Lamp 04",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        -51.72499088611158,
+        3,
+        5.049105881976464
+      ],
+      "focusSize": 1,
+      "yaw": -1.0666606746137328
+    },
+    {
+      "id": "essex64-equipment-054",
+      "name": "Lamp 05",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        -74.02,
+        3,
+        -62.14
+      ],
+      "focusSize": 1,
+      "yaw": -1.4288992721907177
+    },
+    {
+      "id": "essex64-equipment-055",
+      "name": "Lamp 06",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        -34.283393483230405,
+        3,
+        -58.64953292829227
+      ],
+      "focusSize": 1,
+      "yaw": -2.7626352065621824
+    },
+    {
+      "id": "essex64-equipment-056",
+      "name": "Lamp 07",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        75.2,
+        3,
+        -61.44
+      ],
+      "focusSize": 1,
+      "yaw": 2.2264919530364393
+    },
+    {
+      "id": "essex64-equipment-057",
+      "name": "Lamp 08",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        29.0,
+        3,
+        -47.2
+      ],
+      "focusSize": 1,
+      "yaw": -1.2679114584199285
+    },
+    {
+      "id": "essex64-equipment-058",
+      "name": "Lamp 09",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        85.28,
+        3,
+        69.28
+      ],
+      "focusSize": 1,
+      "yaw": -2.396173177315657
+    },
+    {
+      "id": "essex64-equipment-059",
+      "name": "Lamp 10",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        -83.72,
+        3,
+        70.72
+      ],
+      "focusSize": 1,
+      "yaw": 2.396173177315657
+    },
+    {
+      "id": "essex64-equipment-060",
+      "name": "Lamp 11",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        47.50051667756223,
+        3,
+        29.132532079521184
+      ],
+      "focusSize": 1,
+      "yaw": 0.05729101252429494
+    },
+    {
+      "id": "essex64-equipment-061",
+      "name": "Lamp 12",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        88.67596795654403,
+        3,
+        7.264611980516247
+      ],
+      "focusSize": 1,
+      "yaw": -0.11513176959753099
+    },
+    {
+      "id": "essex64-equipment-062",
+      "name": "Lamp 13",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        46.29501525788313,
+        3,
+        -50.7178922996827
+      ],
+      "focusSize": 1,
+      "yaw": -3.041089986881377
+    },
+    {
+      "id": "essex64-equipment-063",
+      "name": "Lamp 14",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        -59.36,
+        3,
+        66.48
+      ],
+      "focusSize": 1,
+      "yaw": -0.5016040541891014
+    },
+    {
+      "id": "essex64-equipment-064",
+      "name": "Lamp 15",
+      "levelId": "level-1",
+      "kind": "lamp",
+      "position": [
+        25.862543831823004,
+        3,
+        68.61619012449404
+      ],
+      "focusSize": 1,
+      "yaw": -2.8252188505387292
+    }
+  ],
+  "hazards": [
+    {
+      "id": "essex64-hazard-001",
+      "name": "H01 - Fire - Production face",
+      "levelId": "level-1",
+      "kind": "fire",
+      "position": [
+        -43.68,
+        0,
+        -76.0
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-002",
+      "name": "H02 - Fire - East main haulage",
+      "levelId": "level-1",
+      "kind": "fire",
+      "position": [
+        -59.333599615732545,
+        0,
+        -46.447606361988676
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-003",
+      "name": "H03 - Rockfall - South-west escape diagonal",
+      "levelId": "level-1",
+      "kind": "rockfall",
+      "position": [
+        -8.32,
+        0,
+        -58.64
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-004",
+      "name": "H04 - Ventilation - South-east services access",
+      "levelId": "level-1",
+      "kind": "ventilation",
+      "position": [
+        -36.7,
+        0,
+        28.15
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-005",
+      "name": "H05 - Fire - West services crosscut",
+      "levelId": "level-1",
+      "kind": "fire",
+      "position": [
+        -87.74439951966342,
+        0,
+        4.236514809903047
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-006",
+      "name": "H06 - Rockfall - South-east haulage bend",
+      "levelId": "level-1",
+      "kind": "rockfall",
+      "position": [
+        -59.12187740003771,
+        0,
+        41.80349868324379
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-007",
+      "name": "H07 - Ventilation - North production access",
+      "levelId": "level-1",
+      "kind": "ventilation",
+      "position": [
+        73.36,
+        0,
+        -27.04
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-008",
+      "name": "H08 - Rockfall - North-east production link",
+      "levelId": "level-1",
+      "kind": "rockfall",
+      "position": [
+        40.95,
+        0,
+        60.15
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-009",
+      "name": "H09 - Fire - Workshop and electrical gallery",
+      "levelId": "level-1",
+      "kind": "fire",
+      "position": [
+        -28.208284774897407,
+        0,
+        -43.366065098347654
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-010",
+      "name": "H10 - Ventilation - South production crosscut",
+      "levelId": "level-1",
+      "kind": "ventilation",
+      "position": [
+        33.30183117791106,
+        0,
+        -0.7780666546910023
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-011",
+      "name": "H11 - Rockfall - West ventilation diagonal",
+      "levelId": "level-1",
+      "kind": "rockfall",
+      "position": [
+        89.48,
+        0,
+        32.46
+      ],
+      "focusSize": 3
+    },
+    {
+      "id": "essex64-hazard-012",
+      "name": "H12 - Ventilation - East haulage return",
+      "levelId": "level-1",
+      "kind": "ventilation",
+      "position": [
+        -40.076953205710076,
+        0,
+        62.2963162457381
+      ],
+      "focusSize": 3
+    }
+  ]
+}
