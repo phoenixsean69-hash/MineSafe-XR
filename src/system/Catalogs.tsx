@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { filterTrainees, rosterSelection, traineeHistory, type RosterFilter } from './traineeDirectory'
 import type { Incident, Scenario, Trainee, TrainingData, TrainingSession } from './types'
 import { HAZARDS } from './types'
 import type { ScenarioKind } from '../types'
 import { copy, drillScore, duration, makeScenario, uid } from './model'
 import { validateIncident, validateScenario, validateTrainee } from './validation'
-import { Badge, Button, dateLabel, Empty, Errors, Field, Modal } from './ui'
+import { Badge, Button, dateLabel, Empty, Errors, Field, Modal, RecordSection } from './ui'
 import { download } from './io'
 import Icon from '../components/Icon'
 import ScenarioGlyph from '../components/ScenarioGlyph'
@@ -22,12 +23,20 @@ export function Trainees({ data, onSave, onOpenSession, notify, autoAdd = false,
     notes: '', active: true, createdAt: Date.now(), updatedAt: Date.now() })
   const [editing, setEditing] = useState<Trainee | null>(() => autoAdd ? fresh() : null)
   const [query, setQuery] = useState('')
-  const [status, setStatus] = useState('active')
+  const [status, setStatus] = useState<RosterFilter>('active')
   const [errors, setErrors] = useState<string[]>([])
-  const [detail, setDetail] = useState<Trainee | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [archive, setArchive] = useState<Trainee | null>(null)
-  const records = data.trainees.filter(t => (status === 'all' || t.active === (status === 'active'))
-    && [t.name, t.employeeNumber, t.department, t.role].join(' ').toLowerCase().includes(query.toLowerCase()))
+  const records = useMemo(() => filterTrainees(data.trainees, status, query), [data.trainees, status, query])
+  const histories = useMemo(() => traineeHistory(data.sessions), [data.sessions])
+  const detail = rosterSelection(records, selectedId)
+  const history = detail ? histories.get(detail.id) ?? [] : []
+  const activeCount = data.trainees.filter(t => t.active).length
+  const filters: {id: RosterFilter; label: string; count: number}[] = [
+    {id: 'all', label: 'All trainees', count: data.trainees.length},
+    {id: 'active', label: 'Active', count: activeCount},
+    {id: 'inactive', label: 'Inactive', count: data.trainees.length - activeCount},
+  ]
   const open = (record: Trainee) => { setEditing(copy(record)); setErrors([]) }
   const close = () => { setEditing(null); setErrors([]); onAdded() }
   const save = () => {
@@ -35,23 +44,34 @@ export function Trainees({ data, onSave, onOpenSession, notify, autoAdd = false,
     try {
       const record = validateTrainee({ ...editing, name: editing.name.trim(), employeeNumber: editing.employeeNumber.trim(), updatedAt: Date.now() })
       if (record.employeeNumber && data.trainees.some(t => t.id !== record.id && t.employeeNumber.toLowerCase() === record.employeeNumber.toLowerCase())) throw new Error('That employee number is already assigned to another trainee.')
-      onSave(record); close(); notify('Trainee saved')
+      onSave(record); setSelectedId(record.id); setQuery(''); setStatus(record.active ? 'active' : 'inactive'); close(); notify('Trainee saved')
     } catch (reason) { setErrors([reason instanceof Error ? reason.message : 'Check the trainee details.']) }
   }
-  return <div className="sys-records-page">
-    <header className="sys-page-heading"><div><span className="section-kicker">PARTICIPANTS</span><h1>Trainees</h1><p>Manage participants and review their recorded drills.</p></div>
-      <Button tone="primary" icon="add" onClick={() => open(fresh())}>Add trainee</Button></header>
-    <div className="sys-filter-bar"><label className="sys-search"><Icon name="search" /><input aria-label="Search trainees" placeholder="Search names, employee numbers or departments" value={query} onChange={e => setQuery(e.target.value)} /></label>
-      <select aria-label="Trainee status filter" value={status} onChange={e => setStatus(e.target.value)}><option value="active">Active trainees</option><option value="inactive">Inactive trainees</option><option value="all">All trainees</option></select>
-      <span>{records.length} records</span></div>
-    <div className="sys-table-scroll">
-      {records.length ? <table className="sys-table"><thead><tr><th>Name</th><th>Employee number</th><th>Department / role</th><th>Recorded drills</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody>{records.map(t => <tr key={t.id}><td><button className="sys-text-button" onClick={() => setDetail(t)}>{t.name}</button></td><td>{t.employeeNumber || '—'}</td>
-          <td>{t.department || '—'}<small>{t.role}</small></td><td>{data.sessions.filter(s => s.participants.some(p => p.id === t.id) && s.status === 'complete').length}</td>
-          <td><Badge tone={t.active ? 'safe' : ''}>{t.active ? 'Active' : 'Inactive'}</Badge></td>
-          <td><div className="sys-actions"><Button tone="tool" icon="edit" title={'Edit ' + t.name} onClick={() => open(t)} />
-            <Button tone="tool" icon="archive" title={t.active ? 'Deactivate trainee' : 'Reactivate trainee'} onClick={() => setArchive(t)} /></div></td></tr>)}</tbody></table>
-        : <Empty icon="group" title={query ? 'No matching trainees' : 'Add your first trainee'} action={!query && <Button tone="primary" icon="add" onClick={() => open(fresh())}>Add trainee</Button>}>Trainee records let you assign drills and follow each participant's training history.</Empty>}
+  return <div className="sys-records-page mxr-trainees">
+    <header className="mxr-trainees-header"><h1>Trainees</h1><Button tone="primary" icon="add" onClick={() => open(fresh())}>Add trainee</Button></header>
+    <div className="mxr-trainees-toolbar">
+      <div className="mxr-roster-filters" role="group" aria-label="Trainee status filter">{filters.map(filter => <button type="button" key={filter.id} aria-pressed={status === filter.id} onClick={() => setStatus(filter.id)}>{filter.label}<span>{filter.count}</span></button>)}</div>
+      <label className="sys-search mxr-roster-search"><Icon name="search"/><input type="search" aria-label="Search trainees" placeholder="Search trainees..." value={query} onChange={e => setQuery(e.target.value)}/></label>
+    </div>
+    <div className="mxr-trainees-body">
+      <section className="mxr-roster" aria-label="Trainee roster">
+        <header className="mxr-roster-heading"><span>Personnel register</span><span aria-live="polite">{records.length} {records.length === 1 ? 'record' : 'records'}</span></header>
+        <div className="mxr-roster-scroll">{records.length ? <table className="mxr-roster-table"><thead><tr><th scope="col">Name</th><th scope="col">Employee no.</th><th scope="col">Department / role</th><th scope="col">Drills</th><th scope="col">Status</th></tr></thead>
+          <tbody>{records.map(t => <tr key={t.id} className={detail?.id === t.id ? 'is-selected' : ''} onClick={() => setSelectedId(t.id)}>
+            <td><button type="button" className="mxr-roster-name" aria-pressed={detail?.id === t.id} onClick={() => setSelectedId(t.id)}>{t.name}</button></td><td>{t.employeeNumber || '—'}</td><td>{t.department || '—'}{t.role && <small>{t.role}</small>}</td><td>{(histories.get(t.id) ?? []).filter(s => s.status === 'complete').length}</td><td>{t.active ? 'Active' : 'Inactive'}</td>
+          </tr>)}</tbody></table> : <div className="mxr-roster-empty"><strong>{data.trainees.length ? 'No matching trainees' : 'No trainee records'}</strong><p>{data.trainees.length ? 'Change the filter or search terms.' : 'Add a trainee to assign an exercise.'}</p>{data.trainees.length ? <Button onClick={() => { setQuery(''); setStatus('all') }}>Clear filters</Button> : <Button onClick={() => open(fresh())}>Add trainee</Button>}</div>}</div>
+        <footer className="mxr-roster-footer">{detail ? 'Selected: ' + detail.name : 'No trainee selected'}</footer>
+      </section>
+      <aside className="mxr-trainee-inspector" aria-label="Trainee inspector">
+        <header className="mxr-roster-heading">Trainee record</header>
+        {detail ? <div className="mxr-trainee-inspector-scroll">
+          <div className="mxr-trainee-identity"><h2>{detail.name}</h2><span>{detail.active ? 'Active' : 'Inactive'}</span></div>
+          <div className="mxr-trainee-actions"><Button icon="edit" onClick={() => open(detail)}>Edit record</Button><Button onClick={() => setArchive(detail)}>{detail.active ? 'Deactivate' : 'Reactivate'}</Button></div>
+          <RecordSection title="Personnel details"><dl className="mxr-trainee-fields"><div><dt>Employee no.</dt><dd>{detail.employeeNumber || 'Not assigned'}</dd></div><div><dt>Department</dt><dd>{detail.department || 'Not specified'}</dd></div><div><dt>Role</dt><dd>{detail.role || 'Not specified'}</dd></div><div><dt>Completed drills</dt><dd>{history.filter(s => s.status === 'complete').length}</dd></div></dl></RecordSection>
+          <RecordSection title="Training history">{history.length ? <div className="mxr-trainee-history">{history.map(s => { const score = s.status === 'complete' ? drillScore(s) : null; return <button type="button" key={s.id} onClick={() => onOpenSession(s)}><span><strong>{s.scenario.title}</strong><small>{dateLabel(s.createdAt)} · {s.status === 'complete' ? s.outcome : s.status}</small></span><span>{s.earlierRecord !== null ? 'Earlier record' : score === null ? '—' : score + '%'}</span><Icon name="chevron_right"/></button> })}</div> : <p className="mxr-trainee-note">No drills assigned.</p>}</RecordSection>
+          <RecordSection title="Notes"><p className="mxr-trainee-note sys-preserve">{detail.notes || 'No notes recorded.'}</p></RecordSection>
+        </div> : <div className="mxr-roster-empty">Select a trainee to view their record.</div>}
+      </aside>
     </div>
     {editing && <Modal title={data.trainees.some(t => t.id === editing.id) ? 'Edit trainee' : 'Add trainee'} onClose={close}>
       <div className="sys-form-grid"><Field label="Full name"><input autoFocus maxLength={160} value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} /></Field>
@@ -64,12 +84,6 @@ export function Trainees({ data, onSave, onOpenSession, notify, autoAdd = false,
     {archive && <Modal title={archive.active ? 'Deactivate trainee?' : 'Reactivate trainee?'} onClose={() => setArchive(null)}>
       <p>{archive.name}'s existing drill records will be retained.</p><footer className="sys-dialog-actions"><Button onClick={() => setArchive(null)}>Cancel</Button>
         <Button tone="primary" onClick={() => { onSave({ ...archive, active: !archive.active, updatedAt: Date.now() }); setArchive(null) }}>{archive.active ? 'Deactivate' : 'Reactivate'}</Button></footer></Modal>}
-    {detail && <Modal title={detail.name + ' · Training history'} wide onClose={() => setDetail(null)}>
-      <p className="sys-muted">{[detail.employeeNumber, detail.department, detail.role].filter(Boolean).join(' · ')}</p>
-      <div className="sys-history-list">{data.sessions.filter(s => s.participants.some(p => p.id === detail.id)).sort((a, b) => b.createdAt - a.createdAt).map(s =>
-        <button key={s.id} onClick={() => { onOpenSession(s); setDetail(null) }}><span><strong>{s.scenario.title}</strong><small>{dateLabel(s.createdAt)}</small></span><Badge>{s.outcome}</Badge><span>{drillScore(s) === null ? 'Observation record' : drillScore(s) + '%'}</span><Icon name="chevron_right" /></button>)}</div>
-      {!data.sessions.some(s => s.participants.some(p => p.id === detail.id)) && <p>No drills have been assigned to this trainee yet.</p>}
-    </Modal>}
   </div>
 }
 
