@@ -1664,3 +1664,32 @@
 .mxr-settings-shortcuts table{min-width:430px;}.mxr-settings-shortcuts th{background:#2b3238;color:#c2cdd6;padding:6px 4px;}.mxr-settings-shortcuts td{color:#d6e0e8;}
 .mxr-settings-footer{display:flex;align-items:center;justify-content:space-between;flex:none;gap:10px;padding:8px 16px;background:#293138;border-top:1px solid #485159;min-height:44px;box-sizing:border-box;}.mxr-settings-footer>span{font-size:12px;color:#a9b8c3;}
 @media(max-width:760px){.mxr-settings-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);}.mxr-settings-nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #485159;padding:0;}.mxr-settings-nav-heading{display:none;}.system-app .mxr-settings-nav button{width:auto;flex:none;white-space:nowrap;padding:9px 12px;}.mxr-settings-scroll{padding:10px;}.mxr-settings-footer{flex-wrap:wrap;padding:8px 10px;}.mxr-settings-title>span{display:none;}}
+
+/* M16B-UI2-R2: Settings-only flow layout; no inherited fixed-size panels. */
+.app-shell.system-app[data-page="Settings"] .mxr-settings-workspace{display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;overflow:hidden;background:#23282c;}
+.mxr-settings-workspace .mxr-settings-title{flex:0 0 auto;}
+.mxr-settings-workspace .mxr-settings-layout{flex:1 1 0;min-height:0;min-width:0;grid-template-rows:minmax(0,1fr);overflow:hidden;}
+.mxr-settings-workspace .mxr-settings-main{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;}
+.mxr-settings-workspace .mxr-settings-scroll{display:block;flex:1 1 0;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:12px 16px;}
+.mxr-settings-workspace .mxr-settings-block{display:block;position:static;width:100%;max-width:920px;height:auto;min-height:0;max-height:none;overflow:visible;margin:0 0 14px;padding:0;box-sizing:border-box;border:1px solid #485159;border-radius:0;background:#293138;box-shadow:none;}
+.mxr-settings-workspace .mxr-settings-block:last-child{margin-bottom:0;}
+.system-app .mxr-settings-block-title{display:block;position:static;min-height:0;height:auto;padding:8px 12px;margin:0;background:#2b3238;color:#e1e9ef;font-size:13px;font-weight:600;line-height:1.4;border-bottom:1px solid #485159;}
+.mxr-settings-workspace .mxr-settings-block-body{display:block;position:static;height:auto;min-height:0;max-height:none;overflow:visible;padding:12px;box-sizing:border-box;}
+.mxr-settings-workspace .mxr-settings-block-body .sys-field{margin-bottom:12px;}
+.mxr-settings-workspace .mxr-settings-block-body .sys-field:last-child{margin-bottom:0;}
+.mxr-settings-workspace .mxr-settings-footer{flex:0 0 auto;position:static;min-width:0;}
+.mxr-settings-workspace .mxr-shortcut-table-wrap{display:block;max-width:100%;min-width:0;overflow-x:auto;}
+.mxr-settings-workspace .mxr-shortcut-table{width:100%;min-width:580px;table-layout:fixed;border-collapse:collapse;font-size:12px;line-height:1.45;color:#d6e0e8;text-align:left;}
+.mxr-settings-workspace .mxr-shortcut-table.two-cols{min-width:0;}
+.mxr-settings-workspace .mxr-shortcut-table :is(th,td){padding:8px 10px;border:1px solid #485159;text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere;}
+.mxr-settings-workspace .mxr-shortcut-table thead th{position:static;background:#303940;font-weight:600;color:#e1e9ef;}
+.mxr-settings-workspace .mxr-shortcut-table tbody th{font-weight:500;background:#293138;}
+.mxr-settings-workspace .mxr-shortcut-table tbody td{background:#252d34;}
+.mxr-settings-workspace .mxr-shortcut-table kbd{font:inherit;color:#dce6ed;}
+.mxr-settings-workspace .mxr-shortcut-table th:first-child{width:32%;}
+.mxr-settings-workspace .mxr-shortcut-note{margin-top:10px!important;color:#a9b8c3;}
+/* Retain safe flow for the legacy grid, if used by an older component. */
+.system-app[data-page="Settings"] .sys-settings-grid{display:flex;flex-direction:column;align-items:stretch;gap:12px;overflow:auto;min-height:0;}
+.system-app[data-page="Settings"] .sys-settings-grid>.sys-panel{flex:0 0 auto;height:auto;max-height:none;overflow:visible;border-radius:0;}
+.system-app[data-page="Settings"] .sys-settings-grid>.sys-panel>.sys-panel-body{position:static;height:auto;max-height:none;overflow:visible;}
+@media(max-width:760px){.mxr-settings-workspace .mxr-settings-layout{grid-template-rows:auto minmax(0,1fr);}.mxr-settings-workspace .mxr-settings-scroll{padding:10px;}.mxr-settings-workspace .mxr-settings-block-body{padding:10px;}}

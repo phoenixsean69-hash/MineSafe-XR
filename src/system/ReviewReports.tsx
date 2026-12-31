@@ -238,39 +238,39 @@ export function Settings({ data, onPreferences, onImport, notify }: { data: Trai
         <header className="mxr-settings-section-title"><h2>{sections.find(([id])=>id===section)?.[1]}</h2></header>
         <div className="mxr-settings-scroll">
           {section==='general'&&<>
-            <Panel title="Instructor defaults" className="mxr-settings-group">
+            <section className="mxr-settings-block" aria-label="Instructor defaults"><h3 className="mxr-settings-block-title">Instructor defaults</h3><div className="mxr-settings-block-body">
               <Field label="Default instructor"><input maxLength={160} value={preferences.instructor} onChange={e=>setPreferences({instructor:e.target.value})}/></Field>
               <Field label="Organisation"><input maxLength={200} value={preferences.organisation} onChange={e=>setPreferences({organisation:e.target.value})}/></Field>
-            </Panel>
-            <Panel title="Exercise defaults" className="mxr-settings-group">
+            </div></section>
+            <section className="mxr-settings-block" aria-label="Exercise defaults"><h3 className="mxr-settings-block-title">Exercise defaults</h3><div className="mxr-settings-block-body">
               <label className="mxr-settings-option"><span><strong>Timed scenario events</strong><small>Use the saved event schedule when preparing new drills.</small></span><input type="checkbox" checked={preferences.autoEvents} onChange={e=>setPreferences({autoEvents:e.target.checked})}/></label>
-            </Panel>
+            </div></section>
           </>}
           {section==='viewport'&&<>
-            <Panel title="Rendering" className="mxr-settings-group"><Field label="Scene display"><select value={preferences.viewStyle} onChange={e=>setPreferences({viewStyle:e.target.value as Preferences['viewStyle']})}><option value="solid">Solid</option><option value="wireframe">Wireframe</option><option value="rendered">Rendered</option></select></Field></Panel>
-            <Panel title="Display aids" className="mxr-settings-group">{toggleRows.map(([key,label,description])=><label className="mxr-settings-option" key={key}><span><strong>{label}</strong><small>{description}</small></span><input type="checkbox" checked={preferences[key]} onChange={e=>setPreferences({[key]:e.target.checked})}/></label>)}</Panel>
+            <section className="mxr-settings-block" aria-label="Rendering"><h3 className="mxr-settings-block-title">Rendering</h3><div className="mxr-settings-block-body"><Field label="Scene display"><select value={preferences.viewStyle} onChange={e=>setPreferences({viewStyle:e.target.value as Preferences['viewStyle']})}><option value="solid">Solid</option><option value="wireframe">Wireframe</option><option value="rendered">Rendered</option></select></Field></div></section>
+            <section className="mxr-settings-block" aria-label="Display aids"><h3 className="mxr-settings-block-title">Display aids</h3><div className="mxr-settings-block-body">{toggleRows.map(([key,label,description])=><label className="mxr-settings-option" key={key}><span><strong>{label}</strong><small>{description}</small></span><input type="checkbox" checked={preferences[key]} onChange={e=>setPreferences({[key]:e.target.checked})}/></label>)}</div></section>
           </>}
           {section==='shortcuts'&&<div className="mxr-settings-shortcuts"><ShortcutSettings/></div>}
           {section==='backup'&&<>
-            <Panel title="Workspace backup" className="mxr-settings-group">
+            <section className="mxr-settings-block" aria-label="Workspace backup"><h3 className="mxr-settings-block-title">Workspace backup</h3><div className="mxr-settings-block-body">
               <p>Export incidents, scenarios, trainees, drill history and saved preferences. Recorded custom-drill snapshots are included; the separate editable section library is not. Export section JSON from Scenario Setup as well.</p>
               <dl className="mxr-settings-facts"><div><dt>Scenarios</dt><dd>{data.scenarios.length}</dd></div><div><dt>Incidents</dt><dd>{data.incidents.length}</dd></div><div><dt>Trainees</dt><dd>{data.trainees.length}</dd></div><div><dt>Drill records</dt><dd>{data.sessions.length}</dd></div></dl>
               <Button tone="primary" onClick={()=>downloadBackup(data)}>Download workspace backup</Button>
               {dirty&&<p className="sys-muted">Unsaved preference edits are not included in the export.</p>}
-            </Panel>
-            <Panel title="Import records" className="mxr-settings-group">
+            </div></section>
+            <section className="mxr-settings-block" aria-label="Import records"><h3 className="mxr-settings-block-title">Import records</h3><div className="mxr-settings-block-body">
               <p>Merge records from a workspace backup. Existing IDs and employee numbers are retained rather than overwritten.</p>
               <label className="sys-file-button"><Icon name="upload"/>{reading?'Reading backup...':'Choose workspace backup'}<input type="file" accept=".json,application/json" aria-label="Import workspace backup" disabled={reading} onChange={e=>{void importFile(e.target.files?.[0]);e.target.value=''}}/></label>
               <Errors messages={errors}/>
-            </Panel>
+            </div></section>
           </>}
           {section==='storage'&&<>
-            <Panel title="Local workspace" className="mxr-settings-group">
+            <section className="mxr-settings-block" aria-label="Local workspace"><h3 className="mxr-settings-block-title">Local workspace</h3><div className="mxr-settings-block-body">
               <p>Training records are stored in this browser. Use the same browser and address to reopen this workspace.</p>
               <dl className="mxr-settings-facts"><div><dt>Storage location</dt><dd>Browser-managed</dd></div><div><dt>Origin usage</dt><dd>{formatMB(storage.usage)}</dd></div><div><dt>Estimated origin quota</dt><dd>{formatMB(storage.quota)}</dd></div><div><dt>Persistent storage</dt><dd>{storage.persistent===undefined?'Not reported':storage.persistent?'Granted':'Not granted'}</dd></div></dl>
               <Button onClick={()=>void refreshStorage()}>Refresh storage information</Button>
-            </Panel>
-            <Panel title="Storage protection" className="mxr-settings-group"><p>Request persistent storage to reduce the chance of browser-managed eviction. This does not protect against manual deletion, device failure or browser data clearing.</p><Button tone="primary" disabled={requesting} onClick={()=>void requestStorage()}>{requesting?'Requesting...':'Request persistent storage'}</Button><p className="sys-muted">Keep regular workspace and section JSON backups.</p></Panel>
+            </div></section>
+            <section className="mxr-settings-block" aria-label="Storage protection"><h3 className="mxr-settings-block-title">Storage protection</h3><div className="mxr-settings-block-body"><p>Request persistent storage to reduce the chance of browser-managed eviction. This does not protect against manual deletion, device failure or browser data clearing.</p><Button tone="primary" disabled={requesting} onClick={()=>void requestStorage()}>{requesting?'Requesting...':'Request persistent storage'}</Button><p className="sys-muted">Keep regular workspace and section JSON backups.</p></div></section>
           </>}
         </div>
       </section>
