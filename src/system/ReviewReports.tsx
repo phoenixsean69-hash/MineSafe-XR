@@ -11,7 +11,7 @@ import { ACTION_NAMES, OBSERVATION_NAMES } from './types'
 import { drillScore, duration } from './model'
 import { download, downloadBackup, downloadSession, sessionsCsv } from './io'
 import { mergeData, parseBackup } from './validation'
-import { Badge, Button, dateLabel, Empty, Errors, Field, Modal, Panel } from './ui'
+import { Badge, Button, dateLabel, Empty, Errors, Field, Modal } from './ui'
 
 export function Debrief({ session, data, onNotes, onRepeat, onFollowUp, sectionId, onSectionChange }: { session: TrainingSession | null; data: TrainingData; sectionId:string; onSectionChange:(id:string)=>void;
   onNotes: (notes: string) => void; onRepeat: () => void; onFollowUp: () => void }) {
@@ -129,42 +129,63 @@ export function Debrief({ session, data, onNotes, onRepeat, onFollowUp, sectionI
 export function Reports({ data, onOpenSession }: { data: TrainingData; onOpenSession: (session: TrainingSession) => void }) {
   const [person, setPerson] = useState('all'), [scenario, setScenario] = useState('all'), [status, setStatus] = useState('complete')
   const [from, setFrom] = useState(''), [to, setTo] = useState('')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   const people = new Map(data.sessions.flatMap(s => s.participants).map(p => [p.id, p.name]))
   const scenarios = new Map(data.sessions.map(s => [s.scenario.id, s.scenario.title]))
-  const records = [...data.sessions].filter(s => s.events.length && (status === 'all' || s.status === status)
+  const badDates = Boolean(from && to && from > to)
+  const records = badDates ? [] : [...data.sessions].filter(s => s.events.length && (status === 'all' || s.status === status)
     && (person === 'all' || s.participants.some(p => p.id === person))
     && (scenario === 'all' || s.scenario.id === scenario)
     && (!from || s.createdAt >= new Date(from + 'T00:00:00').getTime())
     && (!to || s.createdAt <= new Date(to + 'T23:59:59.999').getTime())).sort((a, b) => b.createdAt - a.createdAt)
   const scores = records.filter(s => s.status === 'complete').map(drillScore).filter((n): n is number => n !== null)
   const average = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null
-  const outcomes = ['Refuge reached', 'Ended early', 'Time limit reached', 'Earlier drill'].map(label => ({ label, count: records.filter(s => s.outcome === label).length }))
-  const badDates = Boolean(from && to && from > to)
-  return <div className="sys-records-page sys-reports-page">
-    <header className="sys-page-heading"><div><span className="section-kicker">{data.preferences.organisation || 'TRAINING RECORDS'}</span><h1>Reports</h1><p>Results are calculated from saved drills and the filters below.</p></div>
-      <div className="sys-actions"><Button icon="download" disabled={badDates || !records.length} onClick={() => download('MineSafe-training-report.csv', sessionsCsv(records), 'text/csv;charset=utf-8')}>Export CSV</Button>
-        <Button tone="primary" icon="print" disabled={badDates || !records.length} onClick={() => window.print()}>Print report</Button></div></header>
-    <div className="sys-filter-bar sys-report-filters"><select aria-label="Report trainee filter" value={person} onChange={e => setPerson(e.target.value)}><option value="all">All participants</option>{[...people].map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
+  const selected = records.find(s => s.id === selectedId)
+  const score = (s: TrainingSession) => s.status === 'complete' ? drillScore(s) : null
+  const result = (s: TrainingSession) => s.status === 'complete' ? s.outcome : s.earlierRecord !== null ? 'Earlier record' : s.status === 'running' ? 'Running' : s.status === 'ready' ? 'Ready' : 'Paused'
+  const totals = [
+    ['Recorded drills', records.length], ['Refuge reached', records.filter(s => s.outcome === 'Refuge reached').length],
+    ['Average drill score', average === null ? '—' : average + '%'], ['Distinct participants', new Set(records.flatMap(s => s.participants.map(p => p.id))).size],
+  ] as const
+  const outcomes = ['Refuge reached', 'Ended early', 'Time limit reached', 'Earlier drill'].map(label => [label, records.filter(s => s.outcome === label).length] as const)
+  const review = [
+    ['Withdrawn-route attempts', records.reduce((total, s) => total + s.mistakes, 0)],
+    ['Ended without refuge completion', records.filter(s => s.status === 'complete' && s.outcome !== 'Refuge reached' && s.outcome !== 'Earlier drill').length],
+    ['Records with debrief notes', records.filter(s => s.notes.trim()).length],
+    ['Total active time', duration(records.reduce((total, s) => total + s.elapsedMs, 0))],
+  ] as const
+  const facts = (rows: readonly (readonly [string, string | number])[]) => <dl className="mxr-report-facts">{rows.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+  return <div className="sys-records-page sys-reports-page mxr-reports-workbench">
+    <header className="mxr-report-heading"><div><h1>Reports</h1><span>{data.preferences.organisation || 'Training records'}</span></div>
+      <div className="sys-actions"><Button icon="download" disabled={badDates || !records.length} onClick={() => download('MineSafe-training-report.csv', sessionsCsv(records), 'text/csv;charset=utf-8')}>Export CSV</Button><Button icon="print" disabled={badDates || !records.length} onClick={() => window.print()}>Print report</Button></div></header>
+    <div className="sys-filter-bar sys-report-filters mxr-report-filters"><select aria-label="Report trainee filter" value={person} onChange={e => setPerson(e.target.value)}><option value="all">All participants</option>{[...people].map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
       <select aria-label="Report scenario filter" value={scenario} onChange={e => setScenario(e.target.value)}><option value="all">All scenarios</option>{[...scenarios].map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select>
       <select aria-label="Report status filter" value={status} onChange={e => setStatus(e.target.value)}><option value="complete">Ended drills</option><option value="all">All recorded drills</option></select>
       <Field label="From"><input type="date" value={from} onChange={e => setFrom(e.target.value)} /></Field><Field label="To"><input type="date" value={to} onChange={e => setTo(e.target.value)} /></Field>
-      <Button onClick={() => { setPerson('all'); setScenario('all'); setStatus('complete'); setFrom(''); setTo('') }}>Clear filters</Button></div>
+      <Button onClick={() => { setPerson('all'); setScenario('all'); setStatus('complete'); setFrom(''); setTo(''); setSelectedId(null) }}>Clear filters</Button></div>
     {badDates && <Errors messages={['The end date must be on or after the start date.']} />}
-    <div className="sys-report-content">
-      <div className="sys-metrics">
-        <div><span>Recorded drills</span><strong>{records.length}</strong></div><div><span>Refuge reached</span><strong>{records.filter(s => s.outcome === 'Refuge reached').length}</strong></div>
-        <div><span>Average drill score</span><strong>{average === null ? '—' : average + '%'}</strong></div><div><span>Participants trained</span><strong>{new Set(records.flatMap(s => s.participants.map(p => p.id))).size}</strong></div>
-      </div>
-      <div className="sys-report-panels"><Panel title="Drill outcomes"><div className="sys-outcome-bars">{outcomes.map(outcome => <div key={outcome.label}><span>{outcome.label}</span><div><i style={{ width: outcome.count / Math.max(1, records.length) * 100 + '%' }} /></div><strong>{outcome.count}</strong></div>)}</div></Panel>
-        <Panel title="Review points"><dl className="sys-key-values"><div><dt>Withdrawn-route attempts</dt><dd>{records.reduce((total, s) => total + s.mistakes, 0)}</dd></div>
-          <div><dt>Ended drills without refuge completion</dt><dd>{records.filter(s => s.status === 'complete' && s.outcome !== 'Refuge reached' && s.outcome !== 'Earlier drill').length}</dd></div>
-          <div><dt>Records with debrief notes</dt><dd>{records.filter(s => s.notes.trim()).length}</dd></div>
-          <div><dt>Total active training time</dt><dd>{duration(records.reduce((total, s) => total + s.elapsedMs, 0))}</dd></div></dl></Panel></div>
-      {records.length ? <table className="sys-table"><thead><tr><th>Date</th><th>Scenario / area</th><th>Participants</th><th>Outcome</th><th>Score</th><th>Time</th><th>Review</th></tr></thead><tbody>{records.map(s => <tr key={s.id}>
-        <td>{dateLabel(s.createdAt)}</td><td>{s.scenario.title}<small>{s.scenario.area} · v{s.scenario.version}</small></td><td>{s.participants.map(p => p.name).join(', ')}</td>
-        <td>{s.status === 'complete' ? s.outcome : 'Paused drill'}</td><td>{s.status === 'complete' && drillScore(s) !== null ? drillScore(s) + '%' : '—'}</td><td>{duration(s.elapsedMs)}</td>
-        <td><Button tone="tool" icon="arrow" title="Open drill review" onClick={() => onOpenSession(s)} /></td></tr>)}</tbody></table>
-        : <Empty icon="bar_chart" title="No drills in this report">Complete a drill or adjust the date and participant filters. Report values come from your saved records.</Empty>}
+    <div className="mxr-report-print-meta">{data.preferences.organisation || 'Training records'} · {status === 'complete' ? 'Ended drills' : 'All recorded drills'} · {person === 'all' ? 'All participants' : people.get(person)} · {scenario === 'all' ? 'All scenarios' : scenarios.get(scenario)} · {from || 'Any start date'} to {to || 'Any end date'}</div>
+    <div className="mxr-report-layout">
+      <section className="mxr-report-register" aria-label="Drill records"><header className="mxr-report-pane-heading"><strong>Drill register</strong><span>{records.length} {records.length === 1 ? 'record' : 'records'}</span></header>
+        <div className="mxr-report-table-scroll"><table className="sys-table mxr-report-table"><thead><tr><th scope="col">Date</th><th scope="col">Scenario / area</th><th scope="col">Participants</th><th scope="col">Outcome</th><th scope="col">Score</th><th scope="col">Time</th></tr></thead><tbody>{records.map(s => <tr key={s.id} className={selected?.id === s.id ? 'selected' : ''} onClick={() => setSelectedId(s.id)}>
+          <td>{dateLabel(s.createdAt)}</td><td><button type="button" className="mxr-report-record" aria-pressed={selected?.id === s.id} onClick={() => setSelectedId(s.id)}>{s.scenario.title}</button><small>{s.scenario.area} · v{s.scenario.version}</small></td><td>{s.participants.map(p => p.name).join(', ')}</td><td>{result(s)}</td><td>{score(s) === null ? '—' : score(s) + '%'}</td><td>{duration(s.elapsedMs)}</td></tr>)}</tbody></table>
+          {!records.length && <p className="mxr-report-empty">{badDates ? 'Correct the date range to view records.' : 'No drills match the current filters.'}</p>}
+        </div>
+        <footer className="mxr-report-pane-foot">{selected ? 'Selected: ' + selected.scenario.code : 'Select a record to inspect its evidence.'}</footer>
+      </section>
+      <aside className="mxr-report-inspector" aria-label="Report inspector"><header className="mxr-report-pane-heading"><strong>{selected ? 'Drill record' : 'Report summary'}</strong>{selected && <Button onClick={() => setSelectedId(null)}>Summary</Button>}</header>
+        <div className="mxr-report-inspector-scroll">
+          {selected && <div className="mxr-report-detail"><h2>{selected.scenario.title}</h2><p>{selected.scenario.code} · {result(selected)}</p><Button tone="primary" onClick={() => onOpenSession(selected)}>Open Debrief</Button>
+            <section className="mxr-report-section"><h3>Exercise details</h3>{facts([['Area',selected.scenario.area],['Instructor',selected.instructor || 'Not assigned'],['Participants',selected.participants.map(p=>p.name).join(', ') || '—'],['Outcome',result(selected)],['Score',score(selected)===null?'—':score(selected)+'%'],['Active time',duration(selected.elapsedMs)],['Withdrawn-route attempts',selected.mistakes]])}</section>
+            <section className="mxr-report-section"><h3>Debrief notes</h3><p className="mxr-report-notes">{selected.notes.trim() || 'No notes recorded.'}</p></section>
+          </div>}
+          <div className={'mxr-report-summary' + (selected ? ' mxr-report-summary-print-only' : '')}>
+            <section className="mxr-report-section"><h3>Filtered totals</h3>{facts(totals)}</section>
+            <section className="mxr-report-section"><h3>Drill outcomes</h3>{facts(outcomes)}</section>
+            <section className="mxr-report-section"><h3>Review points</h3>{facts(review)}</section>
+          </div>
+        </div>
+      </aside>
     </div>
   </div>
 }
