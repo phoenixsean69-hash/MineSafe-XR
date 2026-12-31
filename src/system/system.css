@@ -1627,3 +1627,40 @@
 .mxr-trainee-history button strong,.mxr-trainee-history button small { display:block; overflow-wrap:anywhere; }.mxr-trainee-history button small { font-size:11px; margin-top:3px; color:#a9b8c3; }.mxr-trainee-history button .app-icon { width:16px; height:16px; }
 .mxr-roster-empty { padding:16px 12px; color:#aebdc8; font-size:12px; }.mxr-roster-empty strong { color:#d6e0e8; font-weight:600; }.system-app .mxr-roster-empty p { margin:4px 0 10px; }
 @media(max-width:850px) { .mxr-trainees-body { display:flex; flex-direction:column; overflow:auto; }.mxr-roster { min-height:200px; flex:1 0 240px; }.mxr-trainee-inspector { border-left:0; border-top:1px solid #485159; flex:1 0 280px; }.mxr-trainee-inspector-scroll { overflow:visible; }.mxr-trainee-inspector { overflow:visible; } }
+/* M16B-UI2 - Settings workstation (scoped to Settings only). */
+.mxr-settings-workspace{background:#23282c;color:#d6e0e8;}
+.mxr-settings-title{display:flex;align-items:baseline;gap:12px;min-height:42px;padding:9px 16px;background:#293138;border-bottom:1px solid #485159;box-sizing:border-box;}
+.system-app .mxr-settings-title h1{font-size:16px;line-height:1.35;font-weight:600;margin:0;color:#f1f6fa;}
+.mxr-settings-title>span{font-size:12px;color:#a9b8c3;}
+.mxr-settings-layout{flex:1;min-height:0;display:grid;grid-template-columns:218px minmax(0,1fr);overflow:hidden;}
+.mxr-settings-nav{min-height:0;overflow:auto;background:#293138;border-right:1px solid #485159;padding:8px 0;}
+.mxr-settings-nav-heading{font-size:11px;font-weight:600;color:#a9b8c3;padding:10px 14px 6px;}
+.system-app .mxr-settings-nav button{display:block;width:100%;border:0;border-radius:0;background:transparent;color:#c2cdd6;padding:9px 14px;text-align:left;font:inherit;font-size:13px;line-height:1.4;cursor:pointer;box-shadow:none;}
+.system-app .mxr-settings-nav button:hover{background:#35414b;color:#f1f6fa;}
+.system-app .mxr-settings-nav button.selected{background:#46647b;color:#f1f6fa;}
+.system-app .mxr-settings-nav button:focus-visible{outline:2px solid #8db9dc;outline-offset:-2px;}
+.mxr-settings-main{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+.mxr-settings-section-title{flex:none;background:#2b3238;border-bottom:1px solid #485159;padding:9px 16px;}
+.system-app .mxr-settings-section-title h2{margin:0;font-size:14px;font-weight:600;line-height:1.4;color:#f1f6fa;}
+.mxr-settings-scroll{overflow:auto;min-height:0;flex:1;padding:16px;}
+.mxr-settings-workspace :is(.mxr-settings-group,.mxr-settings-shortcuts .sys-panel){width:100%;max-width:880px;margin:0 0 14px;background:#293138;border:1px solid #485159;border-radius:0;box-shadow:none;overflow:visible;box-sizing:border-box;}
+.mxr-settings-workspace :is(.mxr-settings-group,.mxr-settings-shortcuts .sys-panel)>.editor-header{padding:8px 12px;background:#2b3238;border-bottom:1px solid #485159;color:#e2eaf0;font-size:13px;min-height:32px;box-sizing:border-box;}
+.mxr-settings-workspace :is(.mxr-settings-group,.mxr-settings-shortcuts .sys-panel)>.sys-panel-body{padding:12px 14px;}
+.mxr-settings-workspace .sys-field{max-width:480px;margin:0 0 12px;gap:5px;}
+.mxr-settings-workspace .sys-field:last-child{margin-bottom:0;}
+.system-app .mxr-settings-workspace :is(input:not([type=checkbox]):not([type=file]),select){height:32px;border:1px solid #485159;border-radius:0;background:#23282c;color:#e0e8ed;box-shadow:none;}
+.mxr-settings-workspace .sys-field :is(input,select){width:100%;box-sizing:border-box;}
+.mxr-settings-option{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #485159;cursor:pointer;}
+.mxr-settings-option:first-child{padding-top:0;}.mxr-settings-option:last-child{padding-bottom:0;border-bottom:0;}
+.mxr-settings-option>span{display:flex;min-width:0;flex-direction:column;gap:3px;}
+.mxr-settings-option strong{font-size:13px;font-weight:500;color:#e0e8ed;}.mxr-settings-option small{font-size:12px;color:#a9b8c3;line-height:1.5;}
+.system-app .mxr-settings-option input[type=checkbox]{accent-color:#7295ad;}
+.mxr-settings-workspace p{max-width:75ch;margin:0 0 12px;}.mxr-settings-workspace p:last-child{margin-bottom:0;}
+.mxr-settings-facts{margin:0 0 14px;max-width:660px;}.mxr-settings-facts>div{display:grid;grid-template-columns:minmax(140px,1fr) minmax(100px,1fr);gap:12px;padding:7px 0;border-bottom:1px solid #485159;font-size:12px;}.mxr-settings-facts dt{color:#a9b8c3;}.mxr-settings-facts dd{margin:0;color:#e0e8ed;overflow-wrap:anywhere;}
+.mxr-settings-workspace .sys-file-button,.app-shell.system-app .mxr-settings-workspace button.sys-button{min-height:30px;padding:5px 10px;border:1px solid #485159;border-radius:0;box-shadow:none;background:#35414b;color:#dce6ed;}
+.app-shell.system-app .mxr-settings-workspace button.sys-primary{background:#46647b;border-color:#567184;}.app-shell.system-app .mxr-settings-workspace button.sys-button:hover:not(:disabled){background:#495a67;}.app-shell.system-app .mxr-settings-workspace button.sys-button:focus-visible{outline:2px solid #8db9dc;outline-offset:-2px;}
+.mxr-settings-workspace .sys-file-button:focus-within{outline:2px solid #8db9dc;outline-offset:-2px;}
+.mxr-settings-workspace .sys-button+p{margin-top:10px;}
+.mxr-settings-shortcuts table{min-width:430px;}.mxr-settings-shortcuts th{background:#2b3238;color:#c2cdd6;padding:6px 4px;}.mxr-settings-shortcuts td{color:#d6e0e8;}
+.mxr-settings-footer{display:flex;align-items:center;justify-content:space-between;flex:none;gap:10px;padding:8px 16px;background:#293138;border-top:1px solid #485159;min-height:44px;box-sizing:border-box;}.mxr-settings-footer>span{font-size:12px;color:#a9b8c3;}
+@media(max-width:760px){.mxr-settings-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);}.mxr-settings-nav{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #485159;padding:0;}.mxr-settings-nav-heading{display:none;}.system-app .mxr-settings-nav button{width:auto;flex:none;white-space:nowrap;padding:9px 12px;}.mxr-settings-scroll{padding:10px;}.mxr-settings-footer{flex-wrap:wrap;padding:8px 10px;}.mxr-settings-title>span{display:none;}}

@@ -169,44 +169,116 @@ export function Reports({ data, onOpenSession }: { data: TrainingData; onOpenSes
   </div>
 }
 
+// M16B-UI2: Settings workstation. Preferences are staged until explicitly saved.
 export function Settings({ data, onPreferences, onImport, notify }: { data: TrainingData; onPreferences: (preferences: Preferences) => void;
   onImport: (incoming: TrainingData) => void; notify: (message: string) => void }) {
+  const sections = [
+    ['general','General'], ['viewport','Viewport'], ['shortcuts','Keyboard shortcuts'],
+    ['backup','Backups'], ['storage','Local storage'],
+  ] as const
+  type Section = typeof sections[number][0]
+  const [section, setSection] = useState<Section>('general')
   const [overrides, setOverrides] = useState<Partial<Preferences>>({})
   const preferences = { ...data.preferences, ...overrides }
+  const dirty = (Object.keys(preferences) as (keyof Preferences)[]).some(key => preferences[key] !== data.preferences[key])
   const setPreferences = (change: Partial<Preferences>) => setOverrides(previous => ({ ...previous, ...change }))
   const [incoming, setIncoming] = useState<TrainingData | null>(null)
   const [errors, setErrors] = useState<string[]>([])
-  const [storage, setStorage] = useState('')
-  useEffect(() => { void navigator.storage?.estimate?.().then(e => setStorage(((e.usage ?? 0) / 1024 / 1024).toFixed(2) + ' MB used by this origin')).catch(() => {}) }, [])
-  const merge = useMemo(() => incoming ? mergeData(data, incoming) : null, [incoming, data])
+  const [reading, setReading] = useState(false)
+  const [storage, setStorage] = useState<{usage?:number;quota?:number;persistent?:boolean}>({})
+  const [requesting, setRequesting] = useState(false)
+  const readGeneration = useRef(0)
+  const refreshStorage = async () => {
+    const [estimate, persistent] = await Promise.all([
+      navigator.storage?.estimate?.().catch(() => undefined),
+      navigator.storage?.persisted?.().catch(() => undefined),
+    ])
+    setStorage({usage:estimate?.usage,quota:estimate?.quota,persistent})
+  }
+  useEffect(() => { void refreshStorage(); return () => { readGeneration.current++ } }, [])
+  const merge = useMemo(() => {
+    if (!incoming) return null
+    try { return { result: mergeData(data, incoming), error: '' } }
+    catch (reason) { return { result: null, error: reason instanceof Error ? reason.message : 'Unable to merge these records.' } }
+  }, [incoming, data])
   const importFile = async (file: File | undefined) => {
     if (!file) return
-    try { if (file.size > 25 * 1024 * 1024) throw new Error('Use a backup smaller than 25 MB.'); setIncoming(parseBackup(await file.text())); setErrors([]) }
-    catch (reason) { setErrors([reason instanceof Error ? reason.message : 'The backup could not be read.']) }
+    const generation = ++readGeneration.current
+    setIncoming(null); setErrors([]); setReading(true)
+    try {
+      if (file.size > 25 * 1024 * 1024) throw new Error('Use a backup smaller than 25 MB.')
+      const parsed = parseBackup(await file.text())
+      if (generation === readGeneration.current) setIncoming(parsed)
+    } catch (reason) {
+      if (generation === readGeneration.current) setErrors([reason instanceof Error ? reason.message : 'The backup could not be read.'])
+    } finally { if (generation === readGeneration.current) setReading(false) }
   }
-  return <div className="sys-settings-page">
-    <header className="sys-page-heading"><div><span className="section-kicker">WORKSPACE</span><h1>Settings & backups</h1><p>Manage instructor defaults, display aids and your saved training records.</p></div></header>
-    <div className="sys-settings-grid"><Panel title="Instructor defaults">
-      <Field label="Default instructor"><input maxLength={160} value={preferences.instructor} onChange={e => setPreferences({ instructor: e.target.value })} /></Field>
-      <Field label="Organisation"><input maxLength={200} value={preferences.organisation} onChange={e => setPreferences({ organisation: e.target.value })} /></Field>
-      <label className="sys-check"><input type="checkbox" checked={preferences.autoEvents} onChange={e => setPreferences({ autoEvents: e.target.checked })} />Use timed scenario events for new drills</label>
-      <h3>Display aids</h3>{([['showRoutes', 'Route guidance'], ['showLabels', 'Scene labels'], ['showGrid', 'Viewport grid'], ['showWarnings', 'Hazard banner']] as const).map(([key, label]) =>
-        <label className="sys-check" key={key}><input type="checkbox" checked={preferences[key]} onChange={e => setPreferences({ [key]: e.target.checked })} />{label}</label>)}
-      <Field label="Scene display"><select value={preferences.viewStyle} onChange={e => setPreferences({ viewStyle: e.target.value as Preferences['viewStyle'] })}><option value="solid">Solid</option><option value="wireframe">Wireframe</option><option value="rendered">Rendered</option></select></Field>
-      <Button tone="primary" icon="save" onClick={() => { onPreferences(preferences); setOverrides({}); notify('Workspace preferences saved') }}>Save preferences</Button>
-    </Panel><Panel title="Workspace backup">
-      <p>Your records are saved in this browser on this computer. A backup includes incidents, scenarios, trainees, drill history and preferences. Custom shafts and tunnels are saved separately; export each section JSON from Scenario Setup for portable backups.</p>
-      <Button tone="primary" icon="download" onClick={() => downloadBackup(data)}>Download workspace backup</Button>
-      <h3>Import a backup</h3><p className="sys-muted">Import merges new records. Existing IDs and employee numbers are retained rather than overwritten.</p>
-      <label className="sys-file-button"><Icon name="upload" />Choose workspace backup<input type="file" accept=".json,application/json" aria-label="Import workspace backup" onChange={e => { void importFile(e.target.files?.[0]); e.target.value = '' }} /></label>
-      <Errors messages={errors} />
-      <h3>Local storage</h3><p className="sys-muted">{storage || 'Browser-managed local database'}<br />Use the same browser and localhost address to reopen this workspace.</p>
-      <Button icon="save" onClick={() => { void (navigator.storage?.persist?.() ?? Promise.resolve(false)).then(granted => notify(granted ? 'Persistent storage granted by the browser' : 'Persistent storage was not granted. Keep regular backup exports.')) }}>Request persistent storage</Button>
-    </Panel><ShortcutSettings /></div>
-    {incoming && merge && <Modal title="Import workspace records" onClose={() => setIncoming(null)}>
-      <p><strong>{merge.added}</strong> new records will be added. <strong>{merge.skipped}</strong> existing or conflicting records will be kept as they are.</p>
+  const requestStorage = async () => {
+    setRequesting(true)
+    try {
+      const granted = await (navigator.storage?.persist?.() ?? Promise.resolve(false))
+      notify(granted ? 'Persistent storage granted by the browser' : 'Persistent storage was not granted. Keep regular backup exports.')
+      await refreshStorage()
+    } catch { notify('Unable to request persistent storage. Keep regular backup exports.') }
+    finally { setRequesting(false) }
+  }
+  const save = () => { onPreferences(preferences); setOverrides({}); notify('Workspace preferences saved') }
+  const formatMB = (bytes?:number) => bytes === undefined ? 'Not reported' : (bytes / 1024 / 1024).toFixed(2) + ' MB'
+  const toggleRows = [['showRoutes','Route guidance','Show route connections in the drill viewport.'], ['showLabels','Scene labels','Show names of objects and waypoints.'], ['showGrid','Viewport grid','Show the reference grid.'], ['showWarnings','Hazard banner','Display the active hazard warning.']] as const
+  return <div className="sys-settings-page mxr-settings-workspace">
+    <header className="mxr-settings-title"><h1>Settings</h1><span>Workspace preferences</span></header>
+    <div className="mxr-settings-layout">
+      <nav className="mxr-settings-nav" aria-label="Settings categories">
+        <div className="mxr-settings-nav-heading">Preferences</div>
+        {sections.slice(0,3).map(([id,label])=><button type="button" key={id} aria-current={section===id?'page':undefined} className={section===id?'selected':''} onClick={()=>setSection(id)}>{label}</button>)}
+        <div className="mxr-settings-nav-heading">Data management</div>
+        {sections.slice(3).map(([id,label])=><button type="button" key={id} aria-current={section===id?'page':undefined} className={section===id?'selected':''} onClick={()=>setSection(id)}>{label}</button>)}
+      </nav>
+      <section className="mxr-settings-main" aria-label={sections.find(([id])=>id===section)?.[1]}>
+        <header className="mxr-settings-section-title"><h2>{sections.find(([id])=>id===section)?.[1]}</h2></header>
+        <div className="mxr-settings-scroll">
+          {section==='general'&&<>
+            <Panel title="Instructor defaults" className="mxr-settings-group">
+              <Field label="Default instructor"><input maxLength={160} value={preferences.instructor} onChange={e=>setPreferences({instructor:e.target.value})}/></Field>
+              <Field label="Organisation"><input maxLength={200} value={preferences.organisation} onChange={e=>setPreferences({organisation:e.target.value})}/></Field>
+            </Panel>
+            <Panel title="Exercise defaults" className="mxr-settings-group">
+              <label className="mxr-settings-option"><span><strong>Timed scenario events</strong><small>Use the saved event schedule when preparing new drills.</small></span><input type="checkbox" checked={preferences.autoEvents} onChange={e=>setPreferences({autoEvents:e.target.checked})}/></label>
+            </Panel>
+          </>}
+          {section==='viewport'&&<>
+            <Panel title="Rendering" className="mxr-settings-group"><Field label="Scene display"><select value={preferences.viewStyle} onChange={e=>setPreferences({viewStyle:e.target.value as Preferences['viewStyle']})}><option value="solid">Solid</option><option value="wireframe">Wireframe</option><option value="rendered">Rendered</option></select></Field></Panel>
+            <Panel title="Display aids" className="mxr-settings-group">{toggleRows.map(([key,label,description])=><label className="mxr-settings-option" key={key}><span><strong>{label}</strong><small>{description}</small></span><input type="checkbox" checked={preferences[key]} onChange={e=>setPreferences({[key]:e.target.checked})}/></label>)}</Panel>
+          </>}
+          {section==='shortcuts'&&<div className="mxr-settings-shortcuts"><ShortcutSettings/></div>}
+          {section==='backup'&&<>
+            <Panel title="Workspace backup" className="mxr-settings-group">
+              <p>Export incidents, scenarios, trainees, drill history and saved preferences. Recorded custom-drill snapshots are included; the separate editable section library is not. Export section JSON from Scenario Setup as well.</p>
+              <dl className="mxr-settings-facts"><div><dt>Scenarios</dt><dd>{data.scenarios.length}</dd></div><div><dt>Incidents</dt><dd>{data.incidents.length}</dd></div><div><dt>Trainees</dt><dd>{data.trainees.length}</dd></div><div><dt>Drill records</dt><dd>{data.sessions.length}</dd></div></dl>
+              <Button tone="primary" onClick={()=>downloadBackup(data)}>Download workspace backup</Button>
+              {dirty&&<p className="sys-muted">Unsaved preference edits are not included in the export.</p>}
+            </Panel>
+            <Panel title="Import records" className="mxr-settings-group">
+              <p>Merge records from a workspace backup. Existing IDs and employee numbers are retained rather than overwritten.</p>
+              <label className="sys-file-button"><Icon name="upload"/>{reading?'Reading backup...':'Choose workspace backup'}<input type="file" accept=".json,application/json" aria-label="Import workspace backup" disabled={reading} onChange={e=>{void importFile(e.target.files?.[0]);e.target.value=''}}/></label>
+              <Errors messages={errors}/>
+            </Panel>
+          </>}
+          {section==='storage'&&<>
+            <Panel title="Local workspace" className="mxr-settings-group">
+              <p>Training records are stored in this browser. Use the same browser and address to reopen this workspace.</p>
+              <dl className="mxr-settings-facts"><div><dt>Storage location</dt><dd>Browser-managed</dd></div><div><dt>Origin usage</dt><dd>{formatMB(storage.usage)}</dd></div><div><dt>Estimated origin quota</dt><dd>{formatMB(storage.quota)}</dd></div><div><dt>Persistent storage</dt><dd>{storage.persistent===undefined?'Not reported':storage.persistent?'Granted':'Not granted'}</dd></div></dl>
+              <Button onClick={()=>void refreshStorage()}>Refresh storage information</Button>
+            </Panel>
+            <Panel title="Storage protection" className="mxr-settings-group"><p>Request persistent storage to reduce the chance of browser-managed eviction. This does not protect against manual deletion, device failure or browser data clearing.</p><Button tone="primary" disabled={requesting} onClick={()=>void requestStorage()}>{requesting?'Requesting...':'Request persistent storage'}</Button><p className="sys-muted">Keep regular workspace and section JSON backups.</p></Panel>
+          </>}
+        </div>
+      </section>
+    </div>
+    <footer className="mxr-settings-footer"><span role="status">{dirty?'Unsaved preference changes':'Preferences up to date'}</span><div className="sys-actions"><Button disabled={!dirty} onClick={()=>setOverrides({})}>Discard changes</Button><Button tone="primary" disabled={!dirty} onClick={save}>Save preferences</Button></div></footer>
+    {incoming && merge && <Modal title="Import workspace records" onClose={()=>setIncoming(null)} footer={<><Button onClick={()=>setIncoming(null)}>Cancel</Button><Button tone="primary" disabled={!merge.result} onClick={()=>{try{onImport(incoming);setIncoming(null)}catch(reason){setErrors([reason instanceof Error?reason.message:'Unable to import backup.']);setIncoming(null)}}}>Merge records</Button></>}>
+      {merge.result?<p><strong>{merge.result.added}</strong> new records will be added. <strong>{merge.result.skipped}</strong> existing or conflicting records will be retained.</p>:<Errors messages={[merge.error]}/>}
       <dl className="sys-key-values"><div><dt>Scenarios in backup</dt><dd>{incoming.scenarios.length}</dd></div><div><dt>Incidents</dt><dd>{incoming.incidents.length}</dd></div><div><dt>Trainees</dt><dd>{incoming.trainees.length}</dd></div><div><dt>Drills</dt><dd>{incoming.sessions.length}</dd></div></dl>
-      <footer className="sys-dialog-actions"><Button onClick={() => setIncoming(null)}>Cancel</Button><Button tone="primary" icon="upload" onClick={() => { onImport(incoming); setIncoming(null) }}>Merge records</Button></footer>
     </Modal>}
   </div>
 }
