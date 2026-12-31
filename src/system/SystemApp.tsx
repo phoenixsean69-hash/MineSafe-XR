@@ -1,5 +1,8 @@
 import { canInspectSections } from './sectionAccess'
 import { baselineMine } from '../mine/baseline'
+import type { MineProject } from '../mine/project'
+import { sectionTrainingErrors } from '../mine/sectionTraining'
+import { prepareSectionTraining } from './customTraining'
 import { resolveReplayLayout } from './replayLayout'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
@@ -116,7 +119,7 @@ export default function SystemApp() {
   const saveScenario = (scenario: Scenario) => update(current => ({ ...current, scenarios: current.scenarios.some(s => s.id === scenario.id)
     ? current.scenarios.map(s => s.id === scenario.id ? scenario : s) : [...current.scenarios, scenario] }))
   const editScenario = (scenario: Scenario) => guard(() => { setScenarioId(scenario.id); commitNavigation('Scenario Setup') })
-  const prepareDialog = (scenario: Scenario) => guard(() => { if(inspectionContext){notify('Return to the training section to prepare an assessed drill.');return} if (active?.status === 'running') changeActive(s => pauseTraining(s)); setRunScenario(scenario) })
+  const prepareDialog = (scenario: Scenario) => guard(() => { if(active?.customSection && scenario.id===active.scenario.id){notify('Prepare another custom drill from the saved section in Scenario Setup.');return} if(inspectionContext){notify('Return to the training section to prepare an assessed drill.');return} if (active?.status === 'running') changeActive(s => pauseTraining(s)); setRunScenario(scenario) })
   const prepare = (scenario: Scenario, participants: Participant[], instructor: string, automatic: boolean, start: boolean) => {
     setDebriefSectionId('')
     let session = newTraining(scenario, participants, instructor, automatic)
@@ -133,6 +136,20 @@ export default function SystemApp() {
     setScenarioId(scenario.id); setRunScenario(null); setNow(Date.now()); setPage('Drill')
     notify(start ? 'Drill started' : 'Drill ready')
   }
+  const prepareCustom = (project:MineProject) => {
+    if(!data || store.error){notify('Resolve the workspace storage error before starting.');return}
+    if(editorDirty){notify('Save or discard the unsaved scenario changes first.');return}
+    try {
+      const session=prepareSectionTraining(project,data.trainees)
+      update(current=>{
+        const paused=pausedData(current)
+        return {...paused,sessions:[...paused.sessions.filter(s=>s.status!=='ready'||s.events.length),session],activeSessionId:session.id,
+          preferences:{...current.preferences,instructor:session.instructor,autoEvents:session.autoEvents}}
+      })
+      setSectionId('');setDebriefSectionId('');setRunScenario(null);setScenarioId(session.scenario.id);setNow(Date.now());setPage('Drill')
+      notify('Configured section drill started')
+    }catch(e){notify(e instanceof Error?e.message:String(e))}
+  }
   const openSession = (session: TrainingSession) => {
     setDebriefSectionId('')
     update(current => {
@@ -145,12 +162,20 @@ export default function SystemApp() {
     if(sectionInspection){notify('Custom section inspection is not an active drill.');return}
     if (!active) { if (selected) prepareDialog(selected); return }
     if (active.status === 'complete' || active.earlierRecord !== null) { prepareDialog({ ...active.scenario, status: 'ready' }); return }
+    if(active.customSection && active.status!=='running'){
+      try {
+        const {mine}=resolveReplayLayout(active),config=mine.project.training!
+        const issues=sectionTrainingErrors(mine.project,config,active.participants.map(p=>p.id))
+        if(issues.length)throw Error(issues.join(' '))
+      }catch(e){notify(e instanceof Error?e.message:String(e));return}
+    }
     changeActive(s => startTraining(s)); setNow(Date.now()); setPage('Drill')
   }
   const newScenario = () => guard(() => {
     const scenario = makeScenario(); saveScenario(scenario); setScenarioId(scenario.id); commitNavigation('Scenario Setup')
   })
   const duplicateScenario = () => guard(() => {
+    if(active?.customSection){notify('Duplicate the saved section in Scenario Setup instead.');return}
     const source = active?.scenario ?? selected
     if (!source) return
     const scenario = { ...copy(source), id: uid('scenario'), code: makeScenario(source.hazard).code, title: source.title.slice(0, 173) + ' - copy',
@@ -271,9 +296,10 @@ export default function SystemApp() {
           return { ...s, autoEvents: automatic, events: [...s.events, { id: uid('event'), atMs: activeTime(s), phase: s.phase,
             kind: 'control', title: automatic ? 'Timed events enabled' : 'Manual events enabled', detail: 'Event control mode changed by the instructor.', actor: s.instructor, success: null }] }
         })} onNewDrill={() => prepareDialog({ ...(active?.scenario ?? selected), status: 'ready' })} />}
-      {page === 'Scenario Setup' && <ScenarioSetup scenario={selected} data={data} onSave={saveScenario} onSelect={setScenarioId} onPrepare={prepare} onAddTrainee={addParticipant} notify={notify} onDirty={setEditorDirty} />}
+      {page === 'Scenario Setup' && <ScenarioSetup scenario={selected} data={data} onSave={saveScenario} onSelect={setScenarioId} onPrepare={prepare} onPrepareCustom={prepareCustom} onAddTrainee={addParticipant} notify={notify} onDirty={setEditorDirty} />}
       {page === 'Debrief' && <Debrief sectionId={debriefSectionId} onSectionChange={setDebriefSectionId} session={active} data={data} onNotes={notes => { changeActive(s => ({ ...s, notes })); notify('Debrief notes saved') }}
         onFollowUp={() => {
+          if(active?.customSection){notify('Edit the saved section configuration for a custom follow-up drill.');return}
           if (!active?.notes.trim()) return
           const scenario = { ...copy(active.scenario), id: uid('scenario'), code: makeScenario(active.scenario.hazard).code,
             title: active.scenario.title.slice(0, 168) + ' - follow-up', status: 'draft' as const, builtIn: false, version: 1,

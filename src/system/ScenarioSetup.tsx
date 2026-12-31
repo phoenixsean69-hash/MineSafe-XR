@@ -84,9 +84,9 @@ export function RunForm({ scenario, data, onPrepare, onAddTrainee, startImmediat
 
 type Props = {
   scenario: Scenario; data: TrainingData; onSave: (scenario: Scenario) => void; onSelect: (id: string) => void
-  onPrepare: RunProps['onPrepare']; onAddTrainee: () => void; notify: (text: string) => void; onDirty: (dirty: boolean) => void
+  onPrepare: RunProps['onPrepare']; onPrepareCustom: (project:MineProject)=>void; onAddTrainee: () => void; notify: (text: string) => void; onDirty: (dirty: boolean) => void
 }
-export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onAddTrainee, notify, onDirty }: Props) {
+export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onPrepareCustom, onAddTrainee, notify, onDirty }: Props) {
   const [draft, setDraft] = useState(() => copy(scenario))
   const [section, setSection] = useState('brief')
   const [construction,setConstruction]=useState<string|null>('geometry')
@@ -366,7 +366,7 @@ export function ScenarioSetup({ scenario, data, onSave, onSelect, onPrepare, onA
     <aside className="sys-editor-properties" id="setup-properties" hidden={!dock.rightOpen} style={{ '--setup-tree-height': treeHeight + 'px' } as CSSProperties}>
       <header className="editor-header"><span>{planProject&&construction!==null?(constructionRows.find(row=>row[0]===construction)?.[1]??'Section properties'):sectionTitle}</span><span className="setup-properties-caption">Properties</span></header>
       <div className="sys-editor-form">
-        {planProject&&<div hidden={construction!==null}><SectionTrainingPanel key={planProject.id} project={planProject} section={section} data={data} disabled={gizmoBusy} onApply={value=>{const ok=editMine(p=>{p.training=value});if(ok)notify('Configuration saved');return ok}}/></div>}
+        {planProject&&<div hidden={construction!==null}><SectionTrainingPanel key={planProject.id} project={planProject} section={section} data={data} disabled={gizmoBusy||dirty} onStart={()=>onPrepareCustom(planProject)} onApply={value=>{const ok=editMine(p=>{p.training=value});if(ok)notify('Configuration saved');return ok}}/></div>}
         {planProject ? <div hidden={construction===null}>
           <RecordSection title="Section project"><div className="mine-plan-properties"><label>Project name<input key={planProject.id+":"+planProject.name} defaultValue={planProject.name} maxLength={180} onBlur={e=>{const value=e.currentTarget.value.trim();if(value && value!==planProject.name)editMine(p=>{p.name=value});else e.currentTarget.value=planProject.name}} /></label><p className="sys-muted">Version {planProject.version} · {planProject.units==='m'?'Metres':'Scene units'} · Single level</p></div></RecordSection>
           <RecordSection title="Add object"><div className="mine-plan-properties setup-object-authoring">

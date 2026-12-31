@@ -35,6 +35,14 @@ export function reachableTrainingNodes(graph:TrainingGraph,start:string,closed:r
   return seen
 }
 
+// M16B: bind runtime operations to the recorded graph, never to a mutable library selection.
+export function graphForSession(session: Pick<TrainingSession,'customSection'|'layoutSnapshot'>): TrainingGraph {
+  if(session.customSection!==true)return BASELINE_GRAPH
+  const project=session.layoutSnapshot
+  if(!project || project.schemaVersion!==1 || !project.training)throw Error('Custom drill is missing its recorded section configuration.')
+  return graphFromProject(project)
+}
+
 export function uid(prefix: string): string {
   return prefix + '-' + (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2))
 }
@@ -114,7 +122,7 @@ function log(s: TrainingSession, kind: TrainingEvent['kind'], title: string, det
     kind, title, detail, actor: kind === 'decision' || kind === 'movement' ? 'Trainee input' : 'Instructor / scenario',
     success: null, ...extra }] }
 }
-export function startTraining(s: TrainingSession, now = Date.now(), graph: TrainingGraph = BASELINE_GRAPH): TrainingSession {
+export function startTraining(s: TrainingSession, now = Date.now(), graph: TrainingGraph = graphForSession(s)): TrainingSession {
   if (s.status === 'complete' || s.earlierRecord !== null) return s
   if (s.status === 'ready') {
     if (!s.participants.length || !s.instructor.trim() || s.scenario.status !== 'ready' || scenarioErrors(s.scenario, graph).length) return s
@@ -124,7 +132,7 @@ export function startTraining(s: TrainingSession, now = Date.now(), graph: Train
   if (s.status === 'paused') return log({ ...s, status: 'running', resumedAt: now }, 'control', 'Drill resumed', 'Active timing resumed.', now)
   return pauseTraining(s, now, graph)
 }
-export function pauseTraining(original: TrainingSession, now = Date.now(), graph: TrainingGraph = BASELINE_GRAPH): TrainingSession {
+export function pauseTraining(original: TrainingSession, now = Date.now(), graph: TrainingGraph = graphForSession(original)): TrainingSession {
   const s = tickTraining(original, now, graph)
   return s.status !== 'running' ? s : log({ ...s, elapsedMs: activeTime(s, now), resumedAt: null, status: 'paused' },
     'control', 'Drill paused', 'The active clock and trainee movement are paused.', now)
@@ -139,7 +147,7 @@ function completeIfReady(s: TrainingSession, now: number): TrainingSession {
   return s.node === s.scenario.refugeNode && s.scenario.requiredActions.every(action => s.decisions[action] !== null)
     ? finishTraining(s, 'Refuge reached', now) : s
 }
-export function nextPhase(s: TrainingSession, now = Date.now(), graph: TrainingGraph = BASELINE_GRAPH): TrainingSession {
+export function nextPhase(s: TrainingSession, now = Date.now(), graph: TrainingGraph = graphForSession(s)): TrainingSession {
   if (s.status !== 'running' || s.phase === 'reroute' || s.phase === 'complete') return s
   const phase: DrillPhase = s.phase === 'alarm' ? 'blocked' : 'reroute'
   let next = log({ ...s, phase }, 'phase', phase === 'blocked' ? (graph===BASELINE_GRAPH?'Route A withdrawn':'Primary route withdrawn') : 'Alternate route introduced',
@@ -150,7 +158,7 @@ export function nextPhase(s: TrainingSession, now = Date.now(), graph: TrainingG
   }
   return next
 }
-export function takeAction(original: TrainingSession, action: ActionKey, now = Date.now(), graph: TrainingGraph = BASELINE_GRAPH): TrainingSession {
+export function takeAction(original: TrainingSession, action: ActionKey, now = Date.now(), graph: TrainingGraph = graphForSession(original)): TrainingSession {
   const s = tickTraining(original, now, graph)
   if (s.status !== 'running' || action === 'refuge' || s.decisions[action] !== null) return s
   if (action === 'reject' && PHASES.indexOf(s.phase) < 2) return log(s, 'decision', 'Route rejection not recorded',
@@ -188,10 +196,10 @@ export function interpolate(movement: Movement, time: number, graph: TrainingGra
   const ratio = Math.max(0, Math.min(1, (time - movement.startMs) / (movement.endMs - movement.startMs)))
   return a.map((n, index) => n + (b[index] - n) * ratio) as Point
 }
-export function playerPosition(s: TrainingSession, now = Date.now(), graph: TrainingGraph = BASELINE_GRAPH): Point {
+export function playerPosition(s: TrainingSession, now = Date.now(), graph: TrainingGraph = graphForSession(s)): Point {
   return s.movement ? interpolate(s.movement, activeTime(s, now), graph) : nodePoint(s.node, graph)
 }
-export function moveTrainee(original: TrainingSession, to: string, now = Date.now(), graph: TrainingGraph = BASELINE_GRAPH): TrainingSession {
+export function moveTrainee(original: TrainingSession, to: string, now = Date.now(), graph: TrainingGraph = graphForSession(original)): TrainingSession {
   const s = tickTraining(original, now, graph)
   if (s.status !== 'running' || s.movement || !neighbours(s.node, graph).includes(to)) return s
   const edge = edgeBetween(s.node, to, graph)!
@@ -204,7 +212,7 @@ export function moveTrainee(original: TrainingSession, to: string, now = Date.no
   return log({ ...s, movement }, 'movement', 'Moving to ' + graph.nodes.find(node => node.id === to)!.name,
     'Travel started through the connected training layout.', now, { movement, node: s.node })
 }
-export function tickTraining(original: TrainingSession, now = Date.now(), graph: TrainingGraph = BASELINE_GRAPH): TrainingSession {
+export function tickTraining(original: TrainingSession, now = Date.now(), graph: TrainingGraph = graphForSession(original)): TrainingSession {
   if (original.status !== 'running') return original
   let s = original
   const time = activeTime(original, now)
@@ -240,7 +248,7 @@ export function drillScore(s: TrainingSession): number | null {
   const count = s.scenario.requiredActions.filter(action => s.decisions[action] !== null).length
   return Math.max(0, Math.round(count / Math.max(1, s.scenario.requiredActions.length) * 100 - s.mistakes * s.scenario.mistakePenalty))
 }
-export function replayState(s: TrainingSession, time: number, graph: TrainingGraph = BASELINE_GRAPH): { phase: DrillPhase; position: Point; node: string } {
+export function replayState(s: TrainingSession, time: number, graph: TrainingGraph = graphForSession(s)): { phase: DrillPhase; position: Point; node: string } {
   if (time < 0) return { phase: 'idle', position: nodePoint(s.scenario.startingNode, graph), node: s.scenario.startingNode }
   const at = Math.max(0, Math.min(time, s.elapsedMs))
   let phase: DrillPhase = 'idle', node = s.scenario.startingNode, movement: Movement | null = null

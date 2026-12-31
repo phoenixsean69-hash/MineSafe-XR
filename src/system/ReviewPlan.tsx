@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { Ruler, Grid2X2, Route, Tag, List, EyeOff, Scan, MoveHorizontal } from 'lucide-react'
 import { HEAT_MODES, HEAT_COLORS, heatCells, heatValue, heatColor, type HeatMode, type ReplayTrack } from './replayAnalysis'
 
-export type ReviewTrace = { position:Point; trail:Point[]; label?:string; routes: {id:string; blocked:boolean; alternate:boolean}[]; activeHazard?:string; track?:ReplayTrack; time?:number }
+export type ReviewTrace = { position:Point; trail:Point[]; label?:string; routes: {id:string; blocked:boolean; alternate:boolean}[]; activeHazard?:string; activeHazardId?:string; track?:ReplayTrack; time?:number }
 type Props={mine:CompiledMine; trace?:ReviewTrace; selected?:string|null; onSelect?:(id:string)=>void; source:string; toolbarHost?:HTMLElement|null}
 export function ReviewPlan({mine,trace,selected,onSelect,source,toolbarHost}:Props){
   const fit=useMemo(()=>reviewPlanBounds(mine),[mine])
@@ -43,7 +43,7 @@ export function ReviewPlan({mine,trace,selected,onSelect,source,toolbarHost}:Pro
   }
   for(const e of mine.project.equipment)addLabel('equipment:'+e.id,[e.position[0],e.position[2]],e.name,e.kind==='refuge','#b8c9c1')
   for(const n of mine.project.waypoints)addLabel('node:'+n.id,[n.position[0],n.position[2]],n.name)
-  for(const h of mine.project.hazards.filter(h=>!trace||h.kind===trace.activeHazard))addLabel('hazard:'+h.id,[h.position[0],h.position[2]],h.name,true,'#d9b37e')
+  for(const h of mine.project.hazards.filter(h=>!trace||(trace.activeHazardId?h.id===trace.activeHazardId:h.kind===trace.activeHazard)))addLabel('hazard:'+h.id,[h.position[0],h.position[2]],h.name,true,'#d9b37e')
   if(trace&&track?.available)addLabel('trainee',[trace.position[0],trace.position[2]],trace.label??'Trainee',true)
   if(dimensions)for(const t of mine.project.tunnels){const path=tunnelPath(t),i=Math.floor((path.length-1)/2),p=path[i],q=path[Math.min(path.length-1,i+1)],length=tunnelLength(t);if(selected==='tunnel:'+t.id||(!selected&&length*scale>105))candidates.push({id:'dimension:'+t.id,p:[(p[0]+q[0])/2,(p[1]+q[1])/2],text:displayLength(length,units),priority:selected==='tunnel:'+t.id?0:3})}
   const placed:{left:number;right:number;top:number;bottom:number}[]=[]
@@ -90,7 +90,7 @@ export function ReviewPlan({mine,trace,selected,onSelect,source,toolbarHost}:Pro
         {routes&&mine.routes.filter(e=>!trace||trace.routes.some(r=>r.id===e.id)).map(e=>{const state=trace?.routes.find(r=>r.id===e.id);return <path key={e.id} d={`M${e.from[0]} ${e.from[2]}L${e.to[0]} ${e.to[2]}`} fill="none" stroke={state?.blocked?'#cf8a72':e.route==='alternate'?'#98bda8':'#b6ae85'} strokeWidth={selected==='edge:'+e.id?3:1.5} strokeDasharray={state?.blocked?'4 4':undefined} vectorEffect="non-scaling-stroke"/>})}
         {mine.project.equipment.map(e=><g key={e.id}><rect x={e.position[0]-3*px} y={e.position[2]-3*px} width={6*px} height={6*px} fill={e.kind==='refuge'?'#89b29e':'#74858e'} opacity={e.kind==='lamp'&&selected!=='equipment:'+e.id ? .7 : 1} stroke={focus('equipment:'+e.id)} strokeWidth="1" vectorEffect="non-scaling-stroke"/><title>{e.name}</title></g>)}
         {mine.project.waypoints.map(n=><g key={n.id}><circle cx={n.position[0]} cy={n.position[2]} r={3.2*px} fill={n.openingWidth===undefined?'#8eb2c9':'#c9ad79'} stroke={focus('node:'+n.id)} strokeWidth="1" vectorEffect="non-scaling-stroke"/><title>{n.name}</title></g>)}
-        {mine.project.hazards.filter(h=>!trace||h.kind===trace.activeHazard).map(h=><g key={h.id}><path d={`M${h.position[0]} ${h.position[2]-6*px}l${6*px} ${11*px}h${-12*px}Z`} fill="#c7925b" stroke={focus('hazard:'+h.id)} strokeWidth="1" vectorEffect="non-scaling-stroke"/><title>{h.name}</title></g>)}
+        {mine.project.hazards.filter(h=>!trace||(trace.activeHazardId?h.id===trace.activeHazardId:h.kind===trace.activeHazard)).map(h=><g key={h.id}><path d={`M${h.position[0]} ${h.position[2]-6*px}l${6*px} ${11*px}h${-12*px}Z`} fill="#c7925b" stroke={focus('hazard:'+h.id)} strokeWidth="1" vectorEffect="non-scaling-stroke"/><title>{h.name}</title></g>)}
         {trace&&track?.available&&<g>{track?.available&&track.spans.filter(s=>s.start<(trace.time??0)&&(s.a[0]!==s.b[0]||s.a[1]!==s.b[1])).map((s,i)=>{const f=Math.min(1,((trace.time??0)-s.start)/(s.end-s.start));return <path key={i} d={`M${s.a[0]} ${s.a[1]}L${s.a[0]+(s.b[0]-s.a[0])*f} ${s.a[1]+(s.b[1]-s.a[1])*f}`} fill="none" stroke="#c2d9eb" strokeWidth="2" vectorEffect="non-scaling-stroke"/>})}<circle cx={trace.position[0]} cy={trace.position[2]} r={5*px} fill="#d4e7f5" stroke="#26343d" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/><title>{trace.label??'Trainee'}</title></g>}
         <g pointerEvents="none">{visibleLabels.map(c=>label(c.p,c.text,c.color,c.id))}</g>
         {a&&<circle cx={a[0]} cy={a[1]} r={3*px} fill="#e6b36b"/>}

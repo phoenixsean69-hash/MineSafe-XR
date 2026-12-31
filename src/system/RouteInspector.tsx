@@ -1,24 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronRight, CornerDownRight, MapPin, Route, Scan, X } from 'lucide-react'
 import { EDGES, NODES } from './types'
-import type { MineEdge } from './types'
+import type { MineEdge, MineNode } from './types'
 
 const GROUPS = [
   ['approach', 'Approach'], ['primary', 'Primary route'], ['alternate', 'Alternate route'],
 ] as const
-const nodeName = (id: string) => NODES.find(node => node.id === id)?.name ?? id
-const sectionName = (edge: MineEdge) => `${nodeName(edge.from)} to ${nodeName(edge.to)}`
 
 type Props = {
+  nodes?:readonly MineNode[]; edges?:readonly MineEdge[]
   node: string; blockedIds: readonly string[]; selected: string | null
   onSelect: (id: string | null) => void; onLocate: (id: string) => void
 }
 
-export function RouteInspector({ node, blockedIds, selected, onSelect, onLocate }: Props) {
+export function RouteInspector({ node, blockedIds, selected, onSelect, onLocate, nodes=NODES,edges:graphEdges=EDGES }: Props) {
+  const nodeName=(id:string)=>nodes.find(n=>n.id===id)?.name??id
+  const sectionName=(edge:MineEdge)=>nodeName(edge.from)+' to '+nodeName(edge.to)
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
   const [menu, setMenu] = useState<string | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
-  const selectedEdge = EDGES.find(edge => edge.id === selected)
+  const selectedEdge = graphEdges.find(edge => edge.id === selected)
   const closeMenu = (restore = false) => {
     if (restore && menu) document.getElementById('route-select-' + menu)?.focus()
     setMenu(null)
@@ -44,7 +45,7 @@ export function RouteInspector({ node, blockedIds, selected, onSelect, onLocate 
   return <div className="route-inspector-v4" aria-label="Connected route sections">
     <div className="route-position"><div><span>Current position</span><strong>{nodeName(node)}</strong></div></div>
     {GROUPS.map(([kind, label]) => {
-      const edges = EDGES.filter(edge => edge.route === kind)
+      const edges = graphEdges.filter(edge => edge.route === kind)
       const open = !collapsed.has(kind)
       return <section key={kind} className="route-branch">
         <button type="button" className="property-heading route-branch-heading" aria-expanded={open} aria-controls={'route-branch-' + kind} onClick={() => toggle(kind)}>

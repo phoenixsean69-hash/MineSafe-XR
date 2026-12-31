@@ -1,7 +1,8 @@
 import { PHASES } from '../types'
 import type { Incident, Scenario, Trainee, TrainingData, TrainingSession } from './types'
-import { ACTION_NAMES, HAZARDS, NODES, OBSERVATION_NAMES } from './types'
-import { copy, edgeBetween, scenarioErrors, sessionSnapshot } from './model'
+import { ACTION_NAMES, HAZARDS, OBSERVATION_NAMES } from './types'
+import { validateMineProject } from '../mine/project'
+import { BASELINE_GRAPH, copy, edgeBetween, graphForSession, scenarioErrors, sessionSnapshot, type TrainingGraph } from './model'
 
 function object(value: unknown, label: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(label + ' must be an object.')
@@ -25,21 +26,22 @@ function choice(value: unknown, values: readonly string[], label: string) {
 }
 function timestamps(row: Record<string, unknown>) { number(row.createdAt, 'creation date', 0, 8640000000000000); number(row.updatedAt, 'update date', 0, 8640000000000000) }
 
-export function validateScenario(value: unknown): Scenario {
+export function validateScenario(value: unknown): Scenario { return validateScenarioInGraph(value,BASELINE_GRAPH) }
+function validateScenarioInGraph(value: unknown, graph: TrainingGraph): Scenario {
   const row = object(value, 'Scenario')
   for (const key of ['id', 'code', 'title', 'area']) text(row[key], 'scenario ' + key, 180, true)
   for (const key of ['brief', 'objectives', 'instructorNotes']) text(row[key], 'scenario ' + key, 20000)
   choice(row.hazard, Object.keys(HAZARDS), 'hazard type'); choice(row.status, ['draft', 'ready', 'archived'], 'scenario state')
   number(row.version, 'scenario version', 1, 100000); bool(row.builtIn, 'scenario source'); timestamps(row)
   for (const key of ['routeLossSeconds', 'alternateSeconds', 'timeLimitSeconds', 'speed', 'mistakePenalty', 'normalAirflow', 'hazardAirflow', 'hazardVisibility']) number(row[key], key)
-  text(row.startingNode, 'start waypoint', 100); text(row.refugeNode, 'refuge waypoint', 100)
-  list(row.blockedEdges, 'closed route sections', 10).forEach(id => text(id, 'route section', 100))
+  text(row.startingNode, 'start waypoint', graph===BASELINE_GRAPH?100:180); text(row.refugeNode, 'refuge waypoint', graph===BASELINE_GRAPH?100:180)
+  list(row.blockedEdges, 'closed route sections', graph===BASELINE_GRAPH?10:300).forEach(id => text(id, 'route section', graph===BASELINE_GRAPH?100:180))
   list(row.requiredActions, 'assessment actions', 4).forEach(key => choice(key, Object.keys(ACTION_NAMES), 'assessment action'))
   if (row.sourceIncident !== null) {
     const source = object(row.sourceIncident, 'Scenario source')
     for (const key of ['id', 'reference', 'title', 'occurredOn', 'lessons']) text(source[key], 'source ' + key, key === 'lessons' ? 20000 : 200)
   }
-  const errors = scenarioErrors(row as unknown as Scenario)
+  const errors = scenarioErrors(row as unknown as Scenario,graph)
   if (errors.length) throw new Error(errors.join(' '))
   return row as unknown as Scenario
 }
@@ -63,25 +65,47 @@ export function validateTrainee(value: unknown): Trainee {
 export function validateSession(value: unknown): TrainingSession {
   const row = object(value, 'Drill record')
   if (row.schemaVersion !== 2) throw new Error('Unsupported drill record version.')
-  text(row.id, 'drill ID', 180, true); validateScenario(row.scenario)
+  text(row.id, 'drill ID', 180, true)
+  if(row.customSection!==undefined && row.customSection!==true)throw Error('Invalid custom section record marker.')
+  const isCustom=row.customSection===true
+  const snapshot=isCustom?validateMineProject(row.layoutSnapshot):undefined
+  if(snapshot && !snapshot.training)throw Error('Custom drill requires a recorded section configuration.')
+  const graph=graphForSession({customSection:isCustom?true:undefined,layoutSnapshot:snapshot})
+  const scenario=validateScenarioInGraph(row.scenario,graph)
+  if(snapshot?.training){
+    const config=snapshot.training,hazard=snapshot.hazards.find(h=>h.id===config.hazardId)
+    if(!hazard || hazard.kind!==scenario.hazard || scenario.builtIn || scenario.area!==snapshot.name || scenario.version!==snapshot.version)throw Error('Custom scenario does not match its recorded section.')
+    for(const key of ['code','title','brief','objectives','instructorNotes','routeLossSeconds','alternateSeconds','timeLimitSeconds','speed','startingNode','refugeNode','mistakePenalty','normalAirflow','hazardAirflow','hazardVisibility'] as const){
+      if(scenario[key]!==config[key])throw Error('Custom scenario differs from recorded configuration: '+key)
+    }
+    for(const key of ['blockedEdges','requiredActions'] as const){
+      if(JSON.stringify(scenario[key])!==JSON.stringify(config[key]))throw Error('Custom scenario differs from recorded configuration: '+key)
+    }
+  }
+  const nodeIds=graph.nodes.map(node=>node.id)
   const participants = list(row.participants, 'participants', 50)
   participants.forEach(value => {
     const p = object(value, 'Participant')
     for (const key of ['id', 'name', 'employeeNumber', 'department']) text(p[key], 'participant ' + key, 180, key === 'id' || key === 'name')
   })
   text(row.instructor, 'instructor', 160); text(row.notes, 'debrief notes', 20000)
+  if(snapshot?.training){
+    const ids=participants.map(p=>String(object(p,'Participant').id)).sort()
+    const expected=[...snapshot.training.participantIds].sort()
+    if(row.instructor!==snapshot.training.instructor.trim() || JSON.stringify(ids)!==JSON.stringify(expected))throw Error('Custom drill assignment does not match its snapshot.')
+  }
   choice(row.status, ['ready', 'running', 'paused', 'complete'], 'drill status'); choice(row.phase, PHASES, 'drill phase')
   choice(row.outcome, ['In progress', 'Refuge reached', 'Ended early', 'Time limit reached', 'Earlier drill'], 'drill outcome')
   number(row.createdAt, 'drill date', 0, 8640000000000000); number(row.elapsedMs, 'drill duration', 0, 86400000)
   for (const key of ['startedAt', 'endedAt', 'resumedAt']) if (row[key] !== null) number(row[key], key, 0, 8640000000000000)
   number(row.mistakes, 'route attempts', 0, 100000); bool(row.autoEvents, 'automatic events')
-  choice(row.node, NODES.map(node => node.id), 'waypoint')
+  choice(row.node, nodeIds, 'waypoint')
   if (row.movement !== null) {
     const movement = object(row.movement, 'Movement')
-    choice(movement.from, NODES.map(node => node.id), 'movement start'); choice(movement.to, NODES.map(node => node.id), 'movement destination')
+    choice(movement.from, nodeIds, 'movement start'); choice(movement.to, nodeIds, 'movement destination')
     number(movement.startMs, 'movement time'); number(movement.endMs, 'movement end')
     if (Number(movement.endMs) <= Number(movement.startMs)) throw new Error('Invalid movement duration.')
-    if (!edgeBetween(String(movement.from), String(movement.to))) throw new Error('Movement must follow connected waypoints.')
+    if (!edgeBetween(String(movement.from), String(movement.to),graph)) throw new Error('Movement must follow connected waypoints.')
   }
   for (const [key, allowed] of [['decisions', Object.keys(ACTION_NAMES)], ['observations', Object.keys(OBSERVATION_NAMES)]] as const) {
     const values = object(row[key], key)
@@ -97,15 +121,15 @@ export function validateSession(value: unknown): TrainingSession {
     for (const key of ['title', 'detail', 'actor']) text(event[key], 'event ' + key, 2000)
     if (event.success !== null) bool(event.success, 'event result')
     if (event.action !== undefined) choice(event.action, Object.keys(ACTION_NAMES), 'event action')
-    if (event.node !== undefined) choice(event.node, NODES.map(node => node.id), 'event waypoint')
+    if (event.node !== undefined) choice(event.node, nodeIds, 'event waypoint')
     if (event.observation !== undefined) choice(event.observation, Object.keys(OBSERVATION_NAMES), 'observation')
     if (event.checked !== undefined) bool(event.checked, 'observation state')
     if (event.movement !== undefined) {
       const m = object(event.movement, 'Movement event')
-      choice(m.from, NODES.map(node => node.id), 'movement start'); choice(m.to, NODES.map(node => node.id), 'movement destination')
+      choice(m.from, nodeIds, 'movement start'); choice(m.to, nodeIds, 'movement destination')
       number(m.startMs, 'movement start time'); number(m.endMs, 'movement end time')
       if (Number(m.endMs) <= Number(m.startMs)) throw new Error('Invalid recorded movement.')
-      if (!edgeBetween(String(m.from), String(m.to))) throw new Error('Recorded movement must follow connected waypoints.')
+      if (!edgeBetween(String(m.from), String(m.to),graph)) throw new Error('Recorded movement must follow connected waypoints.')
     }
   })
   if (row.status === 'complete' && row.phase !== 'complete') throw new Error('The completed drill has an invalid phase.')

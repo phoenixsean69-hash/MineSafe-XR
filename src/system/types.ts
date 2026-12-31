@@ -45,6 +45,8 @@ export type TrainingSession = {
   outcome: 'In progress' | 'Refuge reached' | 'Ended early' | 'Time limit reached' | 'Earlier drill'
   notes: string; events: TrainingEvent[]; earlierRecord: unknown | null
   layoutSnapshot?: MineProject
+  /** Custom assessed drill: its saved layout supplies the training graph. */
+  customSection?: true
 }
 export type Preferences = {
   instructor: string; organisation: string; autoEvents: boolean; showRoutes: boolean

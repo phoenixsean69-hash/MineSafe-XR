@@ -8,7 +8,7 @@ const require=createRequire(import.meta.url)
 const ts=require('typescript')
 const folder=mkdtempSync(join(tmpdir(),'minesafe-system-tests-'))
 writeFileSync(join(folder,'package.json'),'{"type":"commonjs"}')
-for(const name of ['types','session','system/types','system/model','system/validation','system/repository','system/io']){
+for(const name of ['types','session','mine/project','system/types','system/model','system/validation','system/repository','system/io']){
   const output=ts.transpileModule(readFileSync(new URL('../src/'+name+'.ts',import.meta.url),'utf8'),
     {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText
   mkdirSync(dirname(join(folder,name+'.js')),{recursive:true})
