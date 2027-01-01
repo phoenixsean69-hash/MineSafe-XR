@@ -62,6 +62,93 @@ export function validateTrainee(value: unknown): Trainee {
   text(row.notes, 'trainee notes', 10000); bool(row.active, 'trainee status'); timestamps(row)
   return row as unknown as Trainee
 }
+// M18A: reconstruct evidence from the existing event format. This establishes
+// internal consistency, not authenticity of a user-editable offline backup.
+function validateSessionEvidence(s: TrainingSession, graph: TrainingGraph): void {
+  const fail = (reason: string): never => { throw Error('Drill evidence: ' + reason) }
+  if (new Set(s.participants.map(p => p.id)).size !== s.participants.length) fail('Duplicate participant IDs.')
+  // Migrated observation-only records deliberately have no assessed trajectory.
+  if (s.earlierRecord !== null) {
+    if (s.outcome !== 'Earlier drill' || (s.status !== 'paused' && s.status !== 'complete') || s.resumedAt !== null) fail('Invalid earlier observation-only record.')
+    return
+  }
+  if (s.outcome === 'Earlier drill') fail('Earlier record source is missing.')
+  if (s.status === 'ready') {
+    if (s.phase !== 'idle' || s.startedAt !== null || s.resumedAt !== null || s.endedAt !== null ||
+        s.elapsedMs !== 0 || s.outcome !== 'In progress' || s.node !== s.scenario.startingNode || s.movement !== null ||
+        s.events.length || s.mistakes || Object.values(s.decisions).some(v => v !== null) || Object.values(s.observations).some(v => v !== null)) fail('Ready drill contains active or completed evidence.')
+    return
+  }
+  if (!s.participants.length || !s.instructor.trim() || s.scenario.status !== 'ready') fail('Started drill requires a ready scenario, instructor and participants.')
+  if (s.startedAt === null || (s.status === 'running') !== (s.resumedAt !== null)) fail('Invalid active-clock origin.')
+  if (s.status === 'complete') {
+    if (s.endedAt === null || s.phase !== 'complete' || s.outcome === 'In progress' || s.movement !== null) fail('Invalid completed state.')
+  } else if (s.endedAt !== null || s.phase === 'idle' || s.phase === 'complete' || s.outcome !== 'In progress') fail('Invalid active state.')
+  if (!s.events.length || s.events[0].kind !== 'phase' || s.events[0].phase !== 'alarm' || s.events[0].atMs !== 0) fail('Missing initial hazard event.')
+  const decisions: TrainingSession['decisions'] = {acknowledge:null, report:null, reject:null, refuge:null}
+  const observations: TrainingSession['observations'] = {hazard:null, route:null, alternate:null}
+  let node = s.scenario.startingNode, movement: TrainingSession['movement'] = null
+  let phase: TrainingSession['phase'] = 'idle', mistakes = 0, ended = false
+  const ids = new Set<string>()
+  const near = (a: number, b: number) => Math.abs(a-b) <= 1
+  const nodes = new Map(graph.nodes.map(n => [n.id,n.position]))
+  const closed = (id: string) => (phase === 'blocked' || phase === 'reroute') && s.scenario.blockedEdges.includes(id)
+  for (const e of s.events) {
+    if (ids.has(e.id) || ended) fail('Duplicate event ID or event after termination.')
+    ids.add(e.id)
+    if (e.kind === 'phase') {
+      const expected: TrainingSession['phase'] | null = phase === 'idle' ? 'alarm' : phase === 'alarm' ? 'blocked' : phase === 'blocked' ? 'reroute' : null
+      if (e.phase !== expected || e.node !== undefined || e.movement !== undefined) fail('Invalid phase transition.')
+      phase = e.phase
+      continue
+    }
+    if (e.kind === 'control' && e.title === 'Exercise ended') {
+      if (s.status !== 'complete' || e.phase !== 'complete' || e.detail !== s.outcome || e.node !== node || !near(e.atMs,s.elapsedMs) || e.movement !== undefined) fail('Termination event disagrees with session.')
+      // M18C will change the endpoint format. Retain existing waypoint resets.
+      movement = null; phase = 'complete'; ended = true; continue
+    }
+    if (e.phase !== phase) fail('Event phase disagrees with the recorded sequence.')
+    if (e.kind === 'movement') {
+      if (e.movement) {
+        const m = e.movement, edge = edgeBetween(m.from,m.to,graph)
+        if (movement || m.from !== node || e.node !== node || !edge || closed(edge.id) || !near(m.startMs,e.atMs)) fail('Movement does not start from the current open connection.')
+        const a = nodes.get(m.from)!, b = nodes.get(m.to)!
+        if (!near(m.endMs-m.startMs,Math.hypot(...a.map((n,i)=>n-b[i]))/s.scenario.speed*1000)) fail('Movement duration disagrees with distance and speed.')
+        movement = m
+      } else if (e.success === true) {
+        if (!movement || e.node !== movement.to || e.atMs + 1 < movement.endMs || closed(edgeBetween(movement.from,movement.to,graph)!.id)) fail('Arrival has no matching completed movement.')
+        node = movement!.to; movement = null
+      } else if (e.title === 'Movement stopped at route withdrawal') {
+        if (!movement || e.node !== node || !closed(edgeBetween(movement.from,movement.to,graph)!.id)) fail('Route-withdrawal cancellation has no matching closed movement.')
+        movement = null
+      } else fail('Unrecognized movement evidence.')
+    } else if (e.kind === 'decision') {
+      if (e.movement !== undefined || (e.node !== undefined && e.node !== node)) fail('Decision has an inconsistent position.')
+      if (e.success === true) {
+        const action = e.action
+        if (!action || decisions[action] !== null) fail('Missing or duplicate successful action.')
+        if (action === 'reject' && phase !== 'blocked' && phase !== 'reroute') fail('Route rejection predates withdrawal.')
+        if (action === 'refuge' && (node !== s.scenario.refugeNode || e.node !== node || movement !== null)) fail('Refuge action has no matching arrival.')
+        decisions[action!] = e.atMs
+      } else if (e.title === 'Withdrawn route attempted') {
+        if (e.success !== false || e.node !== node || movement || (phase !== 'blocked' && phase !== 'reroute')) fail('Invalid withdrawn-route attempt.')
+        // The old event format does not identify the attempted edge; do not invent it.
+        mistakes++
+      } else if (e.success !== false || e.action !== 'reject' || phase !== 'alarm') fail('Unrecognized failed action.')
+    } else if (e.kind === 'observation') {
+      if (!e.observation || typeof e.checked !== 'boolean' || e.node !== undefined || e.movement !== undefined) fail('Observation evidence is incomplete.')
+      observations[e.observation!] = e.checked ? e.atMs : null
+    } else if (e.node !== undefined || e.movement !== undefined) fail('Control event cannot change the trajectory.')
+  }
+  if (node !== s.node || phase !== s.phase || ended !== (s.status === 'complete') || mistakes !== s.mistakes) fail('Session summary disagrees with recorded events.')
+  if (movement === null ? s.movement !== null : s.movement === null || movement.from !== s.movement.from || movement.to !== s.movement.to || !near(movement.startMs,s.movement.startMs) || !near(movement.endMs,s.movement.endMs)) fail('Current movement disagrees with recorded events.')
+  if (movement && closed(edgeBetween(movement.from,movement.to,graph)!.id)) fail('Current movement crosses a withdrawn route.')
+  const sameTime = (a: number | null, b: number | null) => a === null || b === null ? a === b : near(a,b)
+  for (const action of Object.keys(decisions) as (keyof typeof decisions)[]) if (!sameTime(decisions[action],s.decisions[action])) fail('Assessment decision disagrees with event evidence: ' + action)
+  for (const key of Object.keys(observations) as (keyof typeof observations)[]) if (!sameTime(observations[key],s.observations[key])) fail('Observation disagrees with event evidence: ' + key)
+  if (s.outcome === 'Refuge reached' && (node !== s.scenario.refugeNode || decisions.refuge === null || s.scenario.requiredActions.some(a => decisions[a] === null))) fail('Refuge outcome lacks required trainee actions and arrival.')
+}
+
 export function validateSession(value: unknown): TrainingSession {
   const row = object(value, 'Drill record')
   if (row.schemaVersion !== 2) throw new Error('Unsupported drill record version.')
@@ -136,6 +223,7 @@ export function validateSession(value: unknown): TrainingSession {
   if (row.outcome === 'Refuge reached' && row.node !== (row.scenario as Scenario).refugeNode) throw new Error('The refuge result does not match the recorded position.')
   if (row.outcome === 'Refuge reached' && (row.status !== 'complete' || (row.scenario as Scenario).requiredActions.some(action => (row.decisions as Record<string, unknown>)[action] === null))) throw new Error('The refuge result is missing required trainee actions.')
   if (row.earlierRecord === undefined) throw new Error('The drill source is missing.')
+  validateSessionEvidence(row as unknown as TrainingSession, graph)
   return row as unknown as TrainingSession
 }
 export function validateData(value: unknown): TrainingData {

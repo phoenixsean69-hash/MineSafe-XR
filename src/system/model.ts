@@ -125,7 +125,7 @@ function log(s: TrainingSession, kind: TrainingEvent['kind'], title: string, det
 export function startTraining(s: TrainingSession, now = Date.now(), graph: TrainingGraph = graphForSession(s)): TrainingSession {
   if (s.status === 'complete' || s.earlierRecord !== null) return s
   if (s.status === 'ready') {
-    if (!s.participants.length || !s.instructor.trim() || s.scenario.status !== 'ready' || scenarioErrors(s.scenario, graph).length) return s
+    if (!s.participants.length || new Set(s.participants.map(p => p.id)).size !== s.participants.length || !s.instructor.trim() || s.scenario.status !== 'ready' || scenarioErrors(s.scenario, graph).length) return s
     return log({ ...s, status: 'running', phase: 'alarm', startedAt: now, resumedAt: now }, 'phase',
       HAZARDS[s.scenario.hazard] + ' introduced', 'The training hazard is active.', now)
   }
